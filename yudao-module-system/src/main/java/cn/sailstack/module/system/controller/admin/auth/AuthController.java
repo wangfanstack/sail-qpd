@@ -1,0 +1,197 @@
+package cn.sailstack.module.system.controller.admin.auth;
+
+import cn.sailstack.framework.common.enums.CommonStatusEnum;
+import cn.sailstack.framework.common.enums.UserTypeEnum;
+import cn.sailstack.framework.common.pojo.CommonResult;
+import cn.sailstack.framework.datapermission.core.annotation.DataPermission;
+import cn.sailstack.framework.ratelimiter.core.annotation.RateLimiter;
+import cn.sailstack.framework.ratelimiter.core.keyresolver.impl.ExpressionRateLimiterKeyResolver;
+import cn.sailstack.framework.security.config.SecurityProperties;
+import cn.sailstack.framework.security.core.util.SecurityFrameworkUtils;
+import cn.sailstack.module.system.controller.admin.auth.vo.*;
+import cn.sailstack.module.system.convert.auth.AuthConvert;
+import cn.sailstack.module.system.dal.dataobject.permission.MenuDO;
+import cn.sailstack.module.system.dal.dataobject.permission.RoleDO;
+import cn.sailstack.module.system.dal.dataobject.user.AdminUserDO;
+import cn.sailstack.module.system.enums.logger.LoginLogTypeEnum;
+import cn.sailstack.module.system.service.auth.AdminAuthService;
+import cn.sailstack.module.system.service.permission.MenuService;
+import cn.sailstack.module.system.service.permission.PermissionService;
+import cn.sailstack.module.system.service.permission.RoleService;
+import cn.sailstack.module.system.service.social.SocialClientService;
+import cn.sailstack.module.system.service.user.AdminUserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
+import jakarta.annotation.security.PermitAll;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+
+import static cn.sailstack.framework.common.pojo.CommonResult.success;
+import static cn.sailstack.framework.common.util.collection.CollectionUtils.convertSet;
+import static cn.sailstack.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
+
+@Tag(name = "管理后台 - 认证")
+@RestController
+@RequestMapping("/system/auth")
+@Validated
+@Slf4j
+public class AuthController {
+
+    @Resource
+    private AdminAuthService authService;
+    @Resource
+    private AdminUserService userService;
+    @Resource
+    private RoleService roleService;
+    @Resource
+    private MenuService menuService;
+    @Resource
+    private PermissionService permissionService;
+    @Resource
+    private SocialClientService socialClientService;
+
+    @Resource
+    private SecurityProperties securityProperties;
+
+    @PostMapping("/login")
+    @PermitAll
+    @Operation(summary = "使用账号密码登录")
+    public CommonResult<AuthLoginRespVO> login(@RequestBody @Valid AuthLoginReqVO reqVO) {
+        return success(authService.login(reqVO));
+    }
+
+    @PostMapping("/logout")
+    @PermitAll
+    @Operation(summary = "登出系统")
+    public CommonResult<Boolean> logout(HttpServletRequest request) {
+        String token = SecurityFrameworkUtils.obtainAuthorization(request, securityProperties.getTokenHeader(), securityProperties.getTokenParameter());
+        if (StringUtils.isNotBlank(token)) {
+            authService.logout(token, LoginLogTypeEnum.LOGOUT_SELF.getType());
+        }
+        return success(true);
+    }
+
+    @PostMapping("/refresh-token")
+    @PermitAll
+    @Operation(summary = "刷新令牌")
+    @Parameter(name = "refreshToken", description = "刷新令牌", required = true)
+    public CommonResult<AuthLoginRespVO> refreshToken(@RequestParam("refreshToken") String refreshToken) {
+        return success(authService.refreshToken(refreshToken));
+    }
+
+    @GetMapping("/get-permission-info")
+    @Operation(summary = "获取登录用户的权限信息")
+    @DataPermission(enable = false) // 忽略数据权限，避免因为过滤，导致无法查询用户。类似：https://t.zsxq.com/LHnrp
+    public CommonResult<AuthPermissionInfoRespVO> getPermissionInfo() {
+        // 1.1 获得用户信息
+        AdminUserDO user = userService.getUser(getLoginUserId());
+        if (user == null) {
+            return success(null);
+        }
+
+        // 1.2 获得角色列表
+        Set<Long> roleIds = permissionService.getUserRoleIdListByUserId(getLoginUserId());
+        if (roleIds == null || roleIds.isEmpty()) {
+            return success(AuthConvert.INSTANCE.convert(user, Collections.emptyList(), Collections.emptyList()));
+        }
+        List<RoleDO> roles = roleService.getRoleList(roleIds);
+        roles.removeIf(role -> !CommonStatusEnum.ENABLE.getStatus().equals(role.getStatus())); // 移除禁用的角色
+
+        // 1.3 获得菜单列表
+        Set<Long> menuIds = permissionService.getRoleMenuListByRoleId(convertSet(roles, RoleDO::getId));
+        List<MenuDO> menuList = menuService.getMenuList(menuIds);
+        menuList = menuService.filterDisableMenus(menuList);
+
+        // 2. 拼接结果返回
+        return success(AuthConvert.INSTANCE.convert(user, roles, menuList));
+    }
+
+    @PostMapping("/register")
+    @PermitAll
+    @Operation(summary = "注册用户")
+    public CommonResult<AuthLoginRespVO> register(@RequestBody @Valid AuthRegisterReqVO registerReqVO) {
+        return success(authService.register(registerReqVO));
+    }
+
+    // ========== 短信登录相关 ==========
+
+    @PostMapping("/sms-login")
+    @PermitAll
+    @Operation(summary = "使用短信验证码登录（全局账号级，两段式第一段：消费验证码并颁发 Auth-Ticket，不签发令牌）")
+    @RateLimiter(time = 60, count = 6, keyResolver = ExpressionRateLimiterKeyResolver.class, keyArg = "#reqVO.mobile")
+    public CommonResult<AuthTicketRespVO> smsLogin(@RequestBody @Valid AuthSmsLoginReqVO reqVO) {
+        return success(authService.smsLogin(reqVO));
+    }
+
+    @PostMapping("/enter-tenant")
+    @PermitAll
+    @Operation(summary = "进入租户（两段式第二段：凭 Ticket 请求头 + 目标租户，经关联/租户/成员三重校验换取 Web 正式令牌，ticket 一次性消费）")
+    public CommonResult<AuthLoginRespVO> enterTenant(
+            @RequestHeader("Ticket") String ticket,
+            @RequestBody @Valid AuthEnterTenantReqVO reqVO) {
+        return success(authService.enterTenant(ticket, reqVO));
+    }
+
+    @PostMapping("/send-sms-code")
+    @PermitAll
+    @Operation(summary = "发送手机验证码")
+    public CommonResult<Boolean> sendLoginSmsCode(@RequestBody @Valid AuthSmsSendReqVO reqVO) {
+        authService.sendSmsCode(reqVO);
+        return success(true);
+    }
+
+    @GetMapping("/accessible-tenants")
+    @Operation(summary = "获得当前账号可访问的租户列表（全局账号关联）")
+    public CommonResult<List<AuthAccessibleTenantRespVO>> getAccessibleTenantList() {
+        return success(AuthConvert.INSTANCE.convertList(authService.getAccessibleTenantList(getLoginUserId())));
+    }
+
+    @PostMapping("/switch-tenant")
+    @Operation(summary = "切换租户（服务端校验关联并重签令牌，旧租户令牌立即失效）")
+    public CommonResult<AuthLoginRespVO> switchTenant(HttpServletRequest request, @RequestBody @Valid AuthSwitchTenantReqVO reqVO) {
+        String token = SecurityFrameworkUtils.obtainAuthorization(request, securityProperties.getTokenHeader(), securityProperties.getTokenParameter());
+        return success(authService.switchTenant(token, reqVO));
+    }
+
+    @PostMapping("/reset-password")
+    @PermitAll
+    @Operation(summary = "重置密码")
+    public CommonResult<Boolean> resetPassword(@RequestBody @Valid AuthResetPasswordReqVO reqVO) {
+        authService.resetPassword(reqVO);
+        return success(true);
+    }
+
+    // ========== 社交登录相关 ==========
+
+    @GetMapping("/social-auth-redirect")
+    @PermitAll
+    @Operation(summary = "社交授权的跳转")
+    @Parameters({
+            @Parameter(name = "type", description = "社交类型", required = true),
+            @Parameter(name = "redirectUri", description = "回调路径")
+    })
+    public CommonResult<String> socialLogin(@RequestParam("type") Integer type,
+                                            @RequestParam("redirectUri") String redirectUri) {
+        return success(socialClientService.getAuthorizeUrl(
+                type, UserTypeEnum.ADMIN.getValue(), redirectUri));
+    }
+
+    @PostMapping("/social-login")
+    @PermitAll
+    @Operation(summary = "社交快捷登录，使用 code 授权码", description = "适合未登录的用户，但是社交账号已绑定用户")
+    public CommonResult<AuthLoginRespVO> socialQuickLogin(@RequestBody @Valid AuthSocialLoginReqVO reqVO) {
+        return success(authService.socialLogin(reqVO));
+    }
+
+}

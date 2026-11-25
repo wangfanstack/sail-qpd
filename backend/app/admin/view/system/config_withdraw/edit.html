@@ -1,0 +1,133 @@
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <div class="layui-col-xs12 layui-col-md6 layui-col-lg4">
+                    <form class="layui-form" action="" lay-filter="component-form">
+                        <input type="hidden" name="id" value="{$info['id']}">
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label" style="width: 130px">币种</label>
+                            <div class="layui-input-inline">
+                                <select lay-filter="demo-select-filter" name="coin_id" id="coin_id_select"
+                                        lay-verify="required" disabled value="{$info.coin_id}">
+                                    <option value="">请选择</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label" style="width: 130px">手续费率</label>
+                            <div class="layui-input-inline">
+                                <input type="number" name="with_fee" lay-verify="with_fee" value="{$info['with_fee']}"
+                                       autocomplete="off" class="layui-input">
+                            </div>
+                            <div class="layui-form-mid layui-text-em">%</div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label" style="width: 130px">最低手续费</label>
+                            <div class="layui-input-inline">
+                                <input type="number" name="with_fee_min" lay-verify="with_fee_min" value="{$info['with_fee_min']}"
+                                       autocomplete="off" class="layui-input">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label" style="width: 130px">单笔最小</label>
+                            <div class="layui-input-inline">
+                                <input type="text" name="with_min" lay-verify="with_min" value="{$info['with_min']}"
+                                       autocomplete="off" class="layui-input">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label" style="width: 130px">提现倍数</label>
+                            <div class="layui-input-inline">
+                                <input type="number" name="with_bei" lay-verify="with_bei" value="{$info['with_bei']}"
+                                       autocomplete="off" class="layui-input">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label" style="width: 130px">单笔最大</label>
+                            <div class="layui-input-inline">
+                                <input type="number" name="with_max" lay-verify="with_max" value="{$info['with_max']}"
+                                       autocomplete="off" class="layui-input">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label" style="width: 130px">最大可提百分比</label>
+                            <div class="layui-input-inline">
+                                <input type="number" name="with_max_per" lay-verify="with_max_per" value="{$info['with_max_per']}"
+                                       autocomplete="off" class="layui-input">
+                            </div>
+                            <div class="layui-form-mid layui-text-em">%</div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label" style="width: 130px">最大自动审核数额</label>
+                            <div class="layui-input-inline">
+                                <input type="number" name="with_auto_max" lay-verify="with_auto_max" value="{$info['with_auto_max']}"
+                                       autocomplete="off" class="layui-input">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label" style="width: 130px">提币间隔N小时</label>
+                            <div class="layui-input-inline">
+                                <input type="number" name="space" lay-verify="with_auto_max" value="{$info['space']}"
+                                       autocomplete="off" class="layui-input">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label" style="width: 130px">允许提现时间区间</label>
+                            <div class="layui-input-inline" style="width: 90px;">
+                                <input type="text" id="start_time" name="start_time" lay-verify="start_time" value="{$info['start_time']}" autocomplete="off"
+                                       class="layui-input">
+                            </div>
+                            <div class="layui-form-mid">~</div>
+                            <div class="layui-input-inline" style="width: 90px;">
+                                <input type="text" id="end_time" name="end_time" lay-verify="end_time" value="{$info['end_time']}" autocomplete="off"
+                                       class="layui-input">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label" style="width: 130px">允许提现日期</label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="day_type" value="0" title="不限" {if $info['day_type']==0}checked="checked"{/if}>
+                                <input type="radio" name="day_type" value="1" title="按周" {if $info['day_type']==1}checked="checked"{/if}>
+                                <input type="radio" name="day_type" value="2" title="按月" {if $info['day_type']==2}checked="checked"{/if}>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label" style="width: 130px">&nbsp;</label>
+                            <div class="layui-input-inline">
+                                <input type="text" id="day" name="day" value="{$info['day']}" class="layui-input" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <div class="layui-form-mid layui-text-em" id="day_tip">
+                                注：按周0123456依次代表周日至周六；
+                                按月：填写对应日期数，多个用“,”隔开
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label" style="width: 130px">状态</label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="status" value="0" title="禁用" {if $info['status']==0}checked="checked"{/if}>
+                                <input type="radio" name="status" value="1" title="启用" {if $info['status']==1}checked="checked"{/if}>
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item layui-layout-admin">
+                            <div class="layui-input-block">
+                                <div class="layui-footer" style="left: 0; text-align: center">
+                                    <button type="submit"
+                                            class="layui-btn layui-btn-normal layui-btn-sm {if !auth('adminConfigWithdrawSave','post')}layui-hide{/if}"
+                                            lay-submit="{:route('adminConfigWithdrawSave', ['id'=>$info['id']])}">提交
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

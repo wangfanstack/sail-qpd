@@ -1,0 +1,48 @@
+<div class="layui-fluid">
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-md12">
+            <div class="layui-card">
+                <div class="layui-card-body">
+                    <table id="currentTable" lay-filter="currentTable" class="layui-table layui-hide"
+                           data-auth-add="{:auth('adminCourseAdd')}"
+                           data-auth-edit="{:auth('adminCourseEdit')}"
+                           data-auth-delete="{:auth('adminCourseDelete')}"
+                           data-auth-category="{:auth('adminCourseCategoryList')}"
+                           data-auth-package="{:auth('adminCoursePackageList')}"
+                           data-auth-word="{:auth('adminCourseWordList')}"
+                           data-auth-stats="{:auth('adminCourseStats')}">
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/html" id="coverTpl">
+    {{# if(d.cover_image_url){ }}
+    <img style="max-width: 80px; max-height: 50px;" src="{{ d.cover_image_url }}?x-oss-process=image/resize,h_50" data-image="封面">
+    {{# } else { }}—{{# } }}
+</script>
+<script type="text/html" id="videoTpl">
+    {{# if(d.video_url){ }}
+    <a href="{{ d.video_url }}" target="_blank" class="layui-btn layui-btn-xs layui-btn-normal">查看视频</a>
+    {{# } else { }}—{{# } }}
+</script>
+<script type="text/html" id="durationTpl">
+    {{ d.duration }} 秒
+</script>
+<script type="text/html" id="createTimeTpl">
+    {{# if(d.create_time){ }}
+    {{ layui.util.toDateString(d.create_time) }}
+    {{# } }}
+</script>
+
+<script src="/static/admin/js/course/dict.js?v={$version}"></script>
+<script>
+    // 列表页仅需「章节/视频」入口权限（其余管理模块已改为独立页面，权限在各自页面视图内注入）
+    window.COURSE_AUTH = {
+        chapter: {
+            list: {:auth('adminCourseChapterList') ? 1 : 0}
+        }
+    };
+</script>

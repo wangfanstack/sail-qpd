@@ -1,0 +1,236 @@
+<div class="layui-fluid" id="stats-dashboard">
+    <!-- 顶部筛选条 -->
+    <div class="layui-card stats-toolbar">
+        <div class="layui-card-body layui-row layui-col-space15">
+            <div class="layui-col-md6">
+                <div class="layui-form-item" style="margin:0;">
+                    <label class="layui-form-label" style="width:auto;padding-left:0;">时间范围</label>
+                    <div class="layui-input-inline" style="width:320px;">
+                        <input type="text" class="layui-input" id="stats-date-range" placeholder="默认近 7 天，留空为全部">
+                    </div>
+                    <button class="layui-btn layui-btn-normal" id="stats-refresh">
+                        <i class="layui-icon layui-icon-refresh"></i> 刷新
+                    </button>
+                </div>
+            </div>
+            <div class="layui-col-md6" style="text-align:right;">
+                <span class="stats-update-tip">数据更新于：<em id="stats-update-time">--</em></span>
+                <span class="layui-badge layui-bg-blue" id="stats-range-label">全部</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 会员统计 -->
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-md12">
+            <div class="layui-card stats-card stats-card--member">
+                <div class="layui-card-header">
+                    <i class="layui-icon layui-icon-user"></i> 会员统计
+                    <span class="stats-card__sub"><i class="layui-icon layui-icon-add-circle stats-card__sub-icon"></i>本期新增 <em id="m-new" class="stats-highlight">0</em></span>
+                </div>
+                <div class="layui-card-body">
+                    <div class="stats-grid stats-grid--4">
+                        <div class="stats-metric">
+                            <div class="stats-metric__label">会员总数</div>
+                            <div class="stats-metric__value" id="m-total">0</div>
+                        </div>
+                        <div class="stats-metric stats-metric--reg">
+                            <div class="stats-metric__label">注册会员</div>
+                            <div class="stats-metric__value" id="m-register">0</div>
+                        </div>
+                        <div class="stats-metric stats-metric--agent">
+                            <div class="stats-metric__label">分销员</div>
+                            <div class="stats-metric__value" id="m-agent">0</div>
+                        </div>
+                        <div class="stats-metric stats-metric--boss">
+                            <div class="stats-metric__label">老板</div>
+                            <div class="stats-metric__value" id="m-boss">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="layui-row layui-col-space15">
+        <!-- 收款渠道 -->
+        <div class="layui-col-md12">
+            <div class="layui-card stats-card stats-card--channel">
+                <div class="layui-card-header">
+                    <i class="layui-icon layui-icon-transfer"></i> 收款渠道统计
+                    <span class="stats-card__sub"><i class="layui-icon layui-icon-rmb stats-card__sub-icon"></i>总收款 <em id="c-total" class="stats-highlight">0.00</em> 元</span>
+                </div>
+                <div class="layui-card-body">
+                    <div class="stats-grid stats-grid--4">
+                        <div class="stats-metric stats-metric--wechat">
+                            <div class="stats-metric__label">微信支付</div>
+                            <div class="stats-metric__value stats-money" id="c-wechat">0.00</div>
+                        </div>
+                        <div class="stats-metric stats-metric--alipay">
+                            <div class="stats-metric__label">支付宝</div>
+                            <div class="stats-metric__value stats-money" id="c-alipay">0.00</div>
+                        </div>
+                        <div class="stats-metric stats-metric--scan">
+                            <div class="stats-metric__label">扫码支付</div>
+                            <div class="stats-metric__value stats-money" id="c-scan">0.00</div>
+                        </div>
+                        <div class="stats-metric stats-metric--three">
+                            <div class="stats-metric__label">三方支付</div>
+                            <div class="stats-metric__value stats-money" id="c-three">0.00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="layui-row layui-col-space15">
+        <!-- 余额与提现 -->
+        <div class="layui-col-md12">
+            <div class="layui-card stats-card stats-card--balance">
+                <div class="layui-card-header"><i class="layui-icon layui-icon-wallet"></i> 用户余额与提现统计</div>
+                <div class="layui-card-body">
+                    <div class="stats-grid stats-grid--4">
+                        <div class="stats-metric stats-metric--balance">
+                            <div class="stats-metric__label">用户总余额</div>
+                            <div class="stats-metric__value stats-money" id="bal-total">0.00</div>
+                        </div>
+                        <div class="stats-metric stats-metric--withdrawn">
+                            <div class="stats-metric__label">已提现金额</div>
+                            <div class="stats-metric__value stats-money" id="bal-withdrawn">0.00</div>
+                        </div>
+                        <div class="stats-metric stats-metric--fee">
+                            <div class="stats-metric__label">手续费总额</div>
+                            <div class="stats-metric__value stats-money" id="bal-fee">0.00</div>
+                        </div>
+                        <div class="stats-metric stats-metric--available">
+                            <div class="stats-metric__label">剩余可用余额</div>
+                            <div class="stats-metric__value stats-money" id="bal-available">0.00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 奖项支出 -->
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-md12">
+            <div class="layui-card stats-card stats-card--bonus">
+                <div class="layui-card-header">
+                    <i class="layui-icon layui-icon-rmb"></i> 奖项支出统计
+                    <span class="stats-card__sub"><i class="layui-icon layui-icon-chart stats-card__sub-icon"></i>拨比 <em id="b-ratio" class="stats-highlight stats-highlight--warn">0%</em></span>
+                </div>
+                <div class="layui-card-body">
+                    <div class="stats-grid stats-grid--4">
+                        <div class="stats-metric stats-metric--promote">
+                            <div class="stats-metric__label">推广奖</div>
+                            <div class="stats-metric__value stats-money" id="b-promote">0.00</div>
+                        </div>
+                        <div class="stats-metric stats-metric--increment">
+                            <div class="stats-metric__label">增量奖</div>
+                            <div class="stats-metric__value stats-money" id="b-increment">0.00</div>
+                        </div>
+                        <div class="stats-metric stats-metric--boss">
+                            <div class="stats-metric__label">老板奖</div>
+                            <div class="stats-metric__value stats-money" id="b-boss">0.00</div>
+                        </div>
+                        <div class="stats-metric stats-metric--help">
+                            <div class="stats-metric__label">帮扶奖</div>
+                            <div class="stats-metric__value stats-money" id="b-help">0.00</div>
+                        </div>
+                        <div class="stats-metric">
+                            <div class="stats-metric__label">奖项总支出</div>
+                            <div class="stats-metric__value stats-money" id="b-total">0.00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <!-- 订单与收款 -->
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-md12">
+            <div class="layui-card stats-card stats-card--order">
+                <div class="layui-card-header"><i class="layui-icon layui-icon-cart"></i> 订单与收款统计</div>
+                <div class="layui-card-body">
+                    <table class="layui-table stats-table">
+                        <thead>
+                        <tr><th>商品类型</th><th>下单份数</th><th>收款金额(元)</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><span class="stats-dot stats-dot--gift"></span>商品礼包</td>
+                            <td id="o-gift-cnt">0</td>
+                            <td class="stats-money" id="o-gift-amt">0.00</td>
+                        </tr>
+                        <tr>
+                            <td><span class="stats-dot stats-dot--normal"></span>普通商品</td>
+                            <td id="o-normal-cnt">0</td>
+                            <td class="stats-money" id="o-normal-amt">0.00</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        
+    </div>
+
+</div>
+
+<style>
+    #stats-dashboard { padding: 4px 0; }
+    .stats-toolbar { margin-bottom: 0; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+    .stats-update-tip { color: #909399; font-size: 13px; margin-right: 12px; }
+    .stats-update-tip em { font-style: normal; color: #1E9FFF; }
+
+    .stats-card { border-radius: 8px; overflow: hidden; transition: box-shadow .25s, transform .25s; }
+    .stats-card:hover { box-shadow: 0 6px 20px rgba(30,159,255,.18); transform: translateY(-2px); }
+    .stats-card .layui-card-header {
+        font-weight: 600; color: #303133; position: relative;
+        overflow: hidden; line-height: 24px; padding-top: 11px; padding-bottom: 11px;
+        white-space: nowrap;
+    }
+    .stats-card .layui-card-header .layui-icon { color: #1E9FFF; margin-right: 4px; top: 35%;}
+    .stats-card__sub { font-weight: 400; font-size: 13px; color: #909399; line-height: 24px; padding-left: 10px;}
+    .stats-card__sub .stats-card__sub-icon { color: #1E9FFF; margin-right: 4px; font-size: 14px; }
+    .stats-highlight { color: #16BAAA; font-style: normal; font-weight: 600; }
+    .stats-highlight--warn { color: #FFB800; }
+
+    .stats-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+    .stats-grid--4 .stats-metric { flex: 1 1 19%; min-width: 120px; }
+    .stats-grid--2 .stats-metric { flex: 1 1 45%; min-width: 130px; }
+
+    .stats-metric {
+        background: #F7F9FC; border-radius: 8px; padding: 16px 18px;
+        border-left: 3px solid #1E9FFF; transition: background .2s, transform .2s;
+    }
+    .stats-metric:hover { background: #EEF5FF; transform: scale(1.02); }
+    .stats-metric__label { color: #909399; font-size: 13px; margin-bottom: 8px; }
+    .stats-metric__value { color: #303133; font-size: 26px; font-weight: 600; line-height: 1.1; }
+    .stats-money { color: #1E9FFF; }
+
+    .stats-metric--reg { border-left-color: #67C23A; }
+    .stats-metric--agent { border-left-color: #1E9FFF; }
+    .stats-metric--boss { border-left-color: #FFB800; }
+    .stats-metric--wechat { border-left-color: #67C23A; }
+    .stats-metric--alipay { border-left-color: #16BAAA; }
+    .stats-metric--scan { border-left-color: #1E9FFF; }
+    .stats-metric--three { border-left-color: #909399; }
+    .stats-metric--promote { border-left-color: #1E9FFF; }
+    .stats-metric--increment { border-left-color: #16BAAA; }
+    .stats-metric--help { border-left-color: #FFB800; }
+    .stats-metric--balance { border-left-color: #67C23A; }
+    .stats-metric--withdrawn { border-left-color: #F56C6C; }
+    .stats-metric--fee { border-left-color: #E6A23C; }
+    .stats-metric--available { border-left-color: #1E9FFF; }
+
+    .stats-table { margin: 0; }
+    .stats-table td, .stats-table th { text-align: center; }
+    .stats-table td:first-child { text-align: left; }
+    .stats-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .stats-dot--gift { background: #1E9FFF; }
+    .stats-dot--normal { background: #16BAAA; }
+</style>

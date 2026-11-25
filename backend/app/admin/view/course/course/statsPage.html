@@ -1,0 +1,29 @@
+<div class="layui-fluid">
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-md12">
+            <div class="layui-card">
+                <div class="layui-card-header">
+                    数据统计
+                    <div class="layui-inline" style="float:right;margin-top:-4px;">
+                        <button class="layui-btn layui-btn-sm" data-stats-days="7">近7天</button>
+                        <button class="layui-btn layui-btn-sm layui-btn-primary" data-stats-days="30">近30天</button>
+                        <button class="layui-btn layui-btn-sm layui-btn-primary" data-stats-days="90">近90天</button>
+                    </div>
+                </div>
+                <div class="layui-card-body" id="courseStatsPage"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/admin/js/course/dict.js?v={$version}"></script>
+<script src="/static/admin/lib/extend/echartsTheme.js"></script>
+<script src="/static/admin/lib/extend/echarts.js"></script>
+<script>
+    window.COURSE_AUTH = {
+        stats: {
+            list: {:auth('adminCourseStats') ? 1 : 0},
+            trend: {:auth('adminCourseStatsTrend') ? 1 : 0}
+        }
+    };
+</script>

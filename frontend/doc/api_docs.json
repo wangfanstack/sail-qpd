@@ -1,0 +1,1106 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "退货相关接口文档",
+    "description": "退货申请、物流信息提交等相关接口文档",
+    "version": "1.0.0"
+  },
+  "host": "192.168.8.28:8293",
+  "basePath": "/api",
+  "schemes": ["http"],
+  "tags": [
+    {
+      "name": "退货管理",
+      "description": "退货申请相关接口"
+    },
+    {
+      "name": "物流管理",
+      "description": "退货物流信息相关接口"
+    }
+  ],
+  "paths": {
+    "/mall/return/apply_page": {
+      "get": {
+        "tags": ["退货管理"],
+        "summary": "获取退货申请页面数据",
+        "description": "获取退货申请页面所需的订单信息、商品信息、可选择的退货方式等",
+        "operationId": "getReturnApplyPage",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "description": "订单ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "schema": {
+              "$ref": "#/definitions/ApplyPageResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": 0,
+                "data": {
+                  "order_info": {
+                    "id": 181,
+                    "uid": 111,
+                    "store_id": 1,
+                    "username": "U1574571",
+                    "order_sn": "251114173446775164",
+                    "identifier": "cmzIBw4F",
+                    "shop_id": 1,
+                    "merge_order_no": "251114173446773897",
+                    "area_code": "shop",
+                    "shipping_name": "王哥",
+                    "shipping_tel": "18012340001",
+                    "shipping_area": "450107",
+                    "shipping_address": "安吉万达",
+                    "shipping_house": "2201",
+                    "goods_type": 1,
+                    "quantity": 1,
+                    "ship_quantity": 0,
+                    "refund_quantity": 0,
+                    "total": "100.00",
+                    "de_coupon": "0.00",
+                    "de_points": "0.00",
+                    "de_reduce": "0.00",
+                    "postage_type": 0,
+                    "postage": "0.00",
+                    "finish": "100.00",
+                    "remarks": "",
+                    "status": 2,
+                    "status_cx": 0,
+                    "status_re": 0,
+                    "pay_time": 1763112898,
+                    "ship_time": 0,
+                    "rec_time": 0,
+                    "used": 0,
+                    "used_time": null,
+                    "cancel_time": 0,
+                    "create_time": "2025-11-14 17:34:46",
+                    "update_time": "2025-11-14 17:34:58",
+                    "del_time": null
+                  },
+                  "order_goods": [
+                    {
+                      "id": 171,
+                      "order_id": 181,
+                      "goods_id": 68,
+                      "goods_name": "5555",
+                      "goods_image": {
+                        "path": "2406_files/gds_0/1721892445503.jpeg",
+                        "url": "https://hytest-bj.oss-cn-beijing.aliyuncs.com/2406_files/gds_0/1721892445503.jpeg"
+                      },
+                      "brand_id": 2,
+                      "attr_title": null,
+                      "attr": null,
+                      "sku_id": 82,
+                      "key": "29",
+                      "key_name": "1瓶",
+                      "weight": "0.00",
+                      "bulk": "0.00",
+                      "quantity": 1,
+                      "ship_quantity": 0,
+                      "refund_quantity": 0,
+                      "refund_money": "0.00",
+                      "price": "100.00",
+                      "market_price": "100.00",
+                      "cost_price": "100.00",
+                      "area_field_value": null,
+                      "activity_field_value": null,
+                      "total": "100.00",
+                      "de_coupon": "0.00",
+                      "de_points": "0.00",
+                      "de_reduce": "0.00",
+                      "finish": "100.00",
+                      "pv": "100.00",
+                      "pv_value": "100.00",
+                      "from_id": null,
+                      "create_time": "2025-11-14 17:34:46",
+                      "update_time": 0,
+                      "del_time": null
+                    }
+                  ],
+                  "return_types": [
+                    {
+                      "value": 1,
+                      "label": "仅退款"
+                    }
+                  ],
+                  "return_reasons": [
+                    "商品质量问题",
+                    "商品描述与实际不符",
+                    "商品损坏",
+                    "商品缺货",
+                    "拍错/多拍",
+                    "其他原因"
+                  ]
+                },
+                "msg": "获取成功"
+              }
+            }
+          },
+          "400": {
+            "description": "参数错误",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": -1,
+                "data": null,
+                "msg": "参数有误"
+              }
+            }
+          },
+          "401": {
+            "description": "未授权",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": 10000,
+                "data": null,
+                "msg": "授权凭证不存在或已过期，请重新登录"
+              }
+            }
+          },
+          "422": {
+            "description": "业务逻辑错误",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": -1,
+                "data": null,
+                "msg": "该订单已经申请过退货"
+              }
+            }
+          },
+          "500": {
+            "description": "服务器内部错误",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": -1,
+                "data": null,
+                "msg": "操作异常"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/mall/return/apply": {
+      "post": {
+        "tags": ["退货管理"],
+        "summary": "提交退货申请",
+        "description": "提交退货申请，包括退货原因、描述、凭证等信息",
+        "operationId": "submitReturnApply",
+        "consumes": ["application/x-www-form-urlencoded"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "formData",
+            "required": true,
+            "type": "integer",
+            "description": "订单ID"
+          },
+          {
+            "name": "return_type",
+            "in": "formData",
+            "required": true,
+            "type": "integer",
+            "enum": [1, 2],
+            "description": "退货方式，1-仅退款，2-退货退款"
+          },
+          {
+            "name": "return_reason",
+            "in": "formData",
+            "required": true,
+            "type": "string",
+            "maxLength": 200,
+            "description": "退货原因"
+          },
+          {
+            "name": "return_desc",
+            "in": "formData",
+            "required": false,
+            "type": "string",
+            "maxLength": 500,
+            "description": "退货描述"
+          },
+          {
+            "name": "return_images",
+            "in": "formData",
+            "required": false,
+            "type": "string",
+            "description": "退货凭证图片URL（JSON格式字符串）"
+          },
+          {
+            "name": "goods_list",
+            "in": "formData",
+            "required": true,
+            "type": "string",
+            "description": "退货商品列表，JSON格式字符串，如：[{\"order_goods_id\":1,\"num\":1}]"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": 0,
+                "data": null,
+                "msg": "退货申请提交成功"
+              }
+            }
+          },
+          "400": {
+            "description": "参数错误",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": -1,
+                "data": null,
+                "msg": "参数有误"
+              }
+            }
+          },
+          "401": {
+            "description": "未授权",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": 10000,
+                "data": null,
+                "msg": "授权凭证不存在或已过期，请重新登录"
+              }
+            }
+          },
+          "403": {
+            "description": "禁止访问",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": -1,
+                "data": null,
+                "msg": "该订单已经申请过退货"
+              }
+            }
+          },
+          "422": {
+            "description": "业务逻辑错误",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": -1,
+                "data": null,
+                "msg": "未发货订单只能选择仅退款"
+              }
+            }
+          },
+          "500": {
+            "description": "服务器内部错误",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": -1,
+                "data": null,
+                "msg": "操作异常"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/mall/return/list": {
+      "get": {
+        "tags": ["退货管理"],
+        "summary": "获取退货申请列表",
+        "description": "获取用户的退货申请列表，支持分页",
+        "operationId": "getReturnList",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "description": "页码，从1开始"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 10,
+            "minimum": 1,
+            "maximum": 100,
+            "description": "每页条数，默认10，最大100"
+          },
+          {
+            "name": "status_type",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "description": "状态组筛选，不传则返回全部。可选值：1-待处理（含状态0、1），2-处理中（含状态2、3），3-已完成（含状态4、5、6）"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "schema": {
+              "$ref": "#/definitions/ReturnListResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": 0,
+                "data": {
+                  "total": 2,
+                  "per_page": 2,
+                  "current_page": 1,
+                  "last_page": 1,
+                  "data": [
+                    {
+                      "id": 8,
+                      "uid": 111,
+                      "username": "U1574571",
+                      "order_id": 182,
+                      "order_sn": "251114175557581770",
+                      "shop_id": 1,
+                      "return_type": 1,
+                      "return_amount": "100.00",
+                      "return_reason": "商品质量问题",
+                      "return_desc": "商品有损坏",
+                      "return_images": {
+                        "path": "https://hytest-bj.oss-cn-beijing.aliyuncs.com/2406_files/cts_0/177458421684059.png",
+                        "url": "https://hytest-bj.oss-cn-beijing.aliyuncs.com/2406_files/cts_0/177458421684059.png"
+                      },
+                      "status": 0,
+                      "admin_id": null,
+                      "admin_name": null,
+                      "audit_time": null,
+                      "refund_time": null,
+                      "create_time": "2026-03-27 12:07:23",
+                      "update_time": "2026-03-27 12:07:23",
+                      "del_time": null,
+                      "status_name": "待处理",
+                      "type_name": "仅退款",
+                      "goods_list": [
+                        {
+                          "goods_name": "5555",
+                          "goods_image": {
+                            "path": "2406_files/cts_0/177458421684059.png",
+                            "url": "https://hytest-bj.oss-cn-beijing.aliyuncs.com/2406_files/cts_0/177458421684059.png"
+                          },
+                          "sku_name": "1瓶",
+                          "price": "100.00",
+                          "quantity": 1,
+                          "total": "100.00"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "msg": "获取成功"
+              }
+            }
+          },
+          "400": {
+            "description": "参数错误",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": -1,
+                "data": null,
+                "msg": "参数有误"
+              }
+            }
+          },
+          "401": {
+            "description": "未授权",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": 10000,
+                "data": null,
+                "msg": "授权凭证不存在或已过期，请重新登录"
+              }
+            }
+          },
+          "500": {
+            "description": "服务器内部错误",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": -1,
+                "data": null,
+                "msg": "操作异常"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/mall/return/info": {
+      "get": {
+        "tags": ["退货管理"],
+        "summary": "获取退货申请详情",
+        "description": "获取退货申请的详细信息，包括商品、物流等信息",
+        "operationId": "getReturnInfo",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "return_id",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "description": "退货申请ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "schema": {
+              "$ref": "#/definitions/ReturnInfoResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": 0,
+                "data": {
+                  "id": 8,
+                  "uid": 111,
+                  "username": "U1574571",
+                  "order_id": 182,
+                  "order_sn": "251114175557581770",
+                  "shop_id": 1,
+                  "return_type": 1,
+                  "return_amount": "100.00",
+                  "return_reason": "商品质量问题",
+                  "return_desc": "商品有损坏",
+                  "return_images": [{
+                    "path": "https://hytest-bj.oss-cn-beijing.aliyuncs.com/2406_files/cts_0/177458421684059.png",
+                    "url": "https://hytest-bj.oss-cn-beijing.aliyuncs.com/2406_files/cts_0/177458421684059.png"
+                  },{
+                    "path": "https://hytest-bj.oss-cn-beijing.aliyuncs.com/2406_files/cts_0/177458421684059.png",
+                    "url": "https://hytest-bj.oss-cn-beijing.aliyuncs.com/2406_files/cts_0/177458421684059.png"
+                  }],
+                  "status": 0,
+                  "admin_id": null,
+                  "admin_name": null,
+                  "audit_time": null,
+                  "refund_time": null,
+                  "create_time": "2026-03-27 12:07:23",
+                  "update_time": "2026-03-27 12:07:23",
+                  "del_time": null,
+                  "status_name": "待处理",
+                  "type_name": "仅退款",
+                  "return_address": {
+                    "id": 2,
+                    "city": "柳州",
+                    "name": "留白",
+                    "phone": "19066666666",
+                    "address": "水电费水电费是的",
+                    "district": "六城区",
+                    "province": "广西",
+                    "is_default": 0
+                  },
+                  "return_goods": [
+                    {
+                      "id": 3,
+                      "return_id": 8,
+                      "order_goods_id": 172,
+                      "goods_id": 68,
+                      "goods_name": "5555",
+                      "goods_sku_id": 82,
+                      "sku_attr": "29",
+                      "goods_image": {
+                        "path": "2406_files/gds_0/1721892445503.jpeg",
+                        "url": "https://hytest-bj.oss-cn-beijing.aliyuncs.com/2406_files/gds_0/1721892445503.jpeg"
+                      },
+                      "return_quantity": 1,
+                      "unit_price": "100.00",
+                      "total_price": "100.00",
+                      "status": 0,
+                      "create_time": "2026-03-27 12:07:23",
+                      "update_time": "2026-03-27 12:07:23",
+                      "del_time": null
+                    }
+                  ],
+                  "return_express": null
+                },
+                "msg": "获取成功"
+              }
+            }
+          },
+          "400": {
+            "description": "参数错误",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": -1,
+                "data": null,
+                "msg": "参数有误"
+              }
+            }
+          },
+          "401": {
+            "description": "未授权",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": 10000,
+                "data": null,
+                "msg": "授权凭证不存在或已过期，请重新登录"
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": -1,
+                "data": null,
+                "msg": "退货申请不存在"
+              }
+            }
+          },
+          "500": {
+            "description": "服务器内部错误",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": -1,
+                "data": null,
+                "msg": "操作异常"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/mall/return/fill_express": {
+      "post": {
+        "tags": ["物流管理"],
+        "summary": "提交退货物流信息",
+        "description": "提交退货物流信息，包括快递公司和快递单号",
+        "operationId": "submitExpress",
+        "consumes": ["application/x-www-form-urlencoded"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "return_id",
+            "in": "formData",
+            "required": true,
+            "type": "integer",
+            "description": "退货申请ID"
+          },
+          {
+            "name": "express_company",
+            "in": "formData",
+            "required": true,
+            "type": "string",
+            "maxLength": 50,
+            "description": "快递公司名称"
+          },
+          {
+            "name": "express_no",
+            "in": "formData",
+            "required": true,
+            "type": "string",
+            "maxLength": 50,
+            "description": "快递单号"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": 0,
+                "data": null,
+                "msg": "物流信息提交成功"
+              }
+            }
+          },
+          "400": {
+            "description": "参数错误",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": -1,
+                "data": null,
+                "msg": "参数有误"
+              }
+            }
+          },
+          "401": {
+            "description": "未授权",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": 10000,
+                "data": null,
+                "msg": "授权凭证不存在或已过期，请重新登录"
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": -1,
+                "data": null,
+                "msg": "退货申请不存在"
+              }
+            }
+          },
+          "422": {
+            "description": "业务逻辑错误",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": -1,
+                "data": null,
+                "msg": "该退货申请状态不允许填写物流信息"
+              }
+            }
+          },
+          "500": {
+            "description": "服务器内部错误",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            },
+            "examples": {
+              "application/json": {
+                "code": -1,
+                "data": null,
+                "msg": "操作异常"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "BaseResponse": {
+      "type": "object",
+      "required": ["code", "msg"],
+      "properties": {
+        "code": {
+          "type": "integer",
+          "description": "状态码，0表示成功，-1表示失败"
+        },
+        "data": {
+          "type": "object",
+          "description": "返回数据，可能为null"
+        },
+        "msg": {
+          "type": "string",
+          "description": "提示信息"
+        }
+      }
+    },
+    "ErrorResponse": {
+      "type": "object",
+      "required": ["code", "msg"],
+      "properties": {
+        "code": {
+          "type": "integer",
+          "description": "错误状态码，-1表示失败，10000表示未授权"
+        },
+        "data": {
+          "type": "object",
+          "description": "错误数据，通常为null"
+        },
+        "msg": {
+          "type": "string",
+          "description": "错误信息"
+        }
+      }
+    },
+    "ApplyPageResponse": {
+      "type": "object",
+      "required": ["code", "msg", "data"],
+      "properties": {
+        "code": {
+          "type": "integer",
+          "description": "状态码，0表示成功"
+        },
+        "data": {
+          "type": "object",
+          "required": ["order_info", "order_goods", "return_types", "return_reasons"],
+          "properties": {
+            "order_info": {
+              "type": "object",
+              "description": "订单基本信息",
+              "properties": {
+                "id": {"type": "integer", "description": "订单ID"},
+                "uid": {"type": "integer", "description": "用户ID"},
+                "store_id": {"type": "integer", "description": "店铺ID"},
+                "username": {"type": "string", "description": "用户名"},
+                "order_sn": {"type": "string", "description": "订单号"},
+                "identifier": {"type": "string", "description": "订单标识"},
+                "shop_id": {"type": "integer", "description": "店铺ID"},
+                "merge_order_no": {"type": "string", "description": "合并订单号"},
+                "area_code": {"type": "string", "description": "区域代码"},
+                "shipping_name": {"type": "string", "description": "收货人姓名"},
+                "shipping_tel": {"type": "string", "description": "联系电话"},
+                "shipping_area": {"type": "string", "description": "收货区域"},
+                "shipping_address": {"type": "string", "description": "收货地址"},
+                "shipping_house": {"type": "string", "description": "收货房屋"},
+                "goods_type": {"type": "integer", "description": "商品类型"},
+                "quantity": {"type": "integer", "description": "商品数量"},
+                "ship_quantity": {"type": "integer", "description": "发货数量"},
+                "refund_quantity": {"type": "integer", "description": "退款数量"},
+                "total": {"type": "string", "description": "订单总金额"},
+                "de_coupon": {"type": "string", "description": "优惠金额"},
+                "de_points": {"type": "string", "description": "积分抵扣"},
+                "de_reduce": {"type": "string", "description": "减免金额"},
+                "postage_type": {"type": "integer", "description": "邮费类型"},
+                "postage": {"type": "string", "description": "邮费"},
+                "finish": {"type": "string", "description": "实付金额"},
+                "remarks": {"type": "string", "description": "备注"},
+                "status": {"type": "integer", "description": "订单状态：0-未付款，1-待发货，2-待收货，3-已完成，4-已取消"},
+                "status_cx": {"type": "integer", "description": "促销状态"},
+                "status_re": {"type": "integer", "description": "退款状态：0-未退款，1-退款中，2-已退款"},
+                "pay_time": {"type": "integer", "description": "支付时间戳"},
+                "ship_time": {"type": "integer", "description": "发货时间戳"},
+                "rec_time": {"type": "integer", "description": "收货时间戳"},
+                "used": {"type": "integer", "description": "是否使用"},
+                "used_time": {"type": ["string", "null"], "description": "使用时间"},
+                "cancel_time": {"type": "integer", "description": "取消时间戳"},
+                "create_time": {"type": "string", "description": "创建时间"},
+                "update_time": {"type": "string", "description": "更新时间"},
+                "del_time": {"type": ["string", "null"], "description": "删除时间"}
+              }
+            },
+            "order_goods": {
+              "type": "array",
+              "description": "订单商品列表",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {"type": "integer", "description": "订单商品ID"},
+                  "order_id": {"type": "integer", "description": "订单ID"},
+                  "goods_id": {"type": "integer", "description": "商品ID"},
+                  "goods_name": {"type": "string", "description": "商品名称"},
+                  "goods_image": {
+                    "type": "object",
+                    "description": "商品图片",
+                    "properties": {
+                      "path": {"type": "string", "description": "图片路径"},
+                      "url": {"type": "string", "description": "图片完整URL"}
+                    }
+                  },
+                  "brand_id": {"type": "integer", "description": "品牌ID"},
+                  "attr_title": {"type": ["string", "null"], "description": "属性标题"},
+                  "attr": {"type": ["string", "null"], "description": "属性"},
+                  "sku_id": {"type": "integer", "description": "SKU ID"},
+                  "key": {"type": ["string", "null"], "description": "SKU键值"},
+                  "key_name": {"type": ["string", "null"], "description": "SKU规格名称"},
+                  "weight": {"type": "string", "description": "重量"},
+                  "bulk": {"type": "string", "description": "体积"},
+                  "quantity": {"type": "integer", "description": "购买数量"},
+                  "ship_quantity": {"type": "integer", "description": "发货数量"},
+                  "refund_quantity": {"type": "integer", "description": "退款数量"},
+                  "refund_money": {"type": "string", "description": "退款金额"},
+                  "price": {"type": "string", "description": "商品单价"},
+                  "market_price": {"type": "string", "description": "市场价"},
+                  "cost_price": {"type": "string", "description": "成本价"},
+                  "area_field_value": {"type": ["string", "null"], "description": "地区字段值"},
+                  "activity_field_value": {"type": ["string", "null"], "description": "活动字段值"},
+                  "total": {"type": "string", "description": "商品总价"},
+                  "de_coupon": {"type": "string", "description": "优惠券抵扣"},
+                  "de_points": {"type": "string", "description": "积分抵扣"},
+                  "de_reduce": {"type": "string", "description": "减免金额"},
+                  "finish": {"type": "string", "description": "实付金额"},
+                  "pv": {"type": "string", "description": "PV值"},
+                  "pv_value": {"type": "string", "description": "PV实际值"},
+                  "from_id": {"type": ["string", "null"], "description": "来源ID"},
+                  "create_time": {"type": "string", "description": "创建时间"},
+                  "update_time": {"type": "integer", "description": "更新时间戳"},
+                  "del_time": {"type": ["string", "null"], "description": "删除时间"}
+                }
+              }
+            },
+            "return_types": {
+              "type": "array",
+              "description": "可选择的退货方式列表",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "value": {"type": "integer", "description": "退货方式值，1-仅退款，2-退货退款"},
+                  "label": {"type": "string", "description": "退货方式名称"}
+                }
+              }
+            },
+            "return_reasons": {
+              "type": "array",
+              "description": "退货原因选项列表",
+              "items": {"type": "string"}
+            }
+          }
+        },
+        "msg": {
+          "type": "string",
+          "description": "提示信息"
+        }
+      }
+    },
+    "ReturnListResponse": {
+      "type": "object",
+      "required": ["code", "msg", "data"],
+      "properties": {
+        "code": {
+          "type": "integer",
+          "description": "状态码，0表示成功"
+        },
+        "data": {
+          "type": "object",
+          "required": ["total", "per_page", "current_page", "last_page", "data"],
+          "properties": {
+            "total": {"type": "integer", "description": "总记录数"},
+            "per_page": {"type": "integer", "description": "每页记录数"},
+            "current_page": {"type": "integer", "description": "当前页码"},
+            "last_page": {"type": "integer", "description": "最后页码"},
+            "data": {
+              "type": "array",
+              "description": "退货申请列表",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {"type": "integer", "description": "退货申请ID"},
+                  "uid": {"type": "integer", "description": "用户ID"},
+                  "username": {"type": "string", "description": "用户名"},
+                  "order_id": {"type": "integer", "description": "订单ID"},
+                  "order_sn": {"type": "string", "description": "订单号"},
+                  "shop_id": {"type": "integer", "description": "店铺ID"},
+                  "return_type": {"type": "integer", "description": "退货方式，1-仅退款，2-退货退款"},
+                  "return_amount": {"type": "string", "description": "退款金额"},
+                  "return_reason": {"type": "string", "description": "退货原因"},
+                  "return_desc": {"type": "string", "description": "退货描述"},
+                  "return_images": {
+                    "type": "object",
+                    "description": "退货凭证图片",
+                    "properties": {
+                      "path": {"type": ["string", "null"], "description": "图片路径"},
+                      "url": {"type": ["string", "null"], "description": "图片完整URL"}
+                    }
+                  },
+                  "status": {"type": "integer", "description": "退货状态，0-待处理，1-待退货，2-待退款，3-退款中，4-已完成，5-已拒绝，6-已取消"},
+                  "admin_id": {"type": ["integer", "null"], "description": "审核管理员ID"},
+                  "admin_name": {"type": ["string", "null"], "description": "审核管理员姓名"},
+                  "audit_time": {"type": ["integer", "null"], "description": "审核时间戳"},
+                  "refund_time": {"type": ["integer", "null"], "description": "退款时间戳"},
+                  "create_time": {"type": "string", "description": "申请时间"},
+                  "update_time": {"type": "string", "description": "更新时间"},
+                  "del_time": {"type": ["string", "null"], "description": "删除时间"},
+                  "status_name": {"type": "string", "description": "状态名称"},
+                  "type_name": {"type": "string", "description": "退货方式名称"},
+                  "goods_list": {
+                    "type": "array",
+                    "description": "退货商品列表",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "goods_name": {"type": "string", "description": "商品名称"},
+                        "goods_image": {"type": "string", "description": "商品图片URL"},
+                        "sku_name": {"type": "string", "description": "规格型号名称"},
+                        "price": {"type": "string", "description": "销售价格"},
+                        "quantity": {"type": "integer", "description": "退货数量"},
+                        "total": {"type": "string", "description": "小计金额"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "msg": {
+          "type": "string",
+          "description": "提示信息"
+        }
+      }
+    },
+    "ReturnInfoResponse": {
+      "type": "object",
+      "required": ["code", "msg", "data"],
+      "properties": {
+        "code": {
+          "type": "integer",
+          "description": "状态码，0表示成功"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "id": {"type": "integer", "description": "退货申请ID"},
+            "uid": {"type": "integer", "description": "用户ID"},
+            "username": {"type": "string", "description": "用户名"},
+            "order_id": {"type": "integer", "description": "订单ID"},
+            "order_sn": {"type": "string", "description": "订单号"},
+            "shop_id": {"type": "integer", "description": "店铺ID"},
+            "return_type": {"type": "integer", "description": "退货方式，1-仅退款，2-退货退款"},
+            "return_amount": {"type": "string", "description": "退款金额"},
+            "return_reason": {"type": "string", "description": "退货原因"},
+            "return_desc": {"type": "string", "description": "退货描述"},
+            "return_images": {
+              "type": "object",
+              "description": "退货凭证图片",
+              "properties": {
+                "path": {"type": ["string", "null"], "description": "图片路径"},
+                "url": {"type": ["string", "null"], "description": "图片完整URL"}
+              }
+            },
+            "status": {"type": "integer", "description": "退货状态，0-待处理，1-待退货，2-待退款，3-退款中，4-已完成，5-已拒绝，6-已取消"},
+            "admin_id": {"type": ["integer", "null"], "description": "审核管理员ID"},
+            "admin_name": {"type": ["string", "null"], "description": "审核管理员姓名"},
+            "audit_time": {"type": ["integer", "null"], "description": "审核时间戳"},
+            "refund_time": {"type": ["integer", "null"], "description": "退款时间戳"},
+            "create_time": {"type": "string", "description": "申请时间"},
+            "update_time": {"type": "string", "description": "更新时间"},
+            "del_time": {"type": ["string", "null"], "description": "删除时间"},
+            "status_name": {"type": "string", "description": "状态名称"},
+            "type_name": {"type": "string", "description": "退货方式名称"},
+            "return_goods": {
+              "type": "array",
+              "description": "退货商品列表",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {"type": "integer", "description": "退货商品ID"},
+                  "return_id": {"type": "integer", "description": "退货申请ID"},
+                  "order_goods_id": {"type": "integer", "description": "订单商品ID"},
+                  "goods_id": {"type": "integer", "description": "商品ID"},
+                  "goods_name": {"type": "string", "description": "商品名称"},
+                  "goods_sku_id": {"type": "integer", "description": "商品SKU ID"},
+                  "sku_attr": {"type": "string", "description": "SKU属性"},
+                  "goods_image": {
+                    "type": "object",
+                    "description": "商品图片",
+                    "properties": {
+                      "path": {"type": "string", "description": "图片路径"},
+                      "url": {"type": "string", "description": "图片完整URL"}
+                    }
+                  },
+                  "return_quantity": {"type": "integer", "description": "退货数量"},
+                  "unit_price": {"type": "string", "description": "商品单价"},
+                  "total_price": {"type": "string", "description": "商品总价"},
+                  "status": {"type": "integer", "description": "状态"},
+                  "create_time": {"type": "string", "description": "创建时间"},
+                  "update_time": {"type": "string", "description": "更新时间"},
+                  "del_time": {"type": ["string", "null"], "description": "删除时间"}
+                }
+              }
+            },
+            "return_express": {
+              "type": ["object", "null"],
+              "description": "退货物流信息",
+              "properties": {
+                "id": {"type": "integer", "description": "物流信息ID"},
+                "return_id": {"type": "integer", "description": "退货申请ID"},
+                "express_company": {"type": "string", "description": "快递公司名称"},
+                "express_no": {"type": "string", "description": "快递单号"},
+                "shipping_time": {"type": "integer", "description": "发货时间戳"},
+                "create_time": {"type": "integer", "description": "创建时间戳"},
+                "update_time": {"type": "integer", "description": "更新时间戳"},
+                "del_time": {"type": ["integer", "null"], "description": "删除时间戳"}
+              }
+            }
+          }
+        },
+        "msg": {
+          "type": "string",
+          "description": "提示信息"
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "description": "Bearer token认证，格式：Bearer {token}"
+    }
+  }
+}

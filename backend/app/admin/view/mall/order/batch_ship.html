@@ -1,0 +1,314 @@
+<div class="layui-fluid bs-wrap">
+    <!-- 说明 + 步骤引导 -->
+    <div class="layui-card bs-card">
+        <div class="layui-card-body">
+            <div class="bs-head">
+                <div class="bs-head-txt">
+                    <i class="layui-icon layui-icon-upload-circle"></i>
+                    <b>上传已发货商品明细</b>
+                    <span class="bs-head-sub">本页可直接刷新 / 收藏 / 隔天再打开上传，无需回到订单列表勾选订单。</span>
+                </div>
+                <a href="javascript:;" id="bsOpenNew" class="bs-head-link">在新窗口打开</a>
+            </div>
+
+            <ol class="bs-steps">
+                <li class="bs-step bs-step-active" data-step="1">
+                    <span class="bs-step-no">1</span>
+                    <span class="bs-step-txt">下载发货模板</span>
+                </li>
+                <li class="bs-step" data-step="2">
+                    <span class="bs-step-no">2</span>
+                    <span class="bs-step-txt">上传已发货明细</span>
+                </li>
+                <li class="bs-step" data-step="3">
+                    <span class="bs-step-no">3</span>
+                    <span class="bs-step-txt">查看发货结果</span>
+                </li>
+            </ol>
+
+            <div class="bs-tip">
+                <i class="layui-icon layui-icon-tips"></i>
+                <b>支持分批上传：</b>只有本次已发运的行才需要填写「快递公司 / 快递单号」（「发货数量」已预填待发数量，如需部分发货请改成实际数量），
+                <b>未发运的行保持快递信息为空即可，上传时会自动跳过</b>；
+                已发货完成的明细再次上传也会自动跳过，因此同一份文件可以反复 / 分批上传。<br>
+                上传文件需为 xls / xlsx / csv，表头前 5 列顺序为
+                <b>订单号、订单明细ID、发货数量、快递公司、快递单号</b>，快递公司名称须与系统内完全一致。
+            </div>
+        </div>
+    </div>
+
+    <div class="layui-row layui-col-space15">
+        <!-- 左：步骤 1 / 2 -->
+        <div class="layui-col-md7">
+            <div class="layui-card bs-card">
+                <div class="layui-card-header">
+                    <i class="layui-icon layui-icon-download-circle"></i> 步骤 1 · 下载发货模板
+                </div>
+                <div class="layui-card-body">
+                    <button type="button" class="layui-btn layui-btn-primary" id="template">
+                        <i class="layui-icon layui-icon-download-circle"></i> 下载发货模板
+                    </button>
+                    <div class="bs-sub">
+                        模板表头：订单号、订单明细ID、发货数量、快递公司、快递单号。<br>
+                        示例：<code>240717112558351964</code> / <code>15</code> / <code>2</code> / <code>顺丰速运</code> / <code>SF202408211135</code><br>
+                        提示：可直接使用订单列表【导出待发货订单】产出的文件填写（前 5 列与模板一致）。
+                    </div>
+                </div>
+            </div>
+
+            <div class="layui-card bs-card">
+                <div class="layui-card-header">
+                    <i class="layui-icon layui-icon-upload-circle"></i> 步骤 2 · 上传已发货商品明细
+                </div>
+                <div class="layui-card-body">
+                    <div class="bs-uploader">
+                        <div class="bs-file" id="bsFileBox">
+                            <i class="layui-icon layui-icon-file"></i>
+                            <span id="bsFileName">尚未选择文件</span>
+                        </div>
+                        <div class="bs-uploader-btns">
+                            <button type="button" class="layui-btn layui-btn-normal" id="podaFile">
+                                <i class="layui-icon layui-icon-upload"></i> 选择文件
+                            </button>
+                            <button type="button" class="layui-btn" id="uploadFileBtn" disabled>
+                                <i class="layui-icon layui-icon-release"></i> 开始上传
+                            </button>
+                        </div>
+                        <div class="layui-progress bs-progress" lay-filter="bsUploadProgress" lay-showpercent="true" style="display:none;">
+                            <div class="layui-progress-bar layui-bg-blue" lay-percent="0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右：步骤 3 结果 -->
+        <div class="layui-col-md5">
+            <div class="layui-card bs-card">
+                <div class="layui-card-header">
+                    <i class="layui-icon layui-icon-survey"></i> 步骤 3 · 发货结果
+                </div>
+                <div class="layui-card-body" id="bsResultBox">
+                    <div class="bs-empty">
+                        <i class="layui-icon layui-icon-face-smile-b"></i>
+                        <p>上传完成后，这里会展示成功 / 失败 / 跳过条数与原因明细</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+layui.use(['upload', 'layer', 'table', 'element'], function () {
+    var $ = layui.jquery
+        , upload = layui.upload
+        , table = layui.table
+        , element = layui.element
+        , layer = layui.layer;
+
+    function apiUrl(path) {
+        var admin = (window.CONFIG && window.CONFIG.ADMIN) ? window.CONFIG.ADMIN : '/admin';
+        return admin + path;
+    }
+    // CSRF 令牌：来源 layout/default.html 注入的 window.CONFIG.CSRF_TOKEN
+    function csrfToken() {
+        return (window.CONFIG && window.CONFIG.CSRF_TOKEN) ? window.CONFIG.CSRF_TOKEN : '';
+    }
+    function refreshCsrf(xhr) {
+        try {
+            var t = xhr && xhr.getResponseHeader ? xhr.getResponseHeader('X-Csrf-Token') : null;
+            if (t && window.CONFIG) { window.CONFIG.CSRF_TOKEN = t; }
+        } catch (e) {}
+    }
+    function setStep(step) {
+        $('.bs-step').removeClass('bs-step-active').each(function () {
+            if (parseInt($(this).data('step'), 10) <= step) { $(this).addClass('bs-step-done'); }
+        });
+        $('.bs-step[data-step="' + step + '"]').addClass('bs-step-active');
+    }
+    function esc(s) {
+        return String(s === null || s === undefined ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function rowsTable(rows, reasonTitle) {
+        var html = '<table class="layui-table" lay-size="sm"><thead><tr>'
+            + '<th style="width:46%;">订单号</th><th>' + reasonTitle + '</th></tr></thead><tbody>';
+        rows.forEach(function (r) {
+            html += '<tr><td style="font-family:monospace;">' + esc(r.order_sn || '-') + '</td>'
+                + '<td>' + esc(r.reason || '-') + '</td></tr>';
+        });
+        return html + '</tbody></table>';
+    }
+    // 渲染结构化结果：{total, success, failed, skipped, errors:[], skipped_rows:[]}
+    function renderResult(data, fallbackMsg) {
+        data = data || {};
+        var total = parseInt(data.total, 10) || 0
+            , success = parseInt(data.success, 10) || 0
+            , failed = parseInt(data.failed, 10) || 0
+            , skipped = parseInt(data.skipped, 10) || 0
+            , errors = data.errors || []
+            , skippedRows = data.skipped_rows || [];
+        if (!total && !errors.length && !skippedRows.length && fallbackMsg) {
+            $('#bsResultBox').html('<div class="bs-alert bs-alert-error">' + esc(fallbackMsg) + '</div>');
+            return;
+        }
+        var html = ''
+            + '<div class="bs-summary">'
+            + '  <div class="bs-sum-item bs-sum-total"><span class="bs-sum-num">' + total + '</span><span class="bs-sum-label">总计</span></div>'
+            + '  <div class="bs-sum-item bs-sum-ok"><span class="bs-sum-num">' + success + '</span><span class="bs-sum-label">成功</span></div>'
+            + '  <div class="bs-sum-item bs-sum-fail"><span class="bs-sum-num">' + failed + '</span><span class="bs-sum-label">失败</span></div>'
+            + '  <div class="bs-sum-item bs-sum-skip"><span class="bs-sum-num">' + skipped + '</span><span class="bs-sum-label">跳过</span></div>'
+            + '</div>';
+        if (failed === 0 && success > 0) {
+            html += '<div class="bs-alert bs-alert-ok"><i class="layui-icon layui-icon-ok-circle"></i> 发货成功'
+                + (skipped > 0 ? '，另有 ' + skipped + ' 行已跳过（未发运 / 已发货完成）' : '') + '</div>';
+        }
+        if (success === 0 && failed === 0 && skipped > 0) {
+            html += '<div class="bs-alert bs-alert-info"><i class="layui-icon layui-icon-tips"></i> 本次未检测到已发运数据：'
+                + skipped + ' 行全部被跳过（未发运或已发货完成）。</div>';
+        }
+        if (errors.length) {
+            html += '<div class="bs-err-title"><i class="layui-icon layui-icon-close-fill"></i> 失败明细（共 ' + errors.length + ' 条）</div>'
+                + '<div class="bs-err-table">' + rowsTable(errors, '失败原因') + '</div>';
+        }
+        if (skippedRows.length) {
+            html += '<div class="bs-skip-title"><i class="layui-icon layui-icon-more"></i> 跳过明细（共 ' + skippedRows.length + ' 条）'
+                + '<a href="javascript:;" class="bs-toggle" data-target="bsSkipBox">展开</a></div>'
+                + '<div class="bs-err-table" id="bsSkipBox" style="display:none;">' + rowsTable(skippedRows, '跳过原因') + '</div>';
+        }
+        $('#bsResultBox').html(html);
+        $('.bs-toggle').off('click').on('click', function () {
+            var $box = $('#' + $(this).data('target'));
+            var hidden = $box.is(':hidden');
+            $box.toggle();
+            $(this).text(hidden ? '收起' : '展开');
+        });
+        setStep(3);
+    }
+
+    // 在新窗口打开（便于单独留一个标签页）
+    $('#bsOpenNew').on('click', function () {
+        window.open(window.location.href, '_blank');
+    });
+
+    // ---------------- 步骤 1：下载发货模板 ----------------
+    $('#template').on('click', function () {
+        table.exportFile(
+            ['订单号', '订单明细ID', '发货数量', '快递公司', '快递单号'],
+            [['240717112558351964' + '\t', '15', '2', '顺丰速运', 'SF202408211135']],
+            {type: 'csv', title: '发货模板'}
+        );
+        setStep(1);
+    });
+
+    // ---------------- 步骤 2：上传已发货商品明细 ----------------
+    upload.render({
+        elem: '#podaFile',
+        url: apiUrl('/mall/order/batch/ship'),
+        auto: false,
+        field: 'excelFile',
+        accept: 'file',
+        exts: 'xls|xlsx|csv',
+        headers: {'X-CSRF-TOKEN': csrfToken()}, // 管理后台 POST 必须携带 CSRF 令牌
+        bindAction: '#uploadFileBtn',
+        choose: function (obj) {
+            obj.preview(function (index, file) {
+                $('#bsFileName').text(file.name);
+                $('#uploadFileBtn').prop('disabled', false).removeClass('layui-btn-disabled');
+            });
+        },
+        before: function () {
+            // 进入上传（layui bindAction 点击后才会走到这里），推进步骤条
+            setStep(2);
+            $('#uploadFileBtn').prop('disabled', true).addClass('layui-btn-disabled');
+            $('.bs-progress').show();
+            element.render('progress');
+            element.progress('bsUploadProgress', '0%');
+            layer.load(2, {shade: 0.1});
+        },
+        progress: function (n) {
+            element.progress('bsUploadProgress', (n || 0) + '%');
+        },
+        done: function (res) {
+            layer.closeAll('loading');
+            $('#uploadFileBtn').prop('disabled', false).removeClass('layui-btn-disabled');
+            if (res && res.code === 0) {
+                renderResult(res.data, res.msg);
+            } else {
+                renderResult(res && res.data, (res && res.msg) || '上传失败');
+            }
+        },
+        error: function (xhr) {
+            layer.closeAll('loading');
+            $('#uploadFileBtn').prop('disabled', false).removeClass('layui-btn-disabled');
+            refreshCsrf(xhr);
+            var msg = '上传失败：请刷新页面后重试（若为登录过期请重新登录）';
+            if (xhr && xhr.status === 403) {
+                msg = '上传失败（403）：请求被拦截，请刷新页面后重试。';
+            }
+            layer.msg(msg, {icon: 2});
+        }
+    });
+
+    setStep(1);
+});
+</script>
+
+<style>
+    .bs-wrap .bs-card { margin-bottom: 15px; }
+    .bs-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .bs-head-txt { font-size: 15px; color: #333; }
+    .bs-head-txt .layui-icon { color: #1E9FFF; margin-right: 4px; }
+    .bs-head-sub { font-size: 12px; color: #999; margin-left: 8px; }
+    .bs-head-link { color: #1E9FFF; font-size: 12px; }
+    .bs-steps { display: flex; list-style: none; padding: 0; margin: 0 0 12px; }
+    .bs-steps .bs-step {
+        flex: 1; display: flex; align-items: center; gap: 8px;
+        padding: 10px 12px; color: #999; font-size: 14px;
+        border-bottom: 3px solid #eee; transition: all .2s;
+    }
+    .bs-step-no {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 22px; height: 22px; border-radius: 50%;
+        background: #e6e6e6; color: #fff; font-size: 12px; font-weight: 600; flex: none;
+    }
+    .bs-step-done { color: #16B777; border-bottom-color: #16B777; }
+    .bs-step-done .bs-step-no { background: #16B777; }
+    .bs-step-active { color: #1E9FFF; border-bottom-color: #1E9FFF; font-weight: 600; }
+    .bs-step-active .bs-step-no { background: #1E9FFF; }
+    .bs-tip { color: #666; font-size: 13px; line-height: 1.9; background: #F7F9FC; border-left: 3px solid #1E9FFF; padding: 8px 12px; border-radius: 3px; }
+    .bs-sub { margin-top: 10px; color: #999; font-size: 12px; line-height: 1.9; }
+    .bs-sub code { background: #f5f5f5; padding: 1px 5px; border-radius: 3px; color: #FF5722; }
+    .bs-uploader { display: flex; flex-direction: column; gap: 12px; }
+    .bs-file {
+        display: flex; align-items: center; gap: 8px; color: #333;
+        border: 1px dashed #d2d2d2; border-radius: 4px; padding: 12px 14px; background: #fafafa;
+    }
+    .bs-file .layui-icon { color: #1E9FFF; }
+    .bs-uploader-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+    .bs-progress { margin-top: 4px; }
+    .bs-empty { text-align: center; color: #bbb; padding: 40px 10px; }
+    .bs-empty .layui-icon { font-size: 40px; }
+    .bs-summary { display: flex; gap: 8px; margin-bottom: 14px; }
+    .bs-sum-item { flex: 1; text-align: center; border-radius: 4px; padding: 10px 0; background: #F7F9FC; }
+    .bs-sum-num { display: block; font-size: 20px; font-weight: 700; line-height: 1.2; }
+    .bs-sum-label { font-size: 12px; color: #999; }
+    .bs-sum-total .bs-sum-num { color: #1E9FFF; }
+    .bs-sum-ok .bs-sum-num { color: #16B777; }
+    .bs-sum-fail .bs-sum-num { color: #FF5722; }
+    .bs-sum-skip .bs-sum-num { color: #FFB800; }
+    .bs-alert { border-radius: 4px; padding: 10px 12px; font-size: 13px; line-height: 1.7; }
+    .bs-alert-ok { background: #f0fbf6; color: #16B777; border: 1px solid #b7ebd5; }
+    .bs-alert-error { background: #fff2f0; color: #FF5722; border: 1px solid #ffccc7; }
+    .bs-alert-info { background: #fff7e6; color: #8a6d00; border: 1px solid #ffe58f; }
+    .bs-err-title { margin: 14px 0 8px; color: #FF5722; font-weight: 600; font-size: 13px; }
+    .bs-skip-title { margin: 14px 0 8px; color: #FFB800; font-weight: 600; font-size: 13px; }
+    .bs-skip-title .bs-toggle { margin-left: 8px; font-weight: 400; color: #1E9FFF; }
+    .bs-err-table { max-height: 300px; overflow: auto; }
+    .bs-err-table .layui-table { margin: 0; }
+    @media screen and (max-width: 768px) {
+        .bs-steps .bs-step { font-size: 12px; padding: 8px 6px; }
+        .bs-uploader-btns .layui-btn { margin-bottom: 6px; }
+    }
+</style>

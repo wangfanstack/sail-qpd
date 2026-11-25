@@ -1,0 +1,28 @@
+{
+    "version" : "1.0.0",
+    "prompt" : "template",
+    "title" : "服务协议和隐私政策",
+    "message" : "　　请你务必审慎阅读、充分理解<a href=\"https://h5.perfectwell.net/pages/aboutUs/protocol?type=2\">《服务协议》</a>和<a href=\"https://h5.perfectwell.net/pages/aboutUs/protocol?type=3\">《隐私政策》</a>，同意后使用我们的服务。<br>",
+    "buttonAccept" : "立即同意",
+    "buttonRefuse" : "退出应用",
+    "hrefLoader" : "system",
+    "backToExit" : "true",
+    "disagreeMode" : {
+        "support" : false,
+        "loadNativePlugins" : false,
+        "showAlways" : true
+    },
+    "styles" : {
+        "backgroundColor" : "#ffffff",
+        "borderRadius" : "16px",
+        "title" : {
+            "color" : "#1a1a1a"
+        },
+        "buttonAccept" : {
+            "color" : "#59d19f"
+        },
+        "buttonRefuse" : {
+            "color" : "#999999"
+        }
+    }
+}

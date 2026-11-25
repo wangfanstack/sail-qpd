@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
+  <!-- 麦克风：切到语音输入 -->
+  <rect x="18" y="5" width="12" height="22" rx="6" stroke="#5C6B63" stroke-width="2.6"/>
+  <path d="M10 22v1.5a14 14 0 0 0 28 0V22" stroke="#5C6B63" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M24 37.5V43" stroke="#5C6B63" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

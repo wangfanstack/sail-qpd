@@ -1,0 +1,70 @@
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-row">
+            <form class="layui-form" lay-filter="component-form">
+                <input type="hidden" name="id" value="{$info.id}">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">活动名称</label>
+                    <div class="layui-input-block">
+                        <input autocomplete="off" class="layui-input" lay-verify="required" name="name" placeholder="如：新春礼包送积分" type="text" value="{$info.name}">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">活动类型</label>
+                    <div class="layui-input-block">
+                        <input autocomplete="off" class="layui-input layui-disabled" disabled type="text" value="{$info.type_name}">
+                        <input type="hidden" name="type" value="{$info.type}">
+                        <div class="layui-form-mid layui-word-aux">活动类型决定发放流水类型，创建后不可修改；如需调整请新建活动。</div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">开始时间</label>
+                    <div class="layui-input-inline">
+                        <input autocomplete="off" class="layui-input" lay-verify="required" id="start_time" name="start_time" placeholder="yyyy-MM-dd HH:mm:ss" type="text" value="{$info.start_time}">
+                    </div>
+                    <label class="layui-form-label">结束时间</label>
+                    <div class="layui-input-inline">
+                        <input autocomplete="off" class="layui-input" lay-verify="required" id="end_time" name="end_time" placeholder="yyyy-MM-dd HH:mm:ss" type="text" value="{$info.end_time}">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">状态</label>
+                    <div class="layui-input-block">
+                        <input type="hidden" name="status" id="status_value" value="{$info.status}">
+                        <input type="checkbox" lay-skin="switch" lay-text="启用|禁用" lay-filter="status" {if $info.status}checked{/if}>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">排序</label>
+                    <div class="layui-input-inline">
+                        <input autocomplete="off" class="layui-input" min="0" name="sort" step="1" type="number" value="{$info.sort}">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">参与人次上限</label>
+                    <div class="layui-input-inline">
+                        <input autocomplete="off" class="layui-input" min="0" name="max_participation" step="1" type="number" value="{$info.max_participation}">
+                    </div>
+                    <div class="layui-form-mid layui-word-aux">0 = 不限；达到上限后活动自动结束、停止积分发放</div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">备注</label>
+                    <div class="layui-input-block">
+                        <textarea class="layui-textarea" name="remark" placeholder="活动说明（选填）">{$info.remark}</textarea>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-input-block layui-word-aux">
+                        提示：商品与“赠送积分”的关联配置，请在活动列表点击「商品配置」进行设置。
+                    </div>
+                </div>
+                <div class="layui-form-item" style="margin-top: 20px;">
+                    <div class="layui-input-block" style="text-align: center;">
+                        <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm {if !auth('adminActivitySave','post')}layui-hide{/if}" lay-submit="{:route('adminActivitySave')}">提交</button>
+                        <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">重置</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,305 @@
+<template>
+  <view class="call-page">
+    <view class="video-layer">
+      <view v-for="uid in remoteUsers" :key="uid" :ref="'rv_' + uid" class="remote-video"></view>
+      <view :ref="'localView'" class="local-window" :style="{ opacity: cameraOn ? 1 : 0 }"></view>
+      <view v-if="!cameraOn && !hasRemoteVideo" class="video-fallback">
+        <view class="avatar avatar-lg">{{ firstChar }}</view>
+      </view>
+      <view class="video-vignette"></view>
+    </view>
+
+    <view class="video-info">
+      <text class="peer-name">{{ peerName || '对方' }}</text>
+      <text class="sub-text">{{ subText }}</text>
+    </view>
+
+    <view v-if="isEnded" class="ended-mask">
+      <text class="ended-text">{{ endReasonText }}</text>
+    </view>
+
+    <view v-if="!isEnded" class="bottom-area">
+      <block v-if="isConnected">
+        <view class="ctrl-row">
+          <view class="ctrl" @tap="toggleMute">
+            <view class="ctrl-circle" :class="{ off: micMuted }"><text class="ctrl-circle-text">{{ micMuted ? '静音中' : '静音' }}</text></view>
+            <text class="ctrl-label">{{ micMuted ? '已静音' : '静音' }}</text>
+          </view>
+          <view class="ctrl" @tap="toggleSpeaker">
+            <view class="ctrl-circle" :class="{ off: !speakerOn }"><text class="ctrl-circle-text">{{ speakerOn ? '免提' : '听筒' }}</text></view>
+            <text class="ctrl-label">{{ speakerOn ? '免提中' : '免提' }}</text>
+          </view>
+          <view class="ctrl" @tap="toggleCamera">
+            <view class="ctrl-circle" :class="{ off: !cameraOn }"><text class="ctrl-circle-text">{{ cameraOn ? '摄像' : '关闭' }}</text></view>
+            <text class="ctrl-label">{{ cameraOn ? '摄像头' : '已关闭' }}</text>
+          </view>
+          <view class="ctrl" @tap="switchCamera">
+            <view class="ctrl-circle"><text class="ctrl-circle-text">翻转</text></view>
+            <text class="ctrl-label">翻转</text>
+          </view>
+          <view class="ctrl" @tap="minimize">
+            <view class="ctrl-circle"><text class="ctrl-circle-text">收起</text></view>
+            <text class="ctrl-label">最小化</text>
+          </view>
+        </view>
+        <view class="hangup-btn" hover-class="btn-hover" @tap="onEnd"><text class="hangup-btn-text">挂断</text></view>
+      </block>
+
+      <view v-else-if="isRinging" class="ring-row">
+        <view class="ring-group">
+          <view class="ring-btn reject" hover-class="btn-hover" @tap="onEnd"><text class="ring-btn-text">拒绝</text></view>
+          <text class="ring-label">拒绝</text>
+        </view>
+        <view class="ring-group">
+          <view class="ring-btn accept" hover-class="btn-hover" @tap="onAccept"><text class="ring-btn-text">接听</text></view>
+          <text class="ring-label">接听</text>
+        </view>
+      </view>
+
+      <view v-else class="hangup-wrap">
+        <view class="hangup-btn" hover-class="btn-hover" @tap="onEnd"><text class="hangup-btn-text">{{ endBtnText }}</text></view>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script>
+import { mapState, mapGetters } from 'vuex';
+import getCallManager from '@/utils/im/call/manager';
+import getRtc from '@/utils/im/call/rtc';
+import { CALL_STATE } from '@/utils/im/call/constant';
+
+export default {
+  computed: {
+    ...mapState('call', ['peerName', 'micMuted', 'speakerOn', 'cameraOn', 'members', 'remoteVideo', 'peerId', 'callType', 'status', 'endReason']),
+    ...mapGetters('call', ['isRinging', 'isConnected', 'isCalling', 'isEnded', 'isVideo', 'isGroup', 'durationText']),
+    firstChar() {
+      const n = this.peerName || this.peerId || '#';
+      return String(n).substring(0, 1).toUpperCase();
+    },
+    remoteUsers() {
+      if (this.isGroup) return (this.members || []).map((m) => m.userId);
+      return this.peerId ? [this.peerId] : [];
+    },
+    hasRemoteVideo() {
+      return Object.keys(this.remoteVideo || {}).some((k) => this.remoteVideo[k]);
+    },
+    subText() {
+      if (this.isEnded) return '';
+      if (this.isRinging) return '邀请你' + (this.isVideo ? '视频' : '语音') + '通话';
+      if (this.isCalling) return '正在等待对方接听…';
+      if (this.status === CALL_STATE.CONNECTING) return '正在接通…';
+      if (this.isConnected) return this.durationText;
+      return '';
+    },
+    endBtnText() {
+      return this.isCalling ? '取消' : '挂断';
+    },
+    endReasonText() {
+      const map = {
+        finish: '通话结束', cancel: '已取消', reject: '对方已拒绝',
+        busy: '对方忙线中', timeout: '对方未接听', hangup: '通话结束',
+        leave: '通话结束', error: '通话异常',
+      };
+      return map[this.endReason] || '通话结束';
+    },
+  },
+  methods: {
+    mgr() { return getCallManager(); },
+    _notifyRing() {
+      // #ifndef H5
+      if (uni.vibrateLong) { try { uni.vibrateLong(); } catch (e) {} }
+      // #endif
+    },
+    attachVideo() {
+      const rtc = getRtc();
+      if (!rtc) return;
+      if (this.cameraOn && this.$refs.localView) rtc.startLocalPreview(this.$refs.localView);
+      (this.remoteUsers || []).forEach((uid) => {
+        if (!this.remoteVideo[uid]) return;
+        let el = this.$refs['rv_' + uid];
+        el = Array.isArray(el) ? el[0] : el;
+        if (el) rtc.startRemoteView(uid, el);
+      });
+    },
+    toggleMute() { this.mgr().toggleMute(); },
+    toggleSpeaker() { this.mgr().toggleSpeaker(); },
+    toggleCamera() {
+      const next = !this.cameraOn;
+      const rtc = getRtc();
+      this.$nextTick(() => {
+        if (next && this.$refs.localView) rtc.startLocalPreview(this.$refs.localView);
+        else if (rtc && rtc.stopLocalPreview) rtc.stopLocalPreview();
+      });
+      this.$store.commit('call/SET', { cameraOn: next });
+    },
+    switchCamera() { this.mgr().switchCamera(); },
+    minimize() { this.mgr().minimize(); },
+    onEnd() {
+      const m = this.mgr();
+      if (this.isRinging) m.reject();
+      else if (this.isCalling) m.cancel();
+      else m.hangup();
+    },
+    onAccept() {
+      this.mgr().accept();
+    },
+  },
+  watch: {
+    isRinging(v) { if (v) this._notifyRing(); },
+    isConnected(v) { if (v) this.$nextTick(() => this.attachVideo()); },
+    remoteVideo: {
+      deep: true,
+      handler() { if (this.isConnected) this.$nextTick(() => this.attachVideo()); },
+    },
+    isEnded(v) {
+      if (v) setTimeout(() => {
+        uni.navigateBack({
+          delta: 1,
+          fail: () => { uni.reLaunch({ url: '/pages/im/index', fail: () => {} }); },
+        });
+      }, 1200);
+    },
+  },
+  mounted() {
+    if (this.isConnected) this.$nextTick(() => this.attachVideo());
+  },
+  onShow() {
+    // 页面重新回到前台可见时恢复 pageOpened，避免切后台后悬浮球盖在通话页上（与 call.vue 一致）
+    if (this.mgr().state.active && !this.isEnded) {
+      this.$store.commit('call/SET', { minimized: false, pageOpened: true });
+    }
+  },
+  onBackPress() {
+    this.mgr().minimize();
+    return true;
+  },
+};
+</script>
+
+<style scoped>
+.call-page {
+  position: relative;
+  flex: 1;
+  flex-direction: column;
+  background-color: #0b0d11;
+}
+.video-layer {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+}
+.remote-video {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: #000;
+}
+.local-window {
+  position: absolute;
+  top: 120rpx;
+  right: 30rpx;
+  width: 180rpx;
+  height: 250rpx;
+  background-color: #000;
+  border-radius: 16rpx;
+  z-index: 5;
+}
+.video-fallback {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  align-items: center;
+  justify-content: center;
+  background-color: #1a1f28;
+}
+.avatar {
+  background: linear-gradient(135deg, #34d058, #07c160);
+  color: #fff;
+  font-weight: 700;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+.avatar-lg { width: 240rpx; height: 240rpx; font-size: 110rpx; }
+.video-vignette {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.55) 100%);
+}
+.video-info {
+  position: absolute;
+  left: 0; right: 0;
+  top: 56%;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
+}
+.peer-name { color: #ffffff; font-size: 46rpx; font-weight: 600; }
+.sub-text { color: #c7cad2; font-size: 28rpx; margin-top: 14rpx; }
+
+.ended-mask {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 20;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.35);
+}
+.ended-text { color: #ffffff; font-size: 36rpx; font-weight: 500; }
+
+.bottom-area {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 90rpx;
+  z-index: 10;
+}
+.ctrl-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 40rpx;
+}
+.ctrl {
+  flex-direction: column;
+  align-items: center;
+  margin: 0 24rpx 30rpx;
+}
+.ctrl-circle {
+  width: 116rpx;
+  height: 116rpx;
+  border-radius: 58rpx;
+  background-color: rgba(255, 255, 255, 0.16);
+  align-items: center;
+  justify-content: center;
+}
+.ctrl-circle.off { background-color: #fa5151; }
+.ctrl-circle-text { color: #ffffff; font-size: 24rpx; text-align: center; }
+.ctrl-label { color: #c7cad2; font-size: 22rpx; margin-top: 12rpx; }
+
+.hangup-wrap { align-items: center; justify-content: center; }
+.hangup-btn {
+  width: 150rpx;
+  height: 150rpx;
+  border-radius: 75rpx;
+  background-color: #fa5151;
+  align-items: center;
+  justify-content: center;
+}
+.hangup-btn-text { color: #ffffff; font-size: 32rpx; font-weight: 600; }
+
+.ring-row { flex-direction: row; justify-content: center; }
+.ring-group { flex-direction: column; align-items: center; margin: 0 50rpx; }
+.ring-btn {
+  width: 150rpx;
+  height: 150rpx;
+  border-radius: 75rpx;
+  align-items: center;
+  justify-content: center;
+}
+.ring-btn-text { color: #ffffff; font-size: 30rpx; font-weight: 600; }
+.ring-btn.reject { background-color: #fa5151; }
+.ring-btn.accept { background-color: #07c160; }
+.ring-label { color: #c7cad2; font-size: 24rpx; margin-top: 14rpx; }
+.btn-hover { opacity: 0.85; }
+</style>

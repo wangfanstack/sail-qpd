@@ -1,0 +1,91 @@
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">考试配置</div>
+        <div class="layui-card-body">
+            <form class="layui-form" lay-filter="component-form">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <label class="layui-form-label">选择题数量</label>
+                        <div class="layui-input-inline" style="width:120px;">
+                            <input autocomplete="off" class="layui-input" lay-verify="required|number" name="choice_count" type="number" min="1" value="{$config.choice_count|default=15}">
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label">判断题数量</label>
+                        <div class="layui-input-inline" style="width:120px;">
+                            <input autocomplete="off" class="layui-input" lay-verify="required|number" name="judge_count" type="number" min="1" value="{$config.judge_count|default=5}">
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <label class="layui-form-label">选择题单题分值</label>
+                        <div class="layui-input-inline" style="width:120px;">
+                            <input autocomplete="off" class="layui-input" lay-verify="required|number" name="choice_score" type="number" min="0.5" step="0.5" value="{$config.choice_score|default=4}">
+                        </div>
+                        <div class="layui-form-mid layui-word-aux">分/题</div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label">判断题单题分值</label>
+                        <div class="layui-input-inline" style="width:120px;">
+                            <input autocomplete="off" class="layui-input" lay-verify="required|number" name="judge_score" type="number" min="0.5" step="0.5" value="{$config.judge_score|default=4}">
+                        </div>
+                        <div class="layui-form-mid layui-word-aux">分/题</div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <label class="layui-form-label">总题数</label>
+                        <div class="layui-input-inline" style="width:120px;">
+                            <input autocomplete="off" class="layui-input" lay-verify="required|number" name="total_questions" type="number" min="1" value="{$config.total_questions|default=20}">
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label">合格分数线</label>
+                        <div class="layui-input-inline" style="width:120px;">
+                            <input autocomplete="off" class="layui-input" lay-verify="required|number" name="pass_score" type="number" min="1" max="100" value="{$config.pass_score|default=60}">
+                        </div>
+                        <div class="layui-form-mid layui-word-aux">百分制（0-100）</div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <label class="layui-form-label">考试时限(秒)</label>
+                        <div class="layui-input-inline" style="width:120px;">
+                            <input autocomplete="off" class="layui-input" lay-verify="required|number" name="exam_duration" type="number" min="60" value="{$config.exam_duration|default=1800}">
+                        </div>
+                        <div class="layui-form-mid layui-word-aux">默认30分钟（1800秒）</div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">总分预览</label>
+                    <div class="layui-input-block">
+                        <div id="score_preview" class="layui-bg-blue" style="display:inline-block;padding:6px 12px;border-radius:4px;color:#fff;"></div>
+                    </div>
+                </div>
+                <div class="layui-form-item layui-layout-admin">
+                    <div class="layui-footer" style="left: 0; text-align: center">
+                        <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit>保存配置</button>
+                    </div>
+                </div>
+                <script>
+                    layui.use(['form', 'jquery'], function () {
+                        var form = layui.form, $ = layui.jquery;
+                        function calc() {
+                            var cc = parseFloat($('input[name="choice_count"]').val()) || 0;
+                            var jc = parseFloat($('input[name="judge_count"]').val()) || 0;
+                            var cs = parseFloat($('input[name="choice_score"]').val()) || 0;
+                            var js = parseFloat($('input[name="judge_score"]').val()) || 0;
+                            var total = cc * cs + jc * js;
+                            var pass = parseFloat($('input[name="pass_score"]').val()) || 0;
+                            var line = (total * pass / 100).toFixed(2);
+                            $('#score_preview').html('当前配置满分：' + total.toFixed(2) + ' 分（合格线约 ' + line + ' 分）');
+                        }
+                        form.on('input', calc);
+                        calc();
+                    });
+                </script>
+            </form>
+        </div>
+    </div>
+</div>

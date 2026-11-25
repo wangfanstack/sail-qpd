@@ -1,0 +1,23 @@
+<div class="layui-fluid">
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-md12">
+            <div class="layui-card">
+                <div class="layui-card-header">分类管理</div>
+                <div class="layui-card-body" id="courseCategoryPage"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/admin/js/course/dict.js?v={$version}"></script>
+<script>
+    // 页面内按钮权限预演算（服务端模板渲染时注入，JS 读取控制按钮可见性）
+    window.COURSE_AUTH = {
+        category: {
+            list: {:auth('adminCourseCategoryList') ? 1 : 0},
+            add: {:auth('adminCourseCategoryAdd','post') ? 1 : 0},
+            edit: {:auth('adminCourseCategorySave','post') ? 1 : 0},
+            delete: {:auth('adminCourseCategoryDelete','post') ? 1 : 0}
+        }
+    };
+</script>

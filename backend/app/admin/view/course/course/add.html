@@ -1,0 +1,132 @@
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-row">
+            <form class="layui-form" lay-filter="component-form">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">课程名称</label>
+                    <div class="layui-input-block">
+                        <input autocomplete="off" class="layui-input" lay-verify="required" name="title" placeholder="请输入课程名称" type="text">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">课程类型</label>
+                    <div class="layui-input-inline" style="width:220px;">
+                        <select name="type" id="course-type-select" lay-verify="required">
+                            <option value="">请选择课程类型</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">课程分类</label>
+                    <div class="layui-input-inline" style="width:220px;">
+                        <select name="category_id" id="course-category-select">
+                            <option value="0">未分类</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-form-item layuimini-upload">
+                    <label class="layui-form-label">封面图片</label>
+                    <div class="layui-input-block">
+                        <input type="hidden" name="cover_image" class="layui-input" value="">
+                        <img class="layuimini-upload-btn upload-cover_image" data-upload="cover_image"
+                             data-upload-number="1"
+                             data-upload-exts="png|jpg|ico|jpeg">
+                    </div>
+                </div>
+                <!--<div class="layui-form-item">
+                    <label class="layui-form-label">课程视频</label>
+                    <div class="layui-input-block" id="video-upload-container">
+                        <input type="hidden" name="video" value="">
+                        <div class="layui-form-mid layui-word-aux">旧版兼容字段，<b>非必填</b>：用户端播放一律取「章节 → 视频管理」中的视频，此处可不上传；上传后会自动回填「课程时长」</div>
+                    </div>
+                </div>-->
+                <div class="layui-form-item">
+                    <label class="layui-form-label">课程总时长(秒)</label>
+                    <div class="layui-input-inline">
+                        <input autocomplete="off" class="layui-input" lay-verify="required" min="0" name="duration" step="1" type="number" value="0">
+                        <div class="layui-form-mid layui-word-aux">注：无需手动填写</div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">价格</label>
+                    <div class="layui-input-inline" style="width:150px;">
+                        <input autocomplete="off" class="layui-input" min="0" name="price" step="0.01" type="number" value="0">
+                    </div>
+                    <div class="layui-form-mid layui-word-aux">单位：元</div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">完课积分</label>
+                    <div class="layui-input-inline" style="width:150px;">
+                        <input autocomplete="off" class="layui-input" min="0" name="points" step="1" type="number" value="0">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">试看模式</label>
+                    <div class="layui-input-inline" style="width:220px;">
+                        <select name="trial_mode">
+                            <option value="">不试看</option>
+                            <option value="second">按秒试看</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">试看秒数</label>
+                    <div class="layui-input-inline" style="width:150px;">
+                        <input autocomplete="off" class="layui-input" min="0" name="trial_value" step="1" type="number" value="0">
+                    </div>
+                    <div class="layui-form-mid layui-word-aux">试看模式为按秒时生效</div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">会员专享</label>
+                    <div class="layui-input-block">
+                        <input type="hidden" name="is_member" id="is_member_value" value="0">
+                        <input type="checkbox" lay-skin="switch" lay-text="是|否" lay-filter="is_member">
+                        <div class="layui-form-mid layui-word-aux">预留字段：用户端暂未启用会员专享校验</div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">关联商品</label>
+                    <div class="layui-input-block">
+                        <input type="hidden" name="related_goods_ids" id="related_goods_ids_value" value="[]">
+                        <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="related-goods-pick-btn">选择商品</button>
+                        <span class="layui-word-aux" style="margin-left:8px;">仅可选择「上架中」的非礼包商品</span>
+                        <div id="related-goods-tags" style="margin-top:6px;"></div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">VOD视频ID</label>
+                    <div class="layui-input-block">
+                        <input autocomplete="off" class="layui-input" name="vod_video_id" placeholder="阿里云VOD视频ID" type="text">
+                        <div class="layui-form-mid layui-word-aux">预留字段：用户端播放以「章节 → 视频管理」中的 VOD 视频为准</div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">排序</label>
+                    <div class="layui-input-inline" style="width:100px;">
+                        <input autocomplete="off" class="layui-input" min="0" name="sort" step="1" type="number" value="0">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">课程介绍</label>
+                    <div class="layui-input-block">
+                        <textarea class="editor" name="intro" rows="8"></textarea>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">状态</label>
+                    <div class="layui-input-block">
+                        <input type="hidden" name="status" id="status_value" value="1">
+                        <input type="checkbox" lay-skin="switch" lay-text="上架|下架" lay-filter="status" checked>
+                    </div>
+                </div>
+                <div class="layui-form-item" style="margin-top: 20px;">
+                    <div class="layui-input-block" style="text-align: center;">
+                        <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm {if !auth('adminCourseAdd','post')}layui-hide{/if}" lay-submit="{:route('adminCourseAdd')}">提交</button>
+                        <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">重置</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script src="/static/admin/js/course/dict.js?v={$version}"></script>
+</div>

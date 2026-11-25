@@ -1,0 +1,87 @@
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <div class="layui-col-xs12 layui-col-md6 layui-col-lg4">
+                    <form class="layui-form" action="" lay-filter="component-form">
+                        <input name="id" type="hidden" value="{$info.id}">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">重置类型</label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="type" value="password" title="登录密码" lay-filter="reset_type"
+                                       checked>
+                                <input type="radio" name="type" value="safe_password" title="交易密码"
+                                       lay-filter="reset_type">
+                            </div>
+                        </div>
+                        <div class="layui-form-item" id="passwordItem">
+                            <label class="layui-form-label">登录密码</label>
+                            <div class="layui-input-inline">
+                                <input type="password" name="password" id="pwdInput" lay-verify="required|password"
+                                       autocomplete="off" placeholder="请输入新登录密码" class="layui-input">
+                            </div>
+                            <div class="layui-form-mid layui-text-em">请输入至少8位由数字、字母组成密码</div>
+                        </div>
+                        <div class="layui-form-item layui-hide" id="safePasswordItem">
+                            <label class="layui-form-label">交易密码</label>
+                            <div class="layui-input-inline">
+                                <input type="password" name="safe_password" id="safePwdInput" autocomplete="off"
+                                       placeholder="请输入新交易密码" class="layui-input" disabled>
+                            </div>
+                            <div class="layui-form-mid layui-text-em">请输入6位数字交易密码</div>
+                        </div>
+                        <div class="layui-form-item layui-layout-admin">
+                            <div class="layui-input-block">
+                                <div class="layui-footer" style="left: 0; text-align: center">
+                                    <button type="submit"
+                                            class="layui-btn layui-btn-normal layui-btn-sm {if !auth('adminUserReset','post')}layui-hide{/if}"
+                                            lay-submit="{:route('adminUserReset')}">提交保存
+                                    </button>
+                                    <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">重置</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    layui.use(['form', 'jquery'], function () {
+        var $ = layui.jquery, form = layui.form;
+
+        // 注册与后端 User.php 验证规则对齐的自定义校验规则
+        form.verify({
+            password: [/^(?![0-9]+$)(?![a-zA-Z]+$)[A-Za-z\d$.@$!%*#?&]{8,16}$/, '登录密码须为8-16位数字、字母组合'],
+            safe_password: [/^\d{6}$/, '交易密码须为6位数字'],
+        });
+
+        // 仅显示/校验当前选中的密码字段
+        function switchResetType(val) {
+            if (val === 'safe_password') {
+                $('#safePasswordItem').removeClass('layui-hide');
+                $('#passwordItem').addClass('layui-hide');
+                $('#safePwdInput').prop('disabled', false).attr('lay-verify', 'required|safe_password');
+                $('#pwdInput').prop('disabled', true).removeAttr('lay-verify');
+            } else {
+                $('#passwordItem').removeClass('layui-hide');
+                $('#safePasswordItem').addClass('layui-hide');
+                $('#pwdInput').prop('disabled', false).attr('lay-verify', 'required|password');
+                $('#safePwdInput').prop('disabled', true).removeAttr('lay-verify');
+            }
+        }
+
+        // 监听 layui 渲染后的 radio 包裹 div 的 click 事件（layui 在 handler 中直接 set checked=true，
+        // 不触发原生 change；同时 form.on 在 iframe 异步加载时存在事件系统时序问题，故采用 div click 冒泡）
+        $(document).off('click.resetType').on('click.resetType', '.layui-form-radio', function () {
+            var $wrapper = $(this);
+            var $input = $wrapper.prev('input[type="radio"]');
+            if (!$input.length || $input.attr('name') !== 'type') return;
+            // 由于 layui 在同步 handler 中修改 checked，延迟 0ms 在 DOM 更新后读取
+            setTimeout(function () {
+                switchResetType($input.val());
+            }, 0);
+        });
+    });
+</script>

@@ -1,0 +1,22 @@
+<div class="layui-fluid">
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-md12">
+            <div class="layui-card">
+                <div class="layui-card-header">敏感词管理</div>
+                <div class="layui-card-body" id="courseWordPage"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/admin/js/course/dict.js?v={$version}"></script>
+<script>
+    window.COURSE_AUTH = {
+        word: {
+            list: {:auth('adminCourseWordList') ? 1 : 0},
+            add: {:auth('adminCourseWordAdd','post') ? 1 : 0},
+            edit: {:auth('adminCourseWordSave','post') ? 1 : 0},
+            delete: {:auth('adminCourseWordDelete','post') ? 1 : 0}
+        }
+    };
+</script>

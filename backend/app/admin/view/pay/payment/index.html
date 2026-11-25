@@ -1,0 +1,31 @@
+<style>
+    .layui-table-cell, .layui-table-tool-panel li {
+        overflow: visible;
+        text-overflow: inherit;
+        white-space: normal;
+        height: auto !important;
+    }
+</style>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-row">
+            <div class="layui-tab layui-tab-brief" lay-filter="order">
+                <ul class="layui-tab-title">
+                    {volist name="tabArr" id="vo"}
+                    <li class="{if $key == 'shop'}layui-this{/if}" lay-id="{$key}">{$vo}</li>
+                    {/volist}
+                </ul>
+                <div class="layui-tab-content">
+                    <table id="currentTable" lay-filter="currentTable" class="layui-table layui-hide"
+                           data-auth-add="{:auth('adminPayPaymentAdd')}"
+                           data-auth-edit="{:auth('adminPayPaymentEdit')}"
+                           data-auth-delete="{:auth('adminPayPaymentSave')}"
+                           data-auth-modify="{:auth('adminPayPaymentAttribute')}"
+                           data-auth-sync="{:auth('adminPayPaymentDelete')}"
+                           data-auth-coin="{:auth('adminPayPaymentCoin')}">
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

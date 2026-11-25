@@ -1,0 +1,114 @@
+<style>
+    /* 统计卡片：宽屏一行四列，窄屏自动折为两行两列，避免逐个独占整行 */
+    .act-stat-row {
+        display: flex;
+        flex-wrap: wrap;
+        margin: 0 -8px;
+    }
+
+    .act-stat-col {
+        box-sizing: border-box;
+        width: 50%;
+        padding: 0 8px;
+        margin-bottom: 16px;
+    }
+
+    @media screen and (min-width: 640px) {
+        .act-stat-col {
+            width: 25%;
+        }
+    }
+
+    .act-stat-col .layui-card {
+        height: 100%;
+        margin-bottom: 0;
+    }
+
+    .act-stat-col .layui-card-body {
+        padding: 16px 10px;
+        text-align: center;
+    }
+
+    .act-stat-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 36px;
+        color: #999;
+        font-size: 13px;
+        line-height: 18px;
+        word-break: break-word;
+    }
+
+    .act-stat-value {
+        display: block;
+        margin-top: 6px;
+        font-size: 24px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 1.3;
+        word-break: break-all;
+    }
+</style>
+
+<div class="layui-fluid">
+    <div class="act-stat-row">
+        <div class="act-stat-col">
+            <div class="layui-card">
+                <div class="layui-card-body">
+                    <div class="act-stat-label">活动总数</div>
+                    <cite id="total_activities" class="act-stat-value">0</cite>
+                </div>
+            </div>
+        </div>
+        <div class="act-stat-col">
+            <div class="layui-card">
+                <div class="layui-card-body">
+                    <div class="act-stat-label">进行中活动</div>
+                    <cite id="active_activities" class="act-stat-value" style="color:#1E9FFF;">0</cite>
+                </div>
+            </div>
+        </div>
+        <div class="act-stat-col">
+            <div class="layui-card">
+                <div class="layui-card-body">
+                    <div class="act-stat-label">累计赠送积分</div>
+                    <cite id="total_grant" class="act-stat-value" style="color:#16B777;">0</cite>
+                </div>
+            </div>
+        </div>
+        <div class="act-stat-col">
+            <div class="layui-card">
+                <div class="layui-card-body">
+                    <div class="act-stat-label">发放失败笔数</div>
+                    <cite id="fail_count" class="act-stat-value" style="color:#FF5722;">0</cite>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-md12">
+            <div class="layui-card">
+                <div class="layui-card-header">近30天赠送积分趋势</div>
+                <div class="layui-card-body">
+                    <div id="trendChart" style="width:100%;height:320px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-md12">
+            <div class="layui-card">
+                <div class="layui-card-header">各活动发放统计</div>
+                <div class="layui-card-body">
+                    <table id="byActivity" lay-filter="byActivity"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/admin/lib/extend/echartsTheme.js"></script>
+<script src="/static/admin/lib/extend/echarts.js"></script>

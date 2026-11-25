@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  自定义 Android 清单（HBuilderX 3.6.0+ 支持；云端打包时与 manifest.json 生成的清单合并）。
+  只放 manifest.json 里没有、又必须用 XML 表达的配置。
+
+  本文件用途：Android 11+（API 30+）软件包可见性。
+  本项目 manifest.json 的 targetSdkVersion=33，若不声明 TTS_SERVICE，
+  则 TextToSpeech 无法绑定系统 TTS 引擎，onInit 回调 status=-1（初始化失败），
+  表现为「安卓端语音播报没声音」。这里声明对 TTS 引擎服务的可见性即可。
+
+  注意：
+  1) 根节点必须带 xmlns:android 与 xmlns:tools，且 package 不能为空；
+     ★ package 由 scripts/sync-manifest.js 按环境自动写入（取 config/.env.<env>.json 的
+       description，与云打包 android.packagename 同源），请勿手改；
+  2) 不要与本项目 manifest.json 已配置的内容重复（否则合并可能报冲突）；
+  3) 必须【云端重新打包】才生效；真机调试需使用【自定义调试基座】（标准基座不含本清单）。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.ykbeta.mall">
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+</manifest>

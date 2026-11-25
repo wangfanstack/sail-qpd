@@ -1,0 +1,78 @@
+<style>
+/* 防止父级容器裁剪下拉面板 */
+.layui-card, .layui-row, .layui-fluid, form.layui-form { overflow: visible !important; }
+/* 提升下拉面板层级，避免被同级元素遮挡 */
+.layui-form-select dl { z-index: 10000 !important; max-height: 240px; overflow-y: auto; }
+/* 正确答案下拉向上展开，避免在 iframe 弹窗中被底部边界截断 */
+.answer-select-up dl { top: auto !important; bottom: 100% !important; }
+</style>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-row">
+            <form class="layui-form" lay-filter="component-form">
+                <input type="hidden" name="id" value="{$info.id}">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">题目类型</label>
+                    <div class="layui-input-inline">
+                        <select lay-verify="required" lay-filter="question_type" name="question_type" data-value="{$info.question_type}">
+                            <option value="1">选择题</option>
+                            <option value="2">判断题</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">题目标题</label>
+                    <div class="layui-input-block">
+                        <input autocomplete="off" class="layui-input" lay-verify="required" name="title" placeholder="请输入题目标题" type="text" value="{$info.title}">
+                    </div>
+                </div>
+                <div class="layui-form-item" id="options-container">
+                    <label class="layui-form-label">选项</label>
+                    <div class="layui-input-block">
+                        <div id="option-list">
+                            {foreach $info.options as $optKey => $optVal}
+                            <div class="option-item" style="margin-bottom:8px;">
+                                <span style="display:inline-block;width:30px;">{$optKey}</span>
+                                <input type="text" name="options[{$optKey}]" class="layui-input" style="display:inline-block;width:300px;" placeholder="选项{$optKey}" value="{$optVal}">
+                            </div>
+                            {/foreach}
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">正确答案</label>
+                    <div class="layui-input-inline">
+                        <select lay-verify="required" name="answer" data-value="{$info.answer}">
+                            <option value="">请选择</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <label class="layui-form-label">排序</label>
+                        <div class="layui-input-inline" style="width:100px;">
+                            <input autocomplete="off" class="layui-input" min="0" name="sort" step="1" type="number" value="{$info.sort}">
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">状态</label>
+                    <div class="layui-input-block">
+                        <input type="hidden" name="status" id="status_value" value="{$info.status}">
+                        <input type="checkbox" lay-skin="switch" lay-text="启用|禁用" lay-filter="status" {if $info.status}checked{/if}>
+                    </div>
+                </div>
+                <div class="layui-form-item layui-layout-admin">
+                    <div class="layui-footer" style="left: 0; text-align: center">
+                        <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit="{:route('adminExamSave')}">提交</button>
+                        <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">重置</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

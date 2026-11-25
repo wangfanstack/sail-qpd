@@ -1,0 +1,29 @@
+<link rel="stylesheet" href="/static/plugs/lay-module/areaSelect/area.css" media="all">
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <fieldset class="layui-elem-field">
+                <legend>已选择的地区</legend>
+                <div class="layui-field-box" id="areaNames">
+                    {$info.not_ship_area_str}
+                </div>
+            </fieldset>
+            <form class="layui-form" action="" lay-filter="form-ship">
+                <input type="hidden" name="provinces" id="provinces" value="{$info.not_ship_area_provinces}"/>
+                <input type="hidden" name="cities" id="cities" value="{$info.not_ship_area_cities}"/>
+                <input type="hidden" name="counties" id="counties" value="{$info.not_ship_area_counties}"/>
+                <input type="hidden" name="id" value="{$info.id}" />
+                <div class="layui-form-item layui-layout-admin">
+                    <div class="layui-input-block">
+                        <div class="layui-footer" style="left: 0; text-align: center">
+                            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm"
+                                    lay-submit  lay-filter="submit-ship">确认提交
+                            </button>
+                            <button type="button" class="layui-btn layui-btn-sm" id="sltBtn">选择地区</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

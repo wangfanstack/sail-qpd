@@ -1,0 +1,34 @@
+<div class="layui-fluid">
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-md12">
+            <div class="layui-card">
+                <div class="layui-card-body">
+                    <table id="currentTable" lay-filter="currentTable" class="layui-table layui-hide"
+                           data-auth-add="{:auth('adminActivityAdd')}"
+                           data-auth-edit="{:auth('adminActivityEdit')}"
+                           data-auth-delete="{:auth('adminActivityDelete')}"
+                           data-auth-adminActivityGoods="{:auth('adminActivityGoods')}"
+                           data-auth-adminActivityGrantLog="{:auth('adminActivityGrantLog')}"
+                           data-auth-adminActivityLearnGrantLog="{:auth('adminActivityLearnGrantLog')}"
+                           data-auth-adminActivityStatistics="{:auth('adminActivityStatistics')}">
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/html" id="validityTpl">
+    {{# if(d.start_time && d.end_time){ }}
+    {{ layui.util.toDateString(d.start_time, 'yyyy-MM-dd HH:mm') }} ~ {{ layui.util.toDateString(d.end_time, 'yyyy-MM-dd HH:mm') }}
+    {{# } else { }}—{{# } }}
+</script>
+<script type="text/html" id="createTimeTpl">
+    {{# if(d.create_time){ }}{{ layui.util.toDateString(d.create_time) }}{{# } }}
+</script>
+<script type="text/html" id="timeValidTpl">
+    {{# if(d.time_valid == 1){ }}<span class="layui-badge layui-bg-green">进行中</span>
+    {{# } else if(d.status == 0){ }}<span class="layui-badge layui-bg-gray">已禁用</span>
+    {{# } else if(d.time_status == 1){ }}<span class="layui-badge layui-bg-blue">未开始</span>
+    {{# } else { }}<span class="layui-badge layui-bg-orange">已过期</span>{{# } }}
+</script>

@@ -1,0 +1,148 @@
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <form class="layui-form" action="" lay-filter="component-form-add">
+                <input type="hidden" name="id" lay-verify="id" value="{$info.id}">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">支付单号</label>
+                    <div class="layui-input-inline">
+                        <input type="text" autocomplete="off" class="layui-input" value="{$info.from_id}" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">订单类型</label>
+                    <div class="layui-input-inline">
+                        <input type="text" autocomplete="off" class="layui-input" value="{$info.order_type_name|default=''}" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">{if $info.order_type == 'course'}课程订单号{else}商品订单号{/if}</label>
+                    <div class="layui-input-inline">
+                        <input type="text" autocomplete="off" class="layui-input" value="{$info.order_sn}" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">用户编号</label>
+                    <div class="layui-input-inline">
+                        <input type="text" autocomplete="off" class="layui-input"
+                               value="{$info.username}{if $info.mobile}（手机：{$info.mobile}）{/if}" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">订单状态</label>
+                    <div class="layui-input-inline">
+                        <input type="text" autocomplete="off" class="layui-input"
+                               value="{$info.order_status_name}{if $info.is_auditing}（支付凭据审核中）{/if}" readonly>
+                    </div>
+                </div>
+                {if $info.order_type == 'course'}
+                <div class="layui-form-item">
+                    <label class="layui-form-label">课程名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" autocomplete="off" class="layui-input" value="{$info.course_name}" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">课程原价</label>
+                    <div class="layui-input-inline">
+                        <input type="text" autocomplete="off" class="layui-input" value="{$info.course_price}" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">课程实付</label>
+                    <div class="layui-input-inline">
+                        <input type="text" autocomplete="off" class="layui-input" value="{$info.order_pay_amount}" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">支付时间</label>
+                    <div class="layui-input-inline">
+                        <input type="text" autocomplete="off" class="layui-input" value="{$info.order_pay_time_text}" readonly>
+                    </div>
+                </div>
+                {if $info.order_status == 0 && $info.order_close_time_text}
+                <div class="layui-form-item">
+                    <label class="layui-form-label">待支付超时</label>
+                    <div class="layui-input-inline">
+                        <input type="text" autocomplete="off" class="layui-input" value="{$info.order_close_time_text}" readonly>
+                    </div>
+                </div>
+                {/if}
+                {/if}
+                <div class="layui-form-item">
+                    <label class="layui-form-label">支付方式</label>
+                    <div class="layui-input-inline">
+                        <input type="text" autocomplete="off" class="layui-input" value="{$info.payment}" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">支付金额</label>
+                    <div class="layui-input-inline">
+                        <input type="text" autocomplete="off" class="layui-input" value="{$info.finish}" readonly>
+                    </div>
+                </div>
+                {if $info.payment == 103 || $info.payment == 104}
+                <div class="layui-form-item">
+                    <label class="layui-form-label">开户名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" autocomplete="off" class="layui-input" value="{$info.pay_name}" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">开户银行</label>
+                    <div class="layui-input-inline">
+                        <input type="text" autocomplete="off" class="layui-input" value="{$info.pay_banks}" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">银行账号</label>
+                    <div class="layui-input-inline">
+                        <input type="text" autocomplete="off" class="layui-input" value="{$info.pay_cards}" readonly>
+                    </div>
+                </div>
+                {/if}
+                <div class="layui-form-item">
+                    <label class="layui-form-label">识别码</label>
+                    <div class="layui-input-inline">
+                        <input type="text" autocomplete="off" class="layui-input" value="{$info.paycode}" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">凭证</label>
+                    <div class="layui-input-inline">
+                        <img width="280px" src="{$info.voucher}" data-image>
+                    </div>
+                </div>
+                {if $info.status == 1}
+                <div class="layui-form-item">
+                    <label class="layui-form-label">审核结果</label>
+                    <div class="layui-input-block">
+                        <input type="radio" name="status" value="2" title="审核通过" lay-filter="type"
+                               data-linkDisplay checked>
+                        <input type="radio" name="status" value="5" title="审核不通过" lay-filter="type"
+                               data-linkDisplay>
+                    </div>
+                </div>
+                {/if}
+                <div class="layui-form-item">
+                    <label class="layui-form-label">审核意见</label>
+                    <div class="layui-input-inline">
+                        <textarea type="text" name="about" class="layui-input" style="width: 100%; height: 100px;"{if $info.status != 1} readonly{/if}>{$info.about}</textarea>
+                    </div>
+                </div>
+                {if $info.status == 1}
+                <div class="layui-form-item layui-layout-admin">
+                    <div class="layui-input-block">
+                        <div class="layui-footer" style="left: 0; text-align: center">
+                            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm {if !auth('adminCheckPayRecord','post')}layui-hide{/if}"
+                                    lay-submit="{:route('adminCheckPayRecord')}">提交
+                            </button>
+                            <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">重置</button>
+                        </div>
+                    </div>
+                </div>
+                {/if}
+            </form>
+        </div>
+    </div>
+</div>

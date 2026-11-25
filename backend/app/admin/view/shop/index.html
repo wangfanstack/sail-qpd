@@ -1,0 +1,22 @@
+<div class="layui-fluid">
+  <div class="layui-card">
+    <div class="layui-card-body">
+      <table id="currentTable" lay-filter="currentTable" class="layui-table layui-hide"
+             data-auth-add="{:auth('adminShopAdd')}"
+             data-auth-check="{:auth('adminShopCheck')}"
+             data-auth-off="{:auth('adminShopAttribute')}"
+             data-auth-on="{:auth('adminShopAttribute')}"
+             data-auth-delete="{:auth('adminShopDelete')}">
+      </table>
+    </div>
+  </div>
+</div>
+<script type="text/html" id="goods_category">
+  {{# if(d.categorys.length > 0){ }}
+  <div>
+    {{# layui.each(d.categorys, function(index, item){ }}
+    <span class="layui-badge layui-bg-cyan">{{= item.name }}</span>
+    {{# }); }}
+  </div>
+  {{# } }}
+</script>

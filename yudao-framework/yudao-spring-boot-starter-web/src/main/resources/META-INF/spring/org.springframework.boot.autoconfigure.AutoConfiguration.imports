@@ -1,0 +1,7 @@
+cn.sailstack.yudao.framework.apilog.config.YudaoApiLogAutoConfiguration
+cn.sailstack.yudao.framework.jackson.config.YudaoJacksonAutoConfiguration
+cn.sailstack.yudao.framework.swagger.config.YudaoSwaggerAutoConfiguration
+cn.sailstack.yudao.framework.web.config.YudaoWebAutoConfiguration
+cn.sailstack.yudao.framework.xss.config.YudaoXssAutoConfiguration
+cn.sailstack.yudao.framework.banner.config.YudaoBannerAutoConfiguration
+cn.sailstack.yudao.framework.encrypt.config.YudaoApiEncryptAutoConfiguration

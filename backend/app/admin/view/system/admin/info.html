@@ -1,0 +1,57 @@
+
+
+  <div class="layui-fluid">
+    <div class="layui-card">
+      <div class="layui-card-header">个人资料</div>
+      <div class="layui-card-body" style="padding: 15px;">
+        <form class="layui-form" action="" lay-filter="component-form">
+            <div class="layui-form-item layuimini-upload">
+            <label class="layui-form-label">头像</label>
+                <div class="layui-input-block">
+                    <input type="hidden" name="image" class="layui-input"
+                           value="{$info.image.path|default=''}"
+                           data-url="{$info.image.url|default=''}">
+                    <img class="layuimini-upload-btn upload-image" data-upload="image" data-upload-number="1"
+                         data-upload-exts="png|jpg|ico|jpeg">
+            </div>
+          </div>
+          <div class="layui-form-item">
+            <label class="layui-form-label">用户名</label>
+            <div class="layui-input-inline">
+              <input type="hidden" name="id" value="{$info.id}">
+              <input type="text" readonly value="{$info.username}" class="layui-input">
+            </div>
+          </div>
+          <div class="layui-form-item">
+            <label class="layui-form-label">真实姓名</label>
+            <div class="layui-input-inline">
+              <input type="text" readonly value="{$info.nickname}" lay-tips="请输入真实姓名" class="layui-input">
+            </div>
+          </div>
+          <div class="layui-form-item">
+            <label class="layui-form-label">联系手机号</label>
+            <div class="layui-input-inline">
+              <input type="text" readonly value="{$info.mobile}" class="layui-input">
+            </div>
+          </div>
+
+          <div class="layui-form-item">
+            <div class="layui-inline">
+              <label class="layui-form-label">登录密码</label>
+              <div class="layui-input-inline">
+                <input type="password" name="password" lay-tips="请输入登录密码" autocomplete="off" class="layui-input">
+              </div>
+            </div>
+          </div>
+
+          <div class="layui-form-item layui-layout-admin">
+            <div class="layui-input-block">
+              <div class="layui-footer" style="left: 0; text-align: center">
+                <button class="layui-btn" lay-submit="" lay-filter="component-form-submit">提交保存</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>

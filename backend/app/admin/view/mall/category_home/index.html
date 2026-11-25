@@ -1,0 +1,20 @@
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <table id="currentTable" lay-filter="currentTable" class="layui-table layui-hide"
+                   data-auth-add="{:auth('adminCategoryHomeAdd')}"
+                   data-auth-edit="{:auth('adminCategoryHomeEdit')}"
+                   data-auth-delete="{:auth('adminCategoryHomeDelete')}">
+            </table>
+        </div>
+    </div>
+</div>
+<script type="text/html" id="home_category">
+    {{# if(d.homeCategorys.length > 0){ }}
+    <div>
+        {{# layui.each(d.homeCategorys, function(index, item){ }}
+        <span class="layui-badge layui-bg-cyan">{{= item.name }}</span>
+        {{# }); }}
+    </div>
+    {{# } }}
+</script>

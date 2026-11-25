@@ -1,0 +1,2 @@
+cn.sailstack.yudao.framework.quartz.config.YudaoQuartzAutoConfiguration
+cn.sailstack.yudao.framework.quartz.config.YudaoAsyncAutoConfiguration

@@ -1,0 +1,64 @@
+<div class="layui-fluid">
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-md12">
+            <div class="layui-card">
+                <div class="layui-card-header">重签进度看板</div>
+                <div class="layui-card-body">
+                    <div class="layui-row layui-col-space10" id="resignStatsBox">
+                        <div class="layui-col-md3">
+                            <div class="layui-card" style="background:#f7f7f7;">
+                                <div class="layui-card-body" style="padding:12px 15px;">
+                                    <div style="color:#999;">纳入重签总数</div>
+                                    <div style="font-size:22px;font-weight:600;" id="statTotal">-</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="layui-col-md3">
+                            <div class="layui-card" style="background:#fff7f0;">
+                                <div class="layui-card-body" style="padding:12px 15px;">
+                                    <div style="color:#999;">待重签</div>
+                                    <div style="font-size:22px;font-weight:600;color:#FF5722;" id="statPending">-</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="layui-col-md3">
+                            <div class="layui-card" style="background:#f2fbf5;">
+                                <div class="layui-card-body" style="padding:12px 15px;">
+                                    <div style="color:#999;">已重签</div>
+                                    <div style="font-size:22px;font-weight:600;color:#5FB878;" id="statDone">-</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="layui-col-md3">
+                            <div class="layui-card" style="background:#f5f9ff;">
+                                <div class="layui-card-body" style="padding:12px 15px;">
+                                    <div style="color:#999;">完成率 / 豁免人数</div>
+                                    <div style="font-size:22px;font-weight:600;color:#1E9FFF;">
+                                        <span id="statPct">-</span>
+                                        <span style="font-size:13px;color:#999;font-weight:400;">/ <span id="statExempt">-</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="color:#999;font-size:12px;line-height:1.8;margin-top:4px;">
+                        ⚠️ 批量标记前请先「预览」核对命中数与样本：标记口径会<strong>排除</strong>已通过 e签宝签署的新用户，
+                        避免上线后重复标记。标记后相关用户的门禁缓存会立即失效（邀请 / 开班课按下述状态生效）。
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-md12">
+            <div class="layui-card">
+                <div class="layui-card-body">
+                    <table id="currentTable" lay-filter="currentTable" class="layui-table layui-hide"
+                           data-auth-mark="{:auth('adminEsignResignMark')}"
+                           data-auth-cancel="{:auth('adminEsignResignCancel')}">
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

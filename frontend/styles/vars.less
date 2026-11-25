@@ -1,0 +1,11 @@
+// 全局 Less 变量（纯声明，无选择器）
+//
+// 该文件由 vite.config.js 的 css.preprocessorOptions.less.additionalData 注入到
+// 每个 <style lang="less"> 与 .less 文件中，因此各页面/组件**无需再手动 @import**。
+// 注意：只允许放变量与 mixin，放入选择器会导致 CSS 在每个组件里重复输出（见《Vue3升级方案》§12.2 O12）。
+@backgroundColor: #f5f5f5; //底色背景
+@whiteColor: #fff; //白色
+@priceColor: #FD4A4C; //价格
+@mainColor: #FF5500; //主色
+@lightBg:#ffffff;//块背景色
+@mainFont:#333333;//文字颜色

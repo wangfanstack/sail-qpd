@@ -1,0 +1,16 @@
+<svg width="440" height="147" viewBox="0 0 440 147" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="mask0_215_673" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="440" height="147">
+<rect opacity="0.88" width="440" height="147" fill="url(#paint0_linear_215_673)"/>
+</mask>
+<g mask="url(#mask0_215_673)">
+<ellipse opacity="0.23" cx="68" cy="-7.62939e-06" rx="97" ry="86.8636" fill="#D6EDD9"/>
+<ellipse opacity="0.23" cx="7" cy="144.216" rx="45" ry="45.1023" fill="#D6EDD9"/>
+<ellipse opacity="0.23" cx="420.5" cy="21.1591" rx="21.5" ry="21.1591" fill="#D6EDD9"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_215_673" x1="384.45" y1="158.058" x2="75.3441" y2="45.6232" gradientUnits="userSpaceOnUse">
+<stop stop-color="#47C6AF"/>
+<stop offset="1" stop-color="#47CD96"/>
+</linearGradient>
+</defs>
+</svg>

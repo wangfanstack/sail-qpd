@@ -1,0 +1,36 @@
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-row">
+            <div class="layui-col-xs12 layui-col-md8 layui-col-lg6">
+                <div class="layui-tab layui-tab-brief">
+                    <ul class="layui-tab-title">
+                        {volist name="group" id="vo"}
+                        <li class="{if $i === 1}layui-this{/if}">{$vo.title}</li>
+                        {/volist}
+                    </ul>
+                    <div class="layui-tab-content">
+                        {volist name="group" id="vo" key="k"}
+                        <div class="layui-tab-item {if $k === 1}layui-show{/if}">
+                            <form class="layui-form" action="" lay-filter="component-form">
+                                {volist name="vo.params" id="vv"}
+                                {$vv.html_content|default=''|raw}
+                                {/volist}
+
+                                <div class="layui-form-item {if !auth('adminSettingSave','post')}layui-hide{/if}">
+                                    <div class="layui-input-block">
+                                        <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm"
+                                                lay-submit="{:route('adminSettingSave')}">保存
+                                        </button>
+                                        <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">重置
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        {/volist}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

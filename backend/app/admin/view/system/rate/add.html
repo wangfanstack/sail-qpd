@@ -1,0 +1,68 @@
+
+  <div class="layui-fluid">
+    <div class="layui-card">
+      <div class="layui-card-body" style="padding: 15px;">
+        <form class="layui-form" action="" lay-filter="component-form">
+
+          <div class="layui-form-item">
+            <label class="layui-form-label">来源币种</label>
+            <div class="layui-input-inline">
+              <select lay-filter="demo-select-filter" name="f_coin_id" id="f_coin_id_select"
+                      lay-verify="required">
+                <option value="">请选择</option>
+              </select>
+            </div>
+          </div>
+          <div class="layui-form-item">
+            <label class="layui-form-label">兑换币种</label>
+            <div class="layui-input-inline">
+              <select lay-filter="demo-select-filter" name="t_coin_id" id="t_coin_id_select"
+                      lay-verify="required">
+                <option value="">请选择</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="layui-form-item">
+            <div class="layui-inline">
+              <label class="layui-form-label">汇率值</label>
+              <div class="layui-input-inline">
+                <input type="number" name="rate" lay-verify="rate" autocomplete="off" class="layui-input">
+              </div>
+            </div>
+          </div>
+
+          <div class="layui-form-item">
+            <label class="layui-form-label">自动获取</label>
+            <div class="layui-input-block">
+              <input type="radio" name="auto" value="0" title="否" checked="checked">
+              <input type="radio" name="auto" value="1" title="是">
+            </div>
+          </div>
+          <div class="layui-form-item">
+            <label class="layui-form-label">状态</label>
+            <div class="layui-input-block">
+              <input type="radio" name="status" value="0" title="禁用">
+              <input type="radio" name="status" value="1" title="启用" checked="checked">
+            </div>
+          </div>
+          <div class="layui-form-item">
+            <div class="layui-inline">
+              <label class="layui-form-label">备注</label>
+              <div class="layui-input-inline">
+                <input type="text" name="about" autocomplete="off" class="layui-input">
+              </div>
+            </div>
+          </div>
+          <div class="layui-form-item layui-layout-admin">
+            <div class="layui-input-block">
+              <div class="layui-footer" style="left: 0; text-align: center">
+                <button class="layui-btn" lay-submit="" lay-filter="component-form-submit">提交保存</button>
+                <a class="layui-btn layui-btn-primary" id="layui-btn-close">关闭</a>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>

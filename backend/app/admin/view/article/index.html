@@ -1,0 +1,22 @@
+<style>
+    /**重写layui表格高度自适应*/
+    .layui-table-cell {
+        height: 100%;
+        line-height: 50px;
+    }
+</style>
+<div class="layui-fluid">
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-md12">
+            <div class="layui-card">
+                <div class="layui-card-body">
+                    <table id="currentTable" lay-filter="currentTable" class="layui-table layui-hide layui-table-cell"
+                           data-auth-add="{:auth('adminArticleAdd')}"
+                           data-auth-edit="{:auth('adminArticleEdit')}"
+                           data-auth-delete="{:auth('adminArticleDelete')}">
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

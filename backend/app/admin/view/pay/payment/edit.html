@@ -1,0 +1,121 @@
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <div class="layui-col-xs12 layui-col-md6 layui-col-lg4">
+                    <form class="layui-form" action="" lay-filter="component-form">
+                        <input type="hidden" name="id" value="{$info['id']}">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">专区类型</label>
+                            <div class="layui-input-block">
+                                <select class="form-control" name="area_code" lay-verify="required">
+                                    <option value="">请选择专区类型</option>
+                                    {foreach $areaCodeArr as $k => $item}
+                                        <option value="{$k}" {if $info.area_code== $k}selected{/if} >{$item}</option>
+                                    {/foreach}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">标题</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="title" lay-verify="required" autocomplete="off"
+                                       placeholder="请输入标题" class="layui-input" value="{$info.title}" >
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">币种/支付类型</label>
+                            <div class="layui-input-block">
+                                <select class="form-control" name="coin_id" id="coin_select" lay-filter="coin_select" lay-verify="required">
+                                    <option value="">请选择币种/支付类型</option>
+                                    {foreach $coinList as $key => $item}
+                                    {if $key != 99}
+                                    <option value="{$key}" {if $info.coin_id== $key}selected{/if}>{$item}</option>
+                                    {/if}
+                                    {/foreach}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="layui-form-item layuimini-upload">
+                            <label class="layui-form-label">Logo</label>
+                            <div class="layui-input-block">
+                                <input type="hidden" name="logo" class="layui-input"
+                                       value="{$info.logo.path|default=''}"
+                                       data-url="{$info.logo.url|default=''}">
+                                <img class="layuimini-upload-btn upload-logo" data-upload="logo"
+                                     data-upload-number="1"
+                                     data-upload-exts="png|jpg|ico|jpeg">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">组合支付方式</label>
+                            <div class="layui-input-block t_coin_id">
+                                {foreach $coinList as $key => $item}
+                                {if $key != 99}
+                                    <input type="checkbox" name="t_coin_id[]" title="{$item}" value="{$key}" lay-filter="t_coin_id" lay-skin="tag"
+                                       {if in_array($key, $info.t_coin_id)} checked {/if}
+                                       {if $info.coin_id == $key || ($info.coin_id >= 99 && $key >= 99) } disabled {/if}
+                                    >
+                                {/if}
+                                {/foreach}
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">支付比例(%)</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="ratio" id="ratio" autocomplete="off"
+                                       placeholder="请输入0到100之间的数值" lay-verify="required|ratioRange" class="layui-input" value="{$info.ratio}">
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">显示端</label>
+                            <div class="layui-input-block">
+                                {foreach $appArr as $key => $item}
+                                <input type="checkbox" name="app[]" lay-skin="tag" title="{$item}" value="{$key}" {if in_array($key, $info.app)}checked{/if}>
+                                {/foreach}
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <div class="layui-inline">
+                                <label class="layui-form-label">排序</label>
+                                <div class="layui-input-inline">
+                                    <input type="number" name="sort" autocomplete="off" value="{$info.sort}"
+                                           class="layui-input" lay-verify="required">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">状态</label>
+                            <div class="layui-input-block">
+                                <input type="checkbox" name="status" {if $info.status==1}checked{/if} lay-skin="switch" lay-filter="switchTest" lay-text="启用|禁用">
+                            </div>
+                        </div>
+
+                        <div class="layui-form-item layuimini-upload" id="qrcode" {if $info.coin_id < 99}style="display: none;"{/if}>
+                            <label class="layui-form-label">收款码图片</label>
+                            <div class="layui-input-block">
+                                <input type="hidden" name="qrcode" class="layui-input"
+                                       value="{$info.qrcode.path|default=''}"
+                                       data-url="{$info.qrcode.url|default=''}">
+                                <img class="layuimini-upload-btn upload-qrcode" data-upload="qrcode"
+                                     data-upload-number="1"
+                                     data-upload-exts="png|jpg|ico|jpeg">
+                            </div>
+                        </div>
+                        <div class="layui-form-item layui-layout-admin">
+                            <div class="layui-input-block">
+                                <div class="layui-footer" style="left: 0; text-align: center">
+                                    <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm {if !auth('adminPayPaymentSave','post')}layui-hide{/if}"
+                                            lay-submit="{:route('adminPayPaymentSave')}" lay-filter="submitBtn">提交
+                                    </button>
+                                    <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">重置</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

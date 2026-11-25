@@ -1,0 +1,61 @@
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <div class="layui-col-xs12 layui-col-md6 layui-col-lg4">
+                    <form class="layui-form" action="" lay-filter="component-form">
+                        <input type="hidden" name="id" value="{$info.id}">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">父级</label>
+                            <div class="layui-input-block">
+                                <input type="hidden" name="pid" value="{$info.pid|default=''}" id="water-dropdown">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">名称</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="name" lay-verify="name" autocomplete="off"
+                                       placeholder="请输入流水名称" class="layui-input" value="{$info.name}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">别名</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="code" lay-verify="code" autocomplete="off"
+                                       placeholder="请输入流水别名" class="layui-input" value="{$info.code}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">类型</label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="type" value="1" title="支出" {if $info.type == 1}checked{/if}>
+                                <input type="radio" name="type" value="2" title="收入" {if $info.type == 2}checked{/if}>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">关联币种</label>
+                            <div class="layui-input-block" id="coin_ids" data-value="{$info.coin_ids|json_encode}"></div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">备注</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="about" placeholder="" autocomplete="off" class="layui-input" value="{$info.about}">
+                            </div>
+                        </div>
+                        <div class="layui-form-item layui-layout-admin">
+                            <div class="layui-input-block">
+                                <div class="layui-footer" style="left: 0; text-align: center">
+                                    <button type="submit"
+                                            class="layui-btn layui-btn-normal layui-btn-sm {if !auth('adminWaterTypeSave','post')}layui-hide{/if}"
+                                            lay-submit="{:route('adminWaterTypeSave')}">提交
+                                    </button>
+                                    <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">重置</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

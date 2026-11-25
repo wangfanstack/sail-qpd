@@ -1,0 +1,102 @@
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <form class="layui-form" action="" lay-filter="component-form">
+                <input type="hidden" name="id" value="{$info.id}">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">任务类型</label>
+                    <div class="layui-input-block">
+                        <input type="radio" name="type" value="0" title="秒结任务" lay-filter="type"
+                               {if $info.type === 0}checked{/if} data-show="space_type" data-linkDisplay>
+                        <input type="radio" name="type" value="1" title="定时任务" lay-filter="type"
+                               {if $info.type === 1}checked{/if} data-show="space_type" data-linkDisplay>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">任务名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="name" placeholder="请输入任务名称" autocomplete="off"
+                               class="layui-input" lay-verify="required" value="{$info.name}">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">队列代码</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="code" placeholder="例如：bonus" autocomplete="off"
+                               class="layui-input" value="{$info.code}" lay-verify="required">
+                    </div>
+                </div>
+                <div class="layui-form-item {if $info.type === 0}layui-hide{/if}" lay-filter="space_type">
+                    <label class="layui-form-label"><span id="settle_space_label">执行间隔</span></label>
+                    <div class="layui-input-inline">
+                        <input type="number" name="settle_space" id="settle_space_input" placeholder="请输入数值" autocomplete="off"
+                               class="layui-input" lay-verify="required" value="{$info.settle_space}">
+                    </div>
+                    <div class="layui-input-inline">
+                        <select lay-filter="settleTypeFilter" name="settle_type"
+                                lay-verify="required">
+                            <option value="0" {if $info.settle_type === 0}selected{/if}>秒</option>
+                            <option value="1" {if $info.settle_type === 1}selected{/if}>分</option>
+                            <option value="2" {if $info.settle_type === 2}selected{/if}>时</option>
+                            <option value="3" {if $info.settle_type === 3}selected{/if}>天</option>
+                            <option value="4" {if $info.settle_type === 4}selected{/if}>月（每月指定日）</option>
+                            <option value="5" {if $info.settle_type === 5}selected{/if}>周（每周指定星期几）</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- 执行间隔输入说明：随 settle_type 动态提示（位于输入框下方，避免长文案在输入框内截断） -->
+                <div class="layui-form-item {if $info.type === 0}layui-hide{/if}" lay-filter="space_type">
+                    <label class="layui-form-label"></label>
+                    <div class="layui-input-block">
+                        <span class="layui-text-em" id="settle_space_hint"></span>
+                    </div>
+                </div>
+                <!-- 定点执行时刻：仅月/周类型使用（settle_type=4/5），与 settle_time 解耦，不随执行漂移 -->
+                <div class="layui-form-item {if $info.settle_type !== 4 && $info.settle_type !== 5}layui-hide{/if}"
+                     id="settle_at_item">
+                    <label class="layui-form-label">定点执行时刻</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="settle_at" autocomplete="off" placeholder="HH:mm:ss，如 10:00:00"
+                               class="layui-input" value="{$info.settle_at}">
+                    </div>
+                    <div class="layui-form-mid layui-text-em">
+                        月类型为“每月 settle_space 日的此时刻”；周类型为“每周 settle_space 星期几的此时刻”
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">上一次执行时间</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="settle_time" id="settle_time" autocomplete="off" value="{$info.settle_time}" class="layui-input">
+                    </div>
+                    <div class="layui-form-mid layui-text-em validate_rule_list">
+                        此时间会决定下一次执行的具体时间(时、分、秒)
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">备注</label>
+                    <div class="layui-input-inline">
+                        <textarea class="layui-textarea" name="about" placeholder="备注说明此任务的工作内容">{$info.about}</textarea>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">状态</label>
+                    <div class="layui-input-block">
+                        <input type="checkbox" name="status" lay-skin="switch" lay-text="启用|禁用" {if $info.status}checked{/if}>
+                    </div>
+                </div>
+
+                <div class="layui-form-item layui-layout-admin">
+                    <div class="layui-input-block">
+                        <div class="layui-footer" style="left: 0; text-align: center">
+                            <button type="submit"
+                                    class="layui-btn layui-btn-normal layui-btn-sm {if !auth('adminSettleSave','post')}layui-hide{/if}"
+                                    lay-submit="{:route('adminSettleSave', ['id'=>$info.id])}">提交
+                            </button>
+                            <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">重置</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

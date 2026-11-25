@@ -1,0 +1,988 @@
+{
+	"easycom": {
+		"autoscan": true,
+		"custom": {
+			"^nav-bar$": "@/components/uni-nav-bar/uni-nav-bar.vue",
+			"^tabbar$": "@/components/uni-tabBar/tabBar.vue",
+			"^status-bar$": "@/components/uni-status-bar/uni-status-bar.vue",
+			"^popup$": "@/components/u-popup/uni-popup.vue",
+			"^base-layout$": "@/components/base-layout/base-layout.vue",
+			"^update-panel$": "@/components/update-panel/update-panel.vue",
+			"^canvasdrawer$": "@/components/uniapp-canvas-drawer/uniapp-canvas-drawer.vue"
+		}
+	},
+	"pages": [
+		{
+			"path": "pages/index/index",
+			"style": {
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/members/memberReg",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/home/home",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"scrollIndicator": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/aboutUs/aboutUs",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/aboutUs/protocol",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/tool/scan",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/tool/crop",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/login/login",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationType": "slide-in-bottom",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/login/register",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationType": "slide-in-bottom",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/reg/reg",
+			"style": {
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/reg/dl",
+			"style": {
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/my/setting",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/my/distributor/protocol",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/my/distributor/study",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/my/distributor/agreement",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/my/distributor/exam",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/my/distributor/examResult",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				},
+				"usingComponents": {
+					"canvasdrawer": "/components/uniapp-canvas-drawer/uniapp-canvas-drawer"
+				}
+			}
+		},
+		{
+			"path": "pages/my/distributor/studyDetail",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/course/index",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"scrollIndicator": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/course/list",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"scrollIndicator": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/course/detail",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"scrollIndicator": "none",
+					"animationDuration": 250,
+					"popGesture": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/course/collect",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/course/order",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250,
+					"popGesture": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/course/orderDetail",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/course/my",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/course/history",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/course/rank",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/course/learners",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/my/rights",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/my/my",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"scrollIndicator": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/my/help",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/my/account/account",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/share/share",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				},
+				"usingComponents": {
+					"canvasdrawer": "/components/uniapp-canvas-drawer/uniapp-canvas-drawer"
+				}
+			}
+		},
+		{
+			"path": "pages/safe/forgerPayPwd",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/safe/forgetPwd",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/safe/safeCenter",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/safe/setPayPwd",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/safe/setPwd",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/kf/kf",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/message/details",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/message/index",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/address/add",
+			"style": {
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/address/list",
+			"style": {
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/address/update",
+			"style": {
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/address/choose",
+			"style": {
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/mall/shopCar/shopCar",
+			"style": {
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/mall/productDetails",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250,
+					"popGesture": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/mall/order",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/mall/sort/index",
+			"style": {
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/mall/sort/search",
+			"style": {
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/mall/sort/sub",
+			"style": {
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/payment/payment",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250,
+					"popGesture": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/payment/offlinePay",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/order/detail",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/order/order",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/logistics/list",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/logistics/details",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/assess/list",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/assess/assess",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/my/myHistory",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/transfer/index",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/transfer/list",
+			"style": {
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/recharge/list",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/recharge/recharge",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/withdrawal/accountBind",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/withdrawal/changeCard",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/withdrawal/bind",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/withdrawal/list",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/withdrawal/index",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/withdrawal/withdrawal",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/withdrawal/modifyBankCard",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/my/team/team",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/checkIn/checkGoods",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/checkIn/checkIn",
+			"style": {
+				"app-plus": {
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/store/index",
+			"style": {
+				"navigationBarTitleText": "门店",
+				"app-plus": {
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/store/members",
+			"style": {
+				"navigationBarTitleText": "我的会员",
+				"enablePullDownRefresh": false
+			}
+		},
+		{
+			"path": "pages/store/mOrder",
+			"style": {
+				"navigationBarTitleText": "会员订单",
+				"enablePullDownRefresh": false
+			}
+		},
+		{
+			"path": "pages/store/mOrderInfo",
+			"style": {
+				"navigationBarTitleText": "会员订单详情",
+				"enablePullDownRefresh": false
+			}
+		},
+		{
+			"path": "pages/store/checkList",
+			"style": {
+				"navigationBarTitleText": "签到记录",
+				"enablePullDownRefresh": false
+			}
+		},
+		{
+			"path": "pages/store/apply",
+			"style": {
+				"navigationBarTitleText": "申请门店",
+				"enablePullDownRefresh": false
+			}
+		},
+		{
+			"path": "pages/agent/index",
+			"style": {
+				"navigationBarTitleText": "申请代理",
+				"enablePullDownRefresh": false
+			}
+		},
+		{
+			"path": "pages/my/earnings",
+			"style": {
+				"navigationBarTitleText": "我的收益",
+				"enablePullDownRefresh": false
+			}
+		},
+		{
+			"path": "pages/my/goodsCollect",
+			"style": {
+				"navigationBarTitleText": "商品收藏列表",
+				"enablePullDownRefresh": false
+			}
+		},
+		{
+			"path": "pages/mall/sub",
+			"style": {
+				"navigationBarTitleText": "商品专区",
+				"enablePullDownRefresh": false
+			}
+		},
+		{
+			"path": "pages/postsale/list",
+			"style": {
+				"navigationBarTitleText": "售后列表",
+				"enablePullDownRefresh": false
+			}
+		},
+		{
+			"path": "pages/postsale/detail",
+			"style": {
+				"navigationBarTitleText": "售后详情",
+				"enablePullDownRefresh": false
+			}
+		},
+		{
+			"path": "pages/postsale/apply",
+			"style": {
+				"navigationBarTitleText": "售后申请",
+				"enablePullDownRefresh": false
+			}
+		},
+		{
+			"path": "pages/postsale/logistics",
+			"style": {
+				"navigationBarTitleText": "售后物流",
+				"enablePullDownRefresh": false
+			}
+		},
+		{
+			"path": "pages/kf/kf53",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/ai/ai",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarBackgroundColor": "#091723",
+				"navigationBarTextStyle": "white",
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250
+				}
+			}
+		},
+		{
+			"path": "pages/ai/index",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarBackgroundColor": "#DFFBEF",
+				"navigationBarTextStyle": "black",
+				"backgroundColor": "#DFFBEF",
+				"backgroundColorTop": "#DFFBEF",
+				"backgroundColorBottom": "#F7FDFB",
+				"app-plus": {
+					"bounce": "none",
+					"animationDuration": 250,
+					"softinputMode": "adjustNothing"
+				}
+			}
+		},
+		{
+			"path": "pages/im/index",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/im/chat",
+			"style": {
+				"navigationStyle": "custom",
+				"disableScroll": true,
+				"backgroundColor": "#f5f5f5",
+				"backgroundColorTop": "#f5f5f5",
+				"backgroundColorBottom": "#f5f5f5",
+				"app-plus": {
+					"bounce": "none",	
+					"softinputMode": "adjustNothing"
+				}
+			}
+		},
+		{
+			"path": "pages/im/add-friend",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/im/friend-apply",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/im/create-group",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/im/group-info",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/im/group-select",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/im/friend-info",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/im/forward",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/im/search",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/im/settings",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/im/call/call",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/im/call/call-video",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/im/group-list",
+			"style": {
+				"navigationStyle": "custom",
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		}
+	],
+	"globalStyle": {
+		"navigationStyle": "custom",
+		"navigationBarTextStyle": "black",
+		"backgroundColor": "#f2f2f2",
+		"backgroundColorTop": "#f2f2f2",
+		"backgroundColorBottom": "#fff",
+		"navigationBarTitleText": "圆康",
+		"app-plus": {
+			"softinputNavBar": "none"
+		},
+		"mp-alipay": {
+			"titleBarColor": "#000000"
+		}
+	},
+	"tabBar": {
+		"color": "#808080",
+		"selectedColor": "#007AF5",
+		"backgroundColor": "#ffffff",
+		"borderStyle": "black",
+		"list": [
+			{
+				"pagePath": "pages/ai/index",
+				"iconPath": "static/ai/ai-tab.png",
+				"selectedIconPath": "static/ai/ai-tab.png",
+				"text": "圆圆AI"
+			},
+			{
+				"pagePath": "pages/home/home",
+				"iconPath": "static/tabbar/icon1.svg",
+				"selectedIconPath": "static/tabbar/icon1_selected.svg",
+				"text": "商城"
+			},
+			{
+				"pagePath": "pages/course/index",
+				"iconPath": "static/tabbar/kecheng.svg",
+				"selectedIconPath": "static/tabbar/kecheng_selected.svg",
+				"text": "学苑"
+			},
+			{
+				"pagePath": "pages/im/index",
+				"iconPath": "static/tabbar/icon5.svg",
+				"selectedIconPath": "static/tabbar/icon5_selected.svg",
+				"text": "商信"
+			},
+			{
+				"pagePath": "pages/my/my",
+				"iconPath": "static/tabbar/icon4.svg",
+				"selectedIconPath": "static/tabbar/icon4_selected.svg",
+				"text": "我的"
+			}
+		]
+	}
+}

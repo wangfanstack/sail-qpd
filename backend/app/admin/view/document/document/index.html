@@ -1,0 +1,45 @@
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">文档已读记录</div>
+        <div class="layui-row">
+            <table id="currentTable" lay-filter="currentTable" class="layui-table layui-hide">
+                <thead>
+                    <tr>
+                        <th lay-data="{field:'id', width:80, sort:true}">ID</th>
+                        <th lay-data="{field:'uid', width:80}">用户ID</th>
+                        <th lay-data="{field:'username', width:120}">用户名</th>
+                        <th lay-data="{field:'nick_name', width:120}">昵称</th>
+                        <th lay-data="{field:'mobile', width:130}">手机号</th>
+                        <th lay-data="{field:'document_type_name', width:130}">文档类型</th>
+                        <th lay-data="{field:'document_type', width:100, templet:'#docTypeTpl'}">文档类型标签</th>
+                        <th lay-data="{field:'create_time', width:170, templet:'#createTimeTpl', sort:true}">首次已读时间</th>
+                        <th lay-data="{field:'update_time', width:170, templet:'#updateTimeTpl'}">最近更新时间</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+<script type="text/html" id="docTypeTpl">
+    {{# if(d.document_type == 1){ }}
+    <span style="color: #1E9FFF;">分销协议</span>
+    {{# } else if(d.document_type == 2){ }}
+    <span style="color: #5FB878;">分销公示规则</span>
+    {{# } else if(d.document_type == 3){ }}
+    <span style="color: #FFB800;">入驻承诺书</span>
+    {{# } else if(d.document_type == 4){ }}
+    <span style="color: #FF5722;">分销承诺书</span>
+    {{# } else { }}
+    <span style="color: #999;">未知</span>
+    {{# } }}
+</script>
+<script type="text/html" id="createTimeTpl">
+    {{# if(d.create_time){ }}
+    {{ layui.util.toDateString(d.create_time) }}
+    {{# } }}
+</script>
+<script type="text/html" id="updateTimeTpl">
+    {{# if(d.update_time){ }}
+    {{ layui.util.toDateString(d.update_time) }}
+    {{# } }}
+</script>

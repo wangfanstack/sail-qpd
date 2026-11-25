@@ -1,0 +1,79 @@
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <form class="layui-form" action="" lay-filter="component-form-add">
+                <input type="hidden" name="id" lay-verify="id" value="{$info.id}">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">模板名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="name" lay-verify="name" autocomplete="off"
+                               placeholder="请输入模板名称" class="layui-input" value="{$info.name}">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">计费方式</label>
+                    <div class="layui-input-block">
+                        <input type="radio" name="type" value="0" title="按件数" lay-filter="type"
+                               data-linkDisplay {if $info.type== 0}checked{/if}>
+                        <input type="radio" name="type" value="1" title="按重量(g)" lay-filter="type"
+                               data-show="methods_node" data-linkDisplay {if $info.type== 1}checked{/if}>
+                        <input type="radio" name="type" value="2" title="体积(cm³)" lay-filter="type"
+                               data-show="methods_node" data-hide="icon_node" data-linkDisplay {if
+                               $info.type== 2}checked{/if}>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">首重</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="first_value" lay-verify="first_value" placeholder="请输入首重数额"
+                               autocomplete="off" class="layui-input" value="{$info.first_value}">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">首重收费</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="first_money" lay-verify="first_money" placeholder="请输入首重收费金额"
+                               autocomplete="off" class="layui-input" value="{$info.first_money}">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">续重</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="next_value" lay-verify="next_value" placeholder="请输入续重数额"
+                               autocomplete="off" class="layui-input" value="{$info.next_value}">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">续重收费</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="next_money" lay-verify="next_money" placeholder="请输入续重收费金额"
+                               autocomplete="off" class="layui-input" value="{$info.next_money}">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-textarea" style="padding: 0; border: none">
+                        <label class="layui-form-label">说明</label>
+                        <textarea type="text" name="about" class="layui-input" style="width: 60%; height: 100px;">{$info.about}</textarea>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">状态</label>
+                    <div class="layui-input-block">
+                        <input type="hidden" name="status" value="0">
+                        <input type="checkbox" name="status" lay-skin="switch" lay-text="启用|关闭" {if $info.status}checked{/if}>
+                    </div>
+                </div>
+                <div class="layui-form-item layui-layout-admin">
+                    <div class="layui-input-block">
+                        <div class="layui-footer" style="left: 0; text-align: center">
+                            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm {if !auth('adminPostageSave','post')}layui-hide{/if}"
+                    lay-submit="{:route('adminPostageSave')}">提交
+                            </button>
+                            <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">重置</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

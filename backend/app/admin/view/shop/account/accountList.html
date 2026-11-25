@@ -1,0 +1,19 @@
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <table id="currentTable" lay-filter="currentTable" class="layui-table layui-hide">
+            </table>
+        </div>
+    </div>
+</div>
+
+{volist name="coinArr" id="vo"}
+{if $vo.status==1}
+<script type="text/html" id="account_{$vo['id']}">
+    <div class="layui-tab">
+        {{=d.amount_{$vo['id']}}}<BR>
+        <span>入账：{{=d.in_amount_{$vo['id']}}}；出账：{{=d.out_amount_{$vo['id']}}}</span>
+    </div>
+</script>
+{/if}
+{/volist}

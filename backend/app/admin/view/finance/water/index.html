@@ -1,0 +1,21 @@
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-row">
+            <div class="layui-tab" lay-filter="water">
+                <ul class="layui-tab-title">
+                    {volist name="coinArr" id="vo"}
+                    <li class="{if $i === 1}layui-this{/if}" lay-id="{$vo.id}">{$vo.name_cn}</li>
+                    {/volist}
+                </ul>
+                <div class="layui-fluid" style="padding: 0;">
+                    <div class="layui-card">
+                        <div class="layui-card-body">
+                            <table id="currentTable" lay-filter="currentTable" class="layui-table layui-hide">
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

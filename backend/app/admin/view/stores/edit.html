@@ -1,0 +1,69 @@
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <form class="layui-form" action="" lay-filter="component-form-add">
+                <input type="hidden" name="id" lay-verify="id" value="{$info.id}">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">用户编号</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="username" lay-verify="username" autocomplete="off" class="layui-input" value="{$info.username}" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">门店名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="store_name" lay-verify="store_name" autocomplete="off" class="layui-input" value="{$info.store_name}">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">联系人</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="contact_name" lay-verify="contact_name" autocomplete="off" class="layui-input" value="{$info.contact_name}" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">联系电话</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="contact_mobile" lay-verify="contact_mobile" autocomplete="off" class="layui-input" value="{$info.contact_mobile}" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">联系地址</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="address" lay-verify="address" autocomplete="off" class="layui-input" value="{$info.address}" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-textarea" style="padding: 0; border: none;min-height: 60px;">
+                        <label class="layui-form-label">备注</label>
+                        <textarea type="text" name="about" class="layui-input" style="width: 60%; min-height: 60px;">{$info.about}</textarea>
+                    </div>
+                </div>
+                {if $info['active'] == 0}
+                <div class="layui-form-item">
+                    <label class="layui-form-label">审核结果</label>
+                    <div class="layui-input-block">
+                        <input type="radio" name="active" value="1" title="审核通过" lay-filter="type" checked>
+                        <input type="radio" name="active" value="-2" title="审核不通过" lay-filter="type">
+                    </div>
+                </div>
+                {/if}
+                <div class="layui-form-item layui-layout-admin">
+                    <div class="layui-input-block">
+                        <div class="layui-footer" style="left: 0; text-align: center">
+                            {if $info['active'] == 0}
+                            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm {if !auth('adminStoreVerify','post')}layui-hide{/if}"
+                                    lay-submit="{:route('adminStoreVerify')}">提交审核
+                            {else/}
+                            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm {if !auth('adminStoreSave','post')}layui-hide{/if}"
+                                    lay-submit="{:route('adminStoreSave')}">提交
+                            </button>
+                            <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">重置</button>
+                            {/if}
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,109 @@
+<style>
+    /* 自定义样式  */
+    .layui-table-testcss .layui-table-header,
+    .layui-table-testcss thead tr {
+        /*background-color: #F8FCF9;*/
+        /*color: #16BAAA*/
+    }
+
+    /*.layui-form-testcss > div {*/
+    /*    margin-bottom: 6px;*/
+    /*}*/
+    .goods_info {
+        display: flex;
+    }
+
+    .goods_info .goods_name {
+        /*display: flex;*/
+        line-height: 25px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+</style>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-row">
+            <div class="layui-tab layui-tab-brief" lay-filter="goods_tab">
+                <ul class="layui-tab-title">
+                    {volist name="tab" id="vo"}
+                    <li lay-id="{$vo.type}" class="{if $i === 1}layui-this{/if}">{$vo.title}</li>
+                    {/volist}
+                </ul>
+                <div class="layui-tab-content">
+                    <table id="currentTable" lay-filter="currentTable" class="layui-table layui-hide"
+                           data-auth-add="{:auth('adminGoodsAdd')}"
+                           data-auth-list="{:auth('adminGoodsList')}"
+                           data-auth-edit="{:auth('adminGoodsEdit')}"
+                           data-auth-delete="{:auth('adminGoodsDelete')}"
+                           data-auth-virtualSale="{:auth('adminGoodsAddVirtualSale')}">
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/html" id="goods_name">
+    <div class="layui-row goods_info">
+        <div>
+            <img src="{{= d.image.url}}?x-oss-process=image/resize,m_fill,h_100,w_100" alt="" data-image>
+        </div>
+        <div style="margin-left: 15px">
+            <div>
+                <h4 class="goods_name" lay-tips="{{= d.name}}">【{{d.id}}】{{= d.name}}</h4>
+                {{# if(d.desc.subtitle){ }}
+                <p>{{= d.desc.subtitle }}</p>
+                {{# } }}
+            </div>
+            <div>
+                {{# if(d.desc.tags.length > 0){ }}
+                <div>
+                    {{# layui.each(d.desc.tags, function(index, item){ }}
+                    <span class="layui-badge-rim">{{= item }}</span>
+                    {{# }); }}
+                </div>
+                {{# } }}
+            </div>
+        </div>
+    </div>
+</script>
+<script type="text/html" id="goods_category">
+    {{# if(d.categorys.length > 0){ }}
+    <div>
+        {{# layui.each(d.categorys, function(index, item){ }}
+        <span class="layui-badge layui-bg-cyan">{{= item.name }}</span>
+        {{# }); }}
+    </div>
+    {{# } }}
+</script>
+<script type="text/html" id="goods_score">
+    <span class="goods_score" data-value="{{= d.score }}"></span>
+</script>
+<script type="text/html" id="goods_base">
+    <ul>
+        <li><strong>总销量</strong> {{= d.sale }}</li>
+        <li><strong>虚拟销量</strong> {{= d.vir_sale }}</li>
+        <li><strong>总库存:</strong> {{= d.skus.total_stock }}</li>
+    </ul>
+</script>
+<script type="text/html" id="goods_price">
+    {{# if(d.skus.min_price === d.skus.max_price){ }}
+    <span>￥{{= parseFloat(d.skus.min_price) }}</span>
+    <span class="layui-font-red"><br/>PV:{{= parseFloat(d.skus.pv)}}</span>
+    {{# }else{ }}
+    <span>￥{{= parseFloat(d.skus.min_price) }}</span>
+    <span>~</span>
+    <span class="layui-font-red">{{= parseFloat(d.skus.max_price)}}</span>
+    {{# } }}
+</script>
+<script type="text/html" id="goods_show_position_name">
+    {{# if(d.show_position_name.length > 0){ }}
+    <div>
+        {{# layui.each(d.show_position_name, function(index, item){ }}
+        <span class="layui-badge layui-bg-green">{{= item }}</span>
+        {{# }); }}
+    </div>
+    {{# } }}
+</script>

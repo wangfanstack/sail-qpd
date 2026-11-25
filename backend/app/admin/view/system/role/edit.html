@@ -1,0 +1,67 @@
+<div class="layui-fluid">
+  <div class="layui-card">
+    <div class="layui-card-body">
+      <div class="layui-row">
+        <div class="layui-col-xs12 layui-col-md6 layui-col-lg4">
+          <form class="layui-form" action="" lay-filter="component-form">
+              <input type="hidden" name="id" value="{$info.id}">
+              <div class="layui-form-item">
+                  <label class="layui-form-label">父级角色</label>
+                  <div class="layui-input-inline">
+                      <input type="hidden" name="pid" id="pid-dropdown" value="{$info.pid}" lay-filter="pid">
+                  </div>
+              </div>
+              <div class="layui-form-item">
+                  <label class="layui-form-label">角色名称</label>
+                  <div class="layui-input-block">
+                      <input type="text" name="name" lay-verify="name" value="{$info.name}" autocomplete="off"
+                             class="layui-input">
+                  </div>
+              </div>
+
+              <div class="layui-form-item">
+                  <label class="layui-form-label">角色标题</label>
+                  <div class="layui-input-block">
+                      <input type="text" name="title" lay-verify="title" value="{$info.title}" autocomplete="off" class="layui-input">
+                  </div>
+              </div>
+
+              <div class="layui-form-item">
+                  <label class="layui-form-label">菜单权限</label>
+                  <div class="layui-input-block">
+                      <input type="hidden" id="rules" name="rules" value="{$info.rules}">
+                      <div id="auth_tree" class="demo-tree demo-tree-box"
+                           style="height: 300px; overflow: scroll; border: 1px solid #dcdfe6"></div>
+                  </div>
+              </div>
+
+              <div class="layui-form-item">
+                  <label class="layui-form-label">状态</label>
+                  <div class="layui-input-block">
+                      <input type="radio" name="status" value="0" title="禁用" {if $info.status== 0}checked="checked" {/if}>
+                      <input type="radio" name="status" value="1" title="启用" {if $info.status== 1}checked="checked" {/if}>
+                  </div>
+              </div>
+              <div class="layui-form-item">
+                  <label class="layui-form-label">备注</label>
+                  <div class="layui-input-block">
+                      <input type="text" name="about" value="{$info.about}" autocomplete="off" class="layui-input">
+                  </div>
+              </div>
+              <div class="layui-form-item layui-layout-admin">
+                  <div class="layui-input-block">
+                      <div class="layui-footer" style="left: 0; text-align: center">
+                          <button type="submit"
+                                  class="layui-btn layui-btn-normal layui-btn-sm {if !auth('adminRoleSave','post')}layui-hide{/if}"
+                                  lay-submit="{:route('adminRoleSave', ['id'=>$info['id']])}">提交
+                          </button>
+                          <a class="layui-btn layui-btn-primary layui-btn-sm" id="layui-btn-close">关闭</a>
+                      </div>
+                  </div>
+              </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

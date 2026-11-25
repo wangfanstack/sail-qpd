@@ -1,0 +1,1184 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base",
+  "info": {
+    "title": "HiChat WebSocket 实时推送协议",
+    "version": "1.0.1",
+    "description": "HiChat 多租户 SaaS IM 云服务 — WebSocket 实时推送协议文档。定义 WebSocket 连接建立、鉴权、帧类型、心跳保活、断线重连、消息推送规范。供客户端 SDK 实现实时通信能力。网关地址: ws://localhost:8080/ws"
+  },
+  "servers": [
+    {
+      "url": "ws://localhost:8080/ws",
+      "description": "WebSocket 实时网关"
+    }
+  ],
+  "tags": [
+    {
+      "name": "WebSocket",
+      "description": "实时推送协议"
+    }
+  ],
+  "security": [],
+  "components": {
+    "securitySchemes": {},
+    "schemas": {
+      "Message": {
+        "type": "object",
+        "description": "消息对象。HTTP API 响应使用 MessageInfo（不含 client_msg_id），WebSocket 推送帧使用 MessageData（含 client_msg_id）。代码定义: model/message.go MessageInfo + app/gateway/server.go MessageData",
+        "properties": {
+          "msg_id": {
+            "type": "string",
+            "description": "服务端消息唯一 ID"
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "会话 ID"
+          },
+          "conv_seq": {
+            "type": "integer",
+            "description": "会话内递增序号"
+          },
+          "from_user_id": {
+            "type": "string",
+            "description": "发送方用户 ID"
+          },
+          "to_user_id": {
+            "type": "string",
+            "description": "接收方用户 ID（单聊）"
+          },
+          "group_id": {
+            "type": "string",
+            "description": "群组 ID（群聊）"
+          },
+          "msg_type": {
+            "type": "integer",
+            "description": "消息类型 1-6"
+          },
+          "content": {
+            "type": "string",
+            "description": "消息内容"
+          },
+          "client_msg_id": {
+            "type": "string",
+            "description": "客户端消息 ID（幂等去重）。仅 WebSocket 推送帧中包含此字段，HTTP 响应中不返回。"
+          },
+          "extra": {
+            "type": "string",
+            "description": "扩展字段 JSON"
+          },
+          "is_recalled": {
+            "type": "boolean",
+            "description": "是否已撤回"
+          },
+          "ref_msg_id": {
+            "type": "string",
+            "description": "引用消息 ID"
+          },
+          "mentioned_user_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "被 @ 的用户 ID 列表（群聊）。服务端已过滤为真实群成员；无 @ 时省略/为空数组。"
+          },
+          "is_at_all": {
+            "type": "boolean",
+            "description": "是否 @全体成员。仅群主/管理员发送时可为 true，普通成员使用 @all 自动降级为 false。"
+          },
+          "send_time": {
+            "type": "integer",
+            "description": "发送时间戳（毫秒）"
+          }
+        }
+      }
+    }
+  },
+  "paths": {},
+  "x-connection": {
+    "gateway": "ws://localhost:8080/ws",
+    "authentication": {
+      "method": "Bearer JWT",
+      "options": [
+        {
+          "type": "URL Query",
+          "format": "ws://localhost:8080/ws?token={access_token}"
+        },
+        {
+          "type": "HTTP Header",
+          "format": "Authorization: Bearer {access_token}"
+        }
+      ],
+      "tokenSource": "与客户端 SDK API 使用相同的 Access Token（通过 /api/merchant/sync-user 或 /api/user/refresh-token 获取）",
+      "tokenValidation": "握手阶段解析 JWT，提取 tenant_id 和 user_id 绑定到连接上下文"
+    },
+    "limits": {
+      "maxConnections": 5000,
+      "perUserMaxConn": 3,
+      "heartbeatIntervalSeconds": 60,
+      "idleTimeoutSeconds": 120,
+      "exceedLimitBehavior": "同用户连接数超过 3 个时，最早建立的连接被 kick_out 帧踢出"
+    },
+    "reconnection": {
+      "strategy": "指数退避",
+      "initialDelayMs": 1000,
+      "maxDelayMs": 60000,
+      "backoffMultiplier": 2,
+      "afterReconnect": [
+        "1. 重新握手鉴权",
+        "2. 调用 GET /api/message/offline 拉取离线消息（7 天内有效）",
+        "3. 调用 GET /api/message/list/{conv_id} 拉取活跃会话的增量消息",
+        "4. 以 msg_id 去重合并消息列表"
+      ],
+      "offlineMessageAPI": "/api/message/offline",
+      "offlineMessageRetention": "7 天"
+    }
+  },
+  "x-frame-types": {
+    "description": "WebSocket 帧协议，所有消息以 JSON 帧格式传输",
+    "baseFrame": {
+      "type": {
+        "type": "string",
+        "description": "帧类型"
+      },
+      "data": {
+        "type": "object",
+        "description": "帧负载数据（可选）"
+      },
+      "msg_id": {
+        "type": "string",
+        "description": "消息 ID（消息类帧必填）"
+      },
+      "seq": {
+        "type": "int64",
+        "description": "会话内序号（服务端下发）"
+      },
+      "time": {
+        "type": "int64",
+        "description": "时间戳（毫秒）"
+      }
+    },
+    "types": {
+      "heartbeat": {
+        "direction": "C -> S",
+        "description": "客户端心跳，服务端收到后回复 heartbeat_ack"
+      },
+      "heartbeat_ack": {
+        "direction": "S -> C",
+        "description": "服务端心跳响应",
+        "example": {
+          "type": "heartbeat_ack",
+          "time": 1690000000000
+        }
+      },
+      "message": {
+        "direction": "C -> S / S -> C",
+        "description": "业务消息收发（客户端发送或服务端推送）。群聊消息若包含 @成员/@全体，推送帧 data 中携带 mentioned_user_ids 与 is_at_all 字段，见 x-mention 说明。",
+        "example": {
+          "type": "message",
+          "data": {
+            "conversation_id": "conv_abc123456",
+            "from_user_id": "user_001",
+            "to_user_id": "user_002",
+            "msg_type": 1,
+            "content": "你好！",
+            "client_msg_id": "uuid_client_001"
+          },
+          "msg_id": "msg_srv_abc123",
+          "seq": 15,
+          "time": 1690000000000
+        },
+        "exampleGroupMention": {
+          "type": "message",
+          "data": {
+            "conversation_id": "grp_conv_abc123",
+            "from_user_id": "user_001",
+            "group_id": "grp_abc123456",
+            "msg_type": 1,
+            "content": "你好 @user_003，这个功能什么时候上线？",
+            "client_msg_id": "uuid_client_002",
+            "mentioned_user_ids": ["user_003"],
+            "is_at_all": false
+          },
+          "msg_id": "msg_srv_abc124",
+          "seq": 42,
+          "time": 1690000000000
+        }
+      },
+      "message_ack": {
+        "direction": "S -> C",
+        "description": "消息发送回执：服务端向发送方确认消息已持久化，携带服务端 msg_id 和会话序号。客户端不应主动发送此帧。",
+        "note": "代码实现: service/message_service.go BuildAckFrame()",
+        "exampleClientSend": null,
+        "exampleServerPush": {
+          "type": "message_ack",
+          "data": {
+            "client_msg_id": "uuid_client_001",
+            "msg_id": "msg_srv_abc123",
+            "conversation_id": "conv_abc123456",
+            "seq": 15
+          },
+          "msg_id": "msg_srv_abc123",
+          "seq": 15,
+          "time": 1690000000100
+        }
+      },
+      "recall": {
+        "direction": "C -> S / S -> C",
+        "description": "消息撤回：客户端发送撤回请求（仅携带 msg_id），服务端处理后向会话其他参与方推送撤回通知。撤回窗口 120 秒。服务端在撤回成功且目标消息为会话最后一条时，会同步更新 conversations.last_msg_content 为中性文案「撤回了一条消息」，并在推送帧中携带最新预览，供接收方免二次拉取即时刷新会话列表与聊天窗口。",
+        "note": "代码实现: main.go handleWSMessage case FrameTypeRecall + service/message_service.go RecallMessage() → pushRecallFrame()",
+        "fieldEnum": {
+          "msg_id": "被撤回消息的唯一标识（客户端据此从聊天窗口移除/标记该消息）",
+          "conversation_id": "所属会话ID",
+          "group_id": "群ID（群聊时有值，单聊为空串）",
+          "from_user_id": "撤回发起方用户ID（客户端据其区分「你撤回了一条消息」/「对方撤回了一条消息」）",
+          "last_msg_content": "撤回后会话列表应展示的最新预览文案（最后一条被撤回时为「撤回了一条消息」，否则为原会话预览）",
+          "is_last": "布尔，被撤回消息是否为会话最后一条（true 时客户端应将会话列表预览置为 last_msg_content）"
+        },
+        "clientHandling": "接收方客户端收到 recall 帧后应：1) 在打开的聊天窗口中按 msg_id 定位并移除/标记该消息为已撤回；2) 在会话列表中按 conversation_id 定位该项，当 is_last=true 时将其预览文案置为 last_msg_content（is_last=false 时保持原预览）。由此实现免二次请求的实时同步。",
+        "exampleClientSend": {
+          "type": "recall",
+          "data": {
+            "msg_id": "msg_abc123456"
+          },
+          "time": 1690000000200
+        },
+        "exampleServerPush": {
+          "type": "recall",
+          "data": {
+            "msg_id": "msg_abc123456",
+            "conversation_id": "conv_abc123456",
+            "group_id": "grp_abc123456",
+            "from_user_id": "user_001",
+            "last_msg_content": "撤回了一条消息",
+            "is_last": true
+          },
+          "time": 1690000000250
+        }
+      },
+      "read_receipt": {
+        "direction": "C -> S / S -> C",
+        "description": "已读回执：客户端上报最后已读序号，服务端广播给会话其他参与方。",
+        "note": "代码实现: main.go case FrameTypeReadReceipt → service/message_service.go MarkAsRead() → pushReadReceiptFrame()",
+        "exampleClientSend": {
+          "type": "read_receipt",
+          "data": {
+            "conversation_id": "conv_abc123456",
+            "last_read_seq": 15
+          },
+          "time": 1690000000300
+        },
+        "exampleServerPush": {
+          "type": "read_receipt",
+          "data": {
+            "conversation_id": "conv_abc123456",
+            "reader_user_id": "user_002",
+            "last_read_seq": 15
+          },
+          "time": 1690000000350
+        }
+      },
+      "input_status": {
+        "direction": "C -> S / S -> C",
+        "description": "输入状态通知：客户端发送 typing=true/false，服务端转发对方。仅单聊。",
+        "note": "代码实现: main.go case FrameTypeInputStatus → service/message_service.go SendInputStatus()",
+        "statusEnum": {
+          "typing": {
+            "type": "boolean",
+            "true": "正在输入",
+            "false": "停止输入"
+          }
+        },
+        "exampleClientSend": {
+          "type": "input_status",
+          "data": {
+            "to_user_id": "user_002",
+            "typing": true
+          },
+          "time": 1690000000400
+        },
+        "exampleServerPush": {
+          "type": "input_status",
+          "data": {
+            "from_user_id": "user_001",
+            "typing": true
+          },
+          "time": 1690000000450
+        }
+      },
+      "kick_out": {
+        "direction": "S -> C",
+        "description": "被踢出通知（设备达上限/Token失效）",
+        "example": {
+          "type": "kick_out",
+          "data": {
+            "reason": "设备达到上限，被踢出"
+          },
+          "time": 1690000000000
+        }
+      },
+      "system_notify": {
+        "direction": "S -> C",
+        "description": "系统通知：服务端推送群组/好友/系统事件，采用结构化 data（P0-3/P0-4 已落地）。代码定义: app/gateway/server.go SystemNotifyFrame{Type:\"system_notify\", Data:json.RawMessage}，序列化后的 data 为结构化对象，字段见 dataSchema。好友申请事件投递说明：friend_apply 推送给被申请人；friend_accepted 在申请人/同意方双端分别推送（申请人侧 content=对方已通过你的好友申请，data 含同意方资料；同意方侧 content=你和 XX 已成为好友，data 含申请人资料），data 均携带服务端预建的单聊会话 conversation_id（accept 事务内已建 conversations 与双向 conversation_participants，确定性 single_{较小ID}_{较大ID}），客户端可直接注入会话列表（置未读 1）并跳转进入；friend_rejected 推送给申请人。各端若离线由 GET /api/friend/pending 轮询兜底。",
+        "dataSchema": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "group_create",
+              "group_dismiss",
+              "group_join",
+              "group_kick",
+              "group_leave",
+              "group_admin_add",
+              "group_admin_remove",
+              "group_owner_transfer",
+              "group_settings_updated",
+              "group_announcement",
+              "friend_apply",
+              "friend_accepted",
+              "friend_rejected"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "description": "通知标题（可选，客户端可据 action 自行生成）"
+          },
+          "content": {
+            "type": "string",
+            "description": "通知正文（可选）"
+          },
+          "group_id": {
+            "type": "string",
+            "description": "关联群 ID（群事件必填，好友事件无此字段）"
+          },
+          "operator_id": {
+            "type": "string",
+            "description": "操作者 user_id（如踢人者、转让者）；系统行为可省略"
+          },
+          "target_user_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "受影响成员 user_id 列表（如被踢者、新管理员）"
+          },
+          "extra": {
+            "type": "object",
+            "description": "扩展字段（可选），如 group_name / old_owner_id / new_owner_id / announcement 内容等"
+          }
+        },
+        "example": {
+          "type": "system_notify",
+          "data": {
+            "action": "group_join",
+            "title": "新成员加入",
+            "content": "张三 加入了群聊",
+            "group_id": "grp_001",
+            "operator_id": "user_003",
+            "target_user_ids": [
+              "user_005"
+            ],
+            "extra": {
+              "group_name": "项目沟通群"
+            }
+          },
+          "time": 1690000000500
+        }
+      },
+      "examples": [
+        {
+          "type": "system_notify",
+          "data": {
+            "action": "friend_apply",
+            "content": "收到一条好友申请",
+            "data": "{\"request_id\":12,\"from_user_id\":\"user_001\",\"from_nickname\":\"张三\",\"from_avatar_url\":\"https://cdn.example.com/avatars/u1.jpg\",\"message\":\"你好，交个朋友\",\"created_at\":\"2026-07-23T10:00:00Z\"}"
+          },
+          "time": 1690000000500
+        },
+        {
+          "type": "system_notify",
+          "data": {
+            "action": "friend_accepted",
+            "content": "对方已通过你的好友申请",
+            "data": "{\"user_id\":\"user_002\",\"nickname\":\"李四\",\"avatar_url\":\"https://cdn.example.com/avatars/u2.jpg\",\"conversation_id\":\"single_user_001_user_002\"}"
+          },
+          "time": 1690000000600
+        },
+        {
+          "type": "system_notify",
+          "data": {
+            "action": "friend_accepted",
+            "content": "你和 张三 已成为好友",
+            "data": "{\"user_id\":\"user_001\",\"nickname\":\"张三\",\"avatar_url\":\"https://cdn.example.com/avatars/u1.jpg\",\"conversation_id\":\"single_user_001_user_002\"}"
+          },
+          "time": 1690000000601
+        },
+        {
+          "type": "system_notify",
+          "data": {
+            "action": "friend_rejected",
+            "content": "对方拒绝了你的好友申请",
+            "group_id": "",
+            "operator_id": "user_002",
+            "target_user_ids": [
+              "user_002"
+            ]
+          },
+          "time": 1690000000700
+        },
+        {
+          "type": "system_notify",
+          "data": {
+            "action": "group_owner_transfer",
+            "content": "群主已转移给 李四",
+            "group_id": "grp_001",
+            "operator_id": "user_003",
+            "target_user_ids": [
+              "user_004"
+            ],
+            "extra": {
+              "old_owner_id": "user_003",
+              "new_owner_id": "user_004",
+              "group_name": "项目沟通群"
+            }
+          },
+          "time": 1690000000800
+        },
+        {
+          "type": "system_notify",
+          "data": {
+            "action": "group_announcement",
+            "content": "群公告已更新",
+            "group_id": "grp_001",
+            "operator_id": "user_003",
+            "extra": {
+              "announcement": "本周五晚上 8 点线上同步会"
+            }
+          },
+          "time": 1690000000900
+        }
+      ],
+      "message_edited": {
+        "direction": "S -> C",
+        "description": "消息编辑通知：消息被编辑后推送给会话其他参与方。120 秒内可编辑。代码定义: app/gateway/server.go MessageEditedFrame{conversation_id, msg_id, content, edited_time}",
+        "example": {
+          "type": "message_edited",
+          "data": {
+            "conversation_id": "conv_abc123456",
+            "msg_id": "msg_abc123456",
+            "content": "编辑后的新消息内容",
+            "edited_time": 1690000000600
+          },
+          "time": 1690000000600
+        }
+      },
+      "ref_invalidated": {
+        "direction": "S -> C",
+        "description": "引用失效通知：当一条消息被撤回时，服务端查出所有「引用了该消息」且自身未撤回的消息，向其所在会话的参与方推送本帧，告知引用块内容已失效。由于发送时强制校验引用消息必须与被引用消息同属一个会话，引用方与被引用方恒在同一会话，按会话参与方投递即可覆盖。代码定义: app/gateway/server.go FrameTypeRefInvalidated + service/message_service.go pushRefInvalidated()",
+        "note": "触发链路：RecallMessage() → pushRecallFrame()（撤回本身）→ pushRefInvalidated()（引用失效）。一条消息被 N 条消息引用时会推送 N 帧，每帧对应一条引用方消息。与 recall 帧相互独立，客户端需同时处理两者。",
+        "fieldEnum": {
+          "ref_msg_id": "被撤回的原消息 ID（即引用链的目标，等同 recall 帧中的 msg_id）",
+          "quoted_msg_id": "引用了该原消息的那条消息的 msg_id（客户端据此定位需要更新引用块的气泡）",
+          "conversation_id": "引用方消息所属会话 ID"
+        },
+        "clientHandling": "客户端按 quoted_msg_id 定位聊天窗口中的消息气泡，将其引用块渲染为「引用的消息已被撤回」的失效态（灰显、去掉跳转），不要删除引用方消息本身。若该会话未打开，可仅更新本地缓存，下次进入时直接呈现失效态。",
+        "example": {
+          "type": "ref_invalidated",
+          "data": {
+            "ref_msg_id": "msg_abc123456",
+            "quoted_msg_id": "msg_abc123999",
+            "conversation_id": "conv_abc123456"
+          },
+          "time": 1690000000650
+        }
+      },
+      "profile_update": {
+        "direction": "S -> C",
+        "description": "用户资料变更通知：商户通过 S2S 接口 POST /merchant/sync-user-profile 同步用户昵称/头像/手机号后，服务端向该用户的所有在线连接无感下发本帧，使客户端免退出重登即可刷新本地资料。代码定义: app/gateway/server.go ProfileUpdateFrame{user_id, nickname, avatar_url, phone, version} + service/user_service.go pushProfileUpdate()",
+        "note": "仅在同步真正生效（applied=true）时推送；接收方仅为资料变更者本人的全部在线端，不广播给好友或群成员（好友侧资料刷新依赖拉取，实时化待后续版本）。投递复用 deliverRealtime：本实例直推 + Redis Pub/Sub 跨实例投递，用户不在线时静默丢弃，不入离线队列。",
+        "fieldEnum": {
+          "user_id": "资料发生变更的用户 ID",
+          "nickname": "变更后的昵称；本次未变更该字段时不下发（omitempty）",
+          "avatar_url": "变更后的头像 URL；本次未变更该字段时不下发（omitempty）",
+          "phone": "变更后的手机号；本次未变更该字段时不下发（omitempty）",
+          "version": "服务端资料版本号，单调递增"
+        },
+        "clientHandling": "本帧为增量下发，只包含本次变更的字段，客户端须做「字段存在才覆盖」的合并更新，不可用整帧替换本地资料对象。必须按 version 做幂等：仅当收到的 version 大于本地已保存的 version 时才应用，否则丢弃，以规避多端乱序或重复投递导致的资料回退。",
+        "example": {
+          "type": "profile_update",
+          "data": {
+            "user_id": "user_001",
+            "nickname": "张三（新）",
+            "avatar_url": "https://cdn.example.com/avatars/u1_v2.jpg",
+            "version": 7
+          },
+          "time": 1690000000800
+        }
+      },
+      "conversation_update": {
+        "direction": "S -> C",
+        "description": "会话列表项增量更新帧：当会话发生「新消息落库 / 撤回改预览 / 未读变化 / 置顶免打扰变更 / 会话被删除」时，服务端实时下发给该用户自身的所有在线连接，使其会话列表无需重新拉取全量（GET /api/conversation/list）即可局部刷新，对齐微信「会话列表实时更新」体验。代码定义: app/gateway/server.go FrameTypeConversationUpdate + service/message_service.go buildConversationUpdate() / pushConversationUpdate()",
+        "note": "触发器：①单聊 SendMessage 推送给收发双方；②群聊 sendGroupMessageCore 推送给发送者自身与在线成员；③RecallMessage 推送给全部参与方（含撤回发起方）；④MarkAsRead 推送给当前用户本人多端（未读归零）；⑤DeleteConversation 推 deleted=true；⑥ClearConversationMessages / ClearSingleChatMessagesByFriend 推未读归零；⑦SetConversationSetting 推置顶/免打扰变化。未读数 unread_count 与全量拉取严格一致（conv_seq > last_read_seq 且 > clear_seq 且未物理删除），避免实时值与全量值冲突。",
+        "dataSchema": {
+          "conversation_id": { "type": "string", "description": "会话ID" },
+          "last_msg_content": { "type": "string", "description": "最后一条消息摘要（撤回后为「撤回了一条消息」预览；通话系统消息含 [语音通话]/[视频通话] 前缀）" },
+          "last_msg_time": { "type": "int64", "description": "最后一条消息时间(毫秒)" },
+          "last_msg_sender": { "type": "string", "description": "最后一条消息发言者用户ID。群聊可区分具体成员；单聊为对方ID；系统行为（如撤回后预览变更、msg_type=6 通话系统消息）时为 \"\" 空串" },
+          "unread_count": { "type": "int64", "description": "该用户在此会话的未读消息数" },
+          "is_top": { "type": "boolean", "description": "是否置顶（对应 conversation_participants.is_pinned）" },
+          "is_muted": { "type": "boolean", "description": "是否免打扰" },
+          "at_me": { "type": "boolean", "description": "是否存在未读的 @我 消息（群聊有效），仅在存在未读时为真，防御历史脏数据" },
+          "at_me_msg_id": { "type": "string", "description": "最早一条未读 @我 消息的 msg_id，供客户端定位跳转" },
+          "deleted": { "type": "boolean", "description": "会话是否被删除。true 时客户端应移除该会话项；false 时按其余字段增量刷新" }
+        },
+        "clientHandling": "本帧为增量下发，客户端须按 conversation_id 定位本地会话项并做字段级合并更新（覆盖 last_msg_content/last_msg_time/last_msg_sender/unread_count/is_top/is_muted/at_me/at_me_msg_id）；若本地无该项则忽略或按需重建。deleted=true 时直接移除该项（或调用全量拉取兜底）。注意：帧内不含 target_name/avatar，这些保留项由客户端本地已有会话项补全，无需服务端下发。",
+        "example": {
+          "type": "conversation_update",
+          "data": {
+            "conversation_id": "conv_abc123456",
+            "last_msg_content": "在吗？",
+            "last_msg_time": 1690000000900,
+            "unread_count": 2,
+            "is_top": false,
+            "is_muted": false,
+            "at_me": false,
+            "at_me_msg_id": "",
+            "deleted": false
+          },
+          "time": 1690000000950
+        }
+      },
+      "error": {
+        "direction": "S -> C",
+        "description": "服务端错误帧：WS 业务帧处理失败时的错误回传。代码定义: main.go sendWSError()",
+        "note": "当前错误帧不携带 client_msg_id，客户端无法把失败精确回指到具体气泡，只能做会话级提示；该回指字段待后续版本补充。",
+        "example": {
+          "type": "error",
+          "data": {
+            "error": "消息内容过长"
+          },
+          "time": 1690000000700
+        }
+      },
+      "call_signal": {
+        "direction": "S -> C",
+        "description": "通话信令帧：服务端在通话状态机转换后，向所有相关在线用户推送实时信令。复用 FrameTypeMessage（type='message'），通过 data.msg_type=9(视频)/10(语音) 区分。信令不入库（不写入 messages 表），离线用户需通过 GET /api/call/active 轮询兜底。客户端收到后根据 data.action 驱动 UI（弹窗/振铃/挂断/成员列表更新）。代码定义: model/call.go CallSignal + service/call_service.go buildCallSignalFrame()",
+        "note": "客户端不得通过 WS 发送 call_signal 帧。所有通话意图（发起/接听/拒接/挂断）必须通过 HTTP REST API 发起（POST /api/call/*）。消息发送管道 validateMessage() 拦截 msg_type=9/10 的单向发送。",
+        "dataSchema": {
+          "msg_type": { "type": "int8", "description": "9=MsgTypeVideoCall 视频通话信令 / 10=MsgTypeVoiceCall 语音通话信令" },
+          "call_id": { "type": "string(64)", "description": "通话唯一标识（服务端生成）" },
+          "room_id": { "type": "uint32", "description": "TRTC 数字房间号（由 Redis INCR 全局发号，客户端接入 TRTC 后用于 enterRoom）" },
+          "action": { "type": "string", "description": "信令动作类型，枚举见 x-call-signal-flows.actions" },
+          "call_type": { "type": "int8", "description": "1=CallTypeVoice 语音 / 2=CallTypeVideo 视频" },
+          "conv_type": { "type": "int8", "description": "1=ConvTypeSingle 单聊 / 2=ConvTypeGroup 群聊" },
+          "conv_id": { "type": "string", "description": "会话ID（单聊 single_<a>_<b>，群聊 group_<gid>）" },
+          "inviter": { "type": "string", "description": "发起方 user_id" },
+          "invitees": { "type": "array<string>", "description": "被邀请人 user_id 列表（invite 帧携带）" },
+          "actor": { "type": "string", "description": "触发本信令的 user_id（accept/reject/hangup/cancel 等用户主动动作）" },
+          "device": { "type": "string", "description": "actor 设备类型 ios/android/web/pc（多端场景用来关闭非操作端弹窗）" },
+          "members": { "type": "array<CallMemberSnapshot>", "description": "成员状态全量快照（member_update/群 accept/reject/join 帧携带，单聊通常为空）" },
+          "reason": { "type": "string", "description": "终态原因 hangup/cancel/reject/busy/timeout/error（仅 end 帧有效）" },
+          "duration": { "type": "int", "description": "通话时长秒数（仅 end 帧有效）" },
+          "ts": { "type": "int64", "description": "服务端毫秒时间戳，客户端按序处理（乱序丢弃）" }
+        },
+        "examples": {
+          "invitePush": {
+            "type": "message",
+            "data": {
+              "msg_type": 9,
+              "call_id": "call_abc123456",
+              "room_id": 10001,
+              "action": "invite",
+              "call_type": 2,
+              "conv_type": 1,
+              "conv_id": "single_userA_userB",
+              "inviter": "userA",
+              "invitees": ["userB"],
+              "actor": "userA",
+              "device": "ios",
+              "ts": 1690000000100
+            },
+            "time": 1690000000100
+          },
+          "acceptPush": {
+            "type": "message",
+            "data": {
+              "msg_type": 9,
+              "call_id": "call_abc123456",
+              "room_id": 10001,
+              "action": "accept",
+              "call_type": 2,
+              "conv_type": 1,
+              "conv_id": "single_userA_userB",
+              "inviter": "userA",
+              "actor": "userB",
+              "device": "android",
+              "ts": 1690000000500
+            },
+            "time": 1690000000500
+          },
+          "hangupPush": {
+            "type": "message",
+            "data": {
+              "msg_type": 9,
+              "call_id": "call_abc123456",
+              "room_id": 10001,
+              "action": "end",
+              "call_type": 2,
+              "conv_type": 1,
+              "conv_id": "single_userA_userB",
+              "inviter": "userA",
+              "actor": "userA",
+              "device": "ios",
+              "reason": "hangup",
+              "duration": 120,
+              "ts": 1690000001200
+            },
+            "time": 1690000001200
+          },
+          "memberUpdatePush": {
+            "type": "message",
+            "data": {
+              "msg_type": 9,
+              "call_id": "call_grp789",
+              "room_id": 20001,
+              "action": "member_update",
+              "call_type": 2,
+              "conv_type": 2,
+              "conv_id": "group_g123",
+              "inviter": "userA",
+              "members": [
+                { "user_id": "userA", "state": "accepted" },
+                { "user_id": "userB", "state": "accepted" },
+                { "user_id": "userC", "state": "ringing" }
+              ],
+              "ts": 1690000000800
+            },
+            "time": 1690000000800
+          }
+        }
+      }
+    },
+    "sync": {
+      "direction": "S -> C",
+      "description": "多端同步触发帧：连接建立后（或业务状态变更需要全量对齐时），服务端向该连接下发本帧，通知客户端「需要主动重新拉取最新状态」。不携带具体业务数据，仅作为「去同步一下」的指令，避免为每个状态字段单独设计增量帧。对齐微信「其他设备修改后本机弹确认/刷新」的多端一致性体验。代码定义: app/gateway/server.go FrameTypeSync=\"sync\"，连接建立后由 sendSyncFrame() 推送 trigger=connect。",
+      "note": "当前仅 connect 时机触发（登录/断线重连后客户端据此拉取 conversation/list、未读总数等）。后续可在置顶/免打扰/资料等状态被「其他端」修改且不适合细粒度增量帧时，复用本帧广播给同用户其余在线端。本帧不携带业务数据，客户端应忽略其 data 或仅作触发条件。",
+      "dataSchema": {
+        "trigger": {
+          "type": "string",
+          "enum": [
+            "connect"
+          ],
+          "description": "触发原因：connect=连接建立（首次握手/重连）"
+        },
+        "server_time": {
+          "type": "int64",
+          "description": "服务端下发时间（毫秒），客户端可用于校时或去重"
+        }
+      },
+      "clientHandling": "收到本帧后，客户端应在空闲时重新拉取会话列表（GET /api/conversation/list）、未读总数（GET /api/conversation/unread-total）等全局状态，使多端视图保持一致；不应阻塞当前正在进行的收发操作。对同一次 connect 触发做幂等（避免重连风暴下重复拉取）。",
+      "example": {
+        "type": "sync",
+        "data": {
+          "trigger": "connect",
+          "server_time": 1690000000500
+        },
+        "time": 1690000000500
+      }
+    },
+    "presence": {
+      "direction": "S -> C",
+      "description": "在线状态变更帧（P1-10）。用户通过 POST /api/presence/subscribe 订阅目标后，目标上下线时服务端向订阅者连接推送本帧。代码定义: app/gateway/server.go FrameTypePresence=\"presence\"，由 user_service.SetUserOnlineStatus 的上下线钩子触发，经 gateway 按订阅关系投递。",
+      "note": "仅推送订阅关系，服务端不主动广播全员。状态来源为 users.online_status（连接建立置 1、断开置 0）。",
+      "dataSchema": {
+        "target_type": {
+          "type": "string",
+          "enum": [
+            "user",
+            "group"
+          ],
+          "description": "订阅维度：user=单用户；group=群内成员"
+        },
+        "target_id": {
+          "type": "string",
+          "description": "用户 ID 或群 ID"
+        },
+        "user_id": {
+          "type": "string",
+          "description": "状态变化的用户 ID（group 订阅时为目标成员）"
+        },
+        "online": {
+          "type": "boolean",
+          "description": "true=上线 false=下线"
+        },
+        "device_platform": {
+          "type": "string",
+          "description": "触发本次状态的设备平台（可选）"
+        },
+        "time": {
+          "type": "integer",
+          "description": "状态变更时间（ms）"
+        }
+      },
+      "clientHandling": "收到后更新本地缓存的该用户在线状态；群维度订阅时仅更新对应成员。无需回执。",
+      "example": {
+        "type": "presence",
+        "data": {
+          "target_type": "user",
+          "target_id": "user_005",
+          "user_id": "user_005",
+          "online": true,
+          "device_platform": "ios",
+          "time": 1690000000600
+        },
+        "time": 1690000000600
+      }
+    },
+    "relation_chain_change": {
+      "direction": "S -> C",
+      "description": "关系链变更通知帧（P1-11）。好友/拉黑/群成员关系变更后，服务端向相关用户推送本帧，提示客户端刷新关系缓存/好友列表/会话列表。代码定义: app/gateway/server.go FrameTypeRelationChainChange=\"relation_chain_change\"，由 friend_service/group_service 的变更方法内部触发。",
+      "dataSchema": {
+        "change_type": {
+          "type": "string",
+          "enum": [
+            "friend_add",
+            "friend_delete",
+            "block_add",
+            "block_remove",
+            "group_join",
+            "group_leave",
+            "group_dismiss"
+          ]
+        },
+        "target_user_id": {
+          "type": "string",
+          "description": "关系变化的对方用户 ID"
+        },
+        "operator_id": {
+          "type": "string",
+          "description": "发起变更的用户 ID"
+        },
+        "group_id": {
+          "type": "string",
+          "description": "群相关变更时的群 ID"
+        }
+      },
+      "clientHandling": "收到后增量刷新本地关系状态；friend_add 后好友列表需补拉；group_leave/dismiss 后移除会话。",
+      "example": {
+        "type": "relation_chain_change",
+        "data": {
+          "change_type": "friend_add",
+          "target_user_id": "user_005",
+          "operator_id": "user_003"
+        },
+        "time": 1690000000700
+      }
+    }
+  },
+  "x-mention": {
+    "description": "群聊 @成员/@全体 的实时状态同步机制。@ 信息内嵌于消息文本，无独立接口。",
+    "codePath": "service/group_service.go SendGroupMessage()（解析与持久化）→ service/message_service.go parseAtMentions()/buildMessageFrame()（帧构建）→ deliverRealtime()（在线推送）→ storeGroupOfflineMessages()（离线标记与推送兜底）",
+    "triggerFlow": [
+      "1. 发送方通过 HTTP POST /api/message/group-send 发送群消息",
+      "2. 服务端从 content 按正则 @([\\w][\\w.-]*) 解析提及目标；@all（不区分大小写）解析为 @全体",
+      "3. 校验：被 @ 用户须为在群成员（status=1），非成员自动剔除不阻断发送；@all 仅群主/管理员有效，普通成员自动降级为 is_at_all=false",
+      "4. 提及结果随消息持久化（messages.mentioned_user_ids JSON数组 / messages.is_at_all）",
+      "5. 向群内在线成员（排除发送者）推送 type=message 帧，data 携带 mentioned_user_ids 与 is_at_all；所有成员收到同一帧，由客户端比对自身 user_id 是否命中渲染「有人@我」",
+      "6. 离线成员：写入离线表并标记 is_at_mentioned=1，立即触发离线推送（APNs/FCM/Webhook，标题「@ 提醒」）；上线后经 GET /api/message/offline 拉取，响应项含 is_at_mentioned 字段"
+    ],
+    "frameFields": {
+      "mentioned_user_ids": {
+        "type": "array",
+        "items": "string",
+        "description": "被 @ 的用户 ID 列表（服务端已过滤为真实群成员）。无 @ 时省略该字段。"
+      },
+      "is_at_all": {
+        "type": "boolean",
+        "description": "是否 @全体成员。仅群主/管理员发送时可为 true。"
+      }
+    },
+    "clientHandling": "收到群聊 message 帧后：1) is_at_all=true 或 mentioned_user_ids 包含当前用户 ID → 会话列表展示「[有人@我]」角标并高亮 @ 文本；2) 服务端已持久化 @我 状态（conversation_participants.at_me/at_me_msg_id），GET /api/conversation/list 会返回 at_me 与 at_me_msg_id，客户端冷启动或重装后仍能恢复角标，并可用 at_me_msg_id 定位跳转到那条 @我 的消息；3) 角标清除由服务端在 POST /api/message/read 已读游标越过该消息时自动完成（删除会话、清空会话消息亦会清除），客户端无需也不应仅做本地清除，否则多端间状态会不一致；4) 非命中成员按普通群消息渲染。",
+    "serverSideAtMe": {
+      "description": "服务端维护的 @我 未读标记（P0-8）。与微信一致：会话列表持久展示「[有人@我]」，点击可定位到最早一条未读的 @我 消息。",
+      "storage": "conversation_participants.at_me / at_me_msg_id / at_me_seq",
+      "writeTiming": "群消息 @提及某成员（含管理员 @全体）时，为每个被提及成员打标；已存在未读标记时不覆盖，从而始终保留「最早一条未读 @我 消息」作为定位点。代码: service/message_service.go markAtMeBatch()，由 group_service.go storeGroupOfflineMessages() 调用，在线与离线成员一视同仁。",
+      "clearTiming": "POST /api/message/read 推进已读游标且 at_me_seq <= last_read_seq 时清除；删除会话 / 清空会话消息时一并清除。仅部分已读、@我 消息仍在未读区间时标记保留。代码: service/message_service.go clearAtMe()。",
+      "exposedBy": "GET /api/conversation/list → ConversationInfo.at_me / at_me_msg_id（unread_count 为 0 时服务端强制不返回 at_me，防御历史脏数据）",
+      "limitation": "当前无 conversation_update 增量帧，at_me 变化不会主动推送；客户端在收到群聊 message 帧且命中 @我 时应先本地置位角标，并在下次拉取会话列表时以服务端返回值为准。"
+    },
+    "exampleAtAll": {
+      "type": "message",
+      "data": {
+        "conversation_id": "grp_conv_abc123",
+        "from_user_id": "user_admin",
+        "group_id": "grp_abc123456",
+        "msg_type": 1,
+        "content": "@all 今晚 8 点例会，准时参加",
+        "mentioned_user_ids": [],
+        "is_at_all": true
+      },
+      "msg_id": "msg_srv_abc125",
+      "seq": 43,
+      "time": 1690000000000
+    }
+  },
+  "x-message-restrictions": {
+    "description": "消息内容限制与窗口参数（来自 config.go MessageConfig + service/message_service.go validateMessage()）",
+    "contentSizeLimits": {
+      "1_text": {
+        "maxLength": 5000,
+        "unit": "字符（Unicode rune 计数）",
+        "note": "validateMessage 中 len([]rune(content)) > 5000 触发 ErrMessageTooLong"
+      },
+      "2_emoji": {
+        "maxLength": 200,
+        "unit": "字符（Unicode rune 计数）"
+      },
+      "3_image": {
+        "contentFormat": "JSON 字符串，建议包含 url/width/height/thumbnail/size 字段",
+        "sizeLimit": "服务端不校验 content 长度，实际图片大小需通过文件上传接口限制"
+      },
+      "4_voice": {
+        "contentFormat": "JSON 字符串，建议包含 url/duration/size 字段",
+        "sizeLimit": "服务端不校验 content 长度"
+      },
+      "5_file": {
+        "contentFormat": "JSON 字符串，建议包含 url/file_name/file_size/file_ext 字段",
+        "sizeLimit": "服务端不校验 content 长度，实际文件大小需通过文件上传接口限制（60000/60001）"
+      },
+      "6_system": {
+        "maxLength": 1000,
+        "unit": "字符（Unicode rune 计数）"
+      }
+    },
+    "recallWindow": {
+      "seconds": 120,
+      "description": "消息发送后 120 秒内可撤回或编辑，超时返回错误码 50003",
+      "configKey": "message.recall_window"
+    },
+    "offlineExpireDays": {
+      "days": 7,
+      "description": "离线消息保留 7 天后由定时任务自动清理",
+      "configKey": "message.offline_expire_days"
+    },
+    "rateLimit": {
+      "maxMsgPerSec": 10,
+      "description": "单用户每秒最多发送 10 条消息",
+      "configKey": "message.max_msg_rate_per_sec"
+    }
+  },
+  "x-data-models": {
+    "MessageType": {
+      "description": "消息内容类型枚举（定义于 model/message.go），含大小限制（定义于 service/message_service.go validateMessage()）",
+      "values": {
+        "1": {
+          "name": "文字消息",
+          "maxLength": 5000,
+          "unit": "Unicode 字符（rune）",
+          "contentFormat": "纯文本字符串"
+        },
+        "2": {
+          "name": "系统表情",
+          "maxLength": 200,
+          "unit": "Unicode 字符（rune）",
+          "contentFormat": "表情标识 JSON，如 {\"emoji_id\":\"xxx\",\"emoji_pack\":\"default\"}"
+        },
+        "3": {
+          "name": "图片消息",
+          "contentFormat": "JSON 字符串，建议字段: url/width/height/thumbnail/size",
+          "note": "服务端不校验 content 长度，图片实际大小由文件上传接口限制"
+        },
+        "4": {
+          "name": "语音消息",
+          "contentFormat": "JSON 字符串，建议字段: url/duration/size",
+          "note": "服务端不校验 content 长度"
+        },
+        "5": {
+          "name": "文件消息",
+          "contentFormat": "JSON 字符串，建议字段: url/file_name/file_size/file_ext",
+          "note": "服务端不校验 content 长度，文件大小由上传接口限制（错误码 60000/60001）"
+        },
+        "6": {
+          "name": "系统消息",
+          "maxLength": 1000,
+          "unit": "Unicode 字符（rune）",
+          "contentFormat": "JSON 字符串，建议字段: notify_type/user_id/user_name 等。sub_type=call_record 时为通话结束记录，content 为 model/call.go CallRecordContent JSON"
+        },
+        "9": {
+          "name": "视频通话信令",
+          "contentFormat": "model/call.go CallSignal JSON，不入库，仅实时推送。子 action 见 x-call-signal-flows.actions",
+          "note": "客户端不得通过 HTTP/REST send 发送此类型，仅服务端 WS 推送"
+        },
+        "10": {
+          "name": "语音通话信令",
+          "contentFormat": "model/call.go CallSignal JSON，不入库，仅实时推送。子 action 见 x-call-signal-flows.actions",
+          "note": "客户端不得通过 HTTP/REST send 发送此类型，仅服务端 WS 推送"
+        }
+      }
+    },
+    "ConversationType": {
+      "description": "会话类型枚举",
+      "values": {
+        "1": "单聊会话",
+        "2": "群聊会话"
+      }
+    },
+    "UserOnlineStatus": {
+      "description": "用户在线状态枚举",
+      "values": {
+        "0": "离线",
+        "1": "在线"
+      }
+    },
+    "CallSignal": {
+      "description": "通话信令帧 data 结构。msg_type=9(视频) 或 10(语音)，由 CallService.buildCallSignalFrame() 构造，经 deliverRealtime() 通过 WS 推送到客户端。代码定义: model/call.go CallSignal",
+      "fields": {
+        "msg_type": "int8，9=MsgTypeVideoCall / 10=MsgTypeVoiceCall",
+        "call_id": "string(64)，通话唯一ID（幂等标识，群通话复用同一 call_id）",
+        "room_id": "uint32，TRTC 数字房间号（Redis INCR 全局发号，多实例全局唯一）",
+        "action": "string，信令动作: invite/cancel/accept/reject/busy/timeout/end/member_update/switch_audio/net_broken_peer",
+        "call_type": "int8，1=CallTypeVoice 语音 / 2=CallTypeVideo 视频",
+        "conv_type": "int8，1=ConvTypeSingle 单聊 / 2=ConvTypeGroup 群聊",
+        "conv_id": "string，会话ID single_<a>_<b> 或 group_<gid>",
+        "inviter": "string，发起方 user_id",
+        "invitees": "array<string>，被邀请人 user_id 列表（invite 帧携带）",
+        "actor": "string，触发信令的 user_id（用户主动动作如 accept/reject/hangup/cancel）",
+        "device": "string，actor 设备类型 ios/android/web/pc",
+        "members": "array<CallMemberSnapshot>，成员状态全量快照（member_update/群 accept/reject 帧携带）",
+        "reason": "string，终态原因 hangup/cancel/reject/busy/timeout/error（仅 end 帧有效）",
+        "duration": "int，通话时长秒数（仅 end 帧有效）",
+        "ts": "int64，服务端毫秒时间戳。客户端应按 ts 顺序处理信令，ts 乱序的旧帧应丢弃（多端/网络抖动场景）"
+      }
+    },
+    "CallMemberSnapshot": {
+      "description": "通话成员状态快照（member_update 帧中 members[] 的元素）。代码定义: model/call.go CallMember + call_service.go broadcastMemberUpdate()",
+      "fields": {
+        "user_id": "string，用户唯一ID",
+        "state": "string，成员实时状态: invited/ringing/accepted/rejected/left/timeout"
+      }
+    },
+    "CallStatus": {
+      "description": "通话生命周期状态。代码定义: model/call.go CallStatus* 常量",
+      "values": {
+        "ringing": "振铃中（初始状态，等待任一被叫接听）",
+        "active": "通话中（至少一方接听，TRTC 房间活跃）",
+        "ended": "已结束（挂断/超时/拒接后终态，不可再操作）"
+      }
+    },
+    "CallEndReason": {
+      "description": "通话结束原因。代码定义: model/call.go CallEndReason* 常量",
+      "values": {
+        "hangup": "正常挂断（通话中任一方主动挂机）",
+        "cancel": "发起方取消邀请（被叫振铃期间取消）",
+        "reject": "被叫拒接",
+        "busy": "被叫忙线（对方已在另一通话中，服务端自动拒绝）",
+        "timeout": "振铃超时（45s 内无人接听，服务端自动结束）",
+        "error": "系统错误/异常（含 TRTC 回调断网、License到期封禁）"
+      }
+    },
+    "CallMemberState": {
+      "description": "通话成员在单次通话中的状态流转。代码定义: model/call.go CallMemberState* 常量",
+      "values": {
+        "invited": "已邀请（通话刚发起，成员被加入 call_members 表）",
+        "ringing": "振铃中（invite 信令已推送至该成员，客户端正在响铃）",
+        "accepted": "已接听（成员已进入 TRTC 房间）",
+        "rejected": "已拒接",
+        "left": "已离开（accepted 后挂断离开，区别于从未接听的 rejected/timeout）",
+        "timeout": "超时未接听（45s 振铃窗口内未操作）"
+      }
+    },
+    "CallDevice": {
+      "description": "通话设备类型枚举。用于多端协同：actor 所在端保留通话 UI，actor 的其他端收到信令后应关闭弹窗/振铃",
+      "values": {
+        "ios": "iOS 客户端",
+        "android": "Android 客户端",
+        "web": "Web 浏览器端",
+        "pc": "桌面端（Windows/macOS）"
+      }
+    },
+    "CallRecordContent": {
+      "description": "通话结束后补发的 msg_type=6 系统消息 content 结构（入库，驱动未读红点/会话列表摘要/聊天记录时间线）。由 MessageService.SendSystemCallRecord() 构造，文案生成见 callRecordText()（单聊）与 callRecordTextGroup()（群聊）。服务端按『未接方/通用兜底视角』生成 text 并存储；客户端应结合 inviter 与本地 user_id 的关系（发起方 vs 接听方）按下方『文案矩阵』本地渲染双视角文案。代码定义: model/call.go CallRecordContent",
+      "fields": {
+        "sub_type": "string，固定值 'call_record'，标识本条系统消息为通话记录",
+        "call_id": "string(64)，关联的通话ID（可用于反查通话详情）",
+        "call_type": "int8，1=语音 / 2=视频",
+        "end_reason": "string，结束原因（同 CallEndReason: hangup/cancel/reject/busy/timeout/error）",
+        "duration": "int，通话时长秒数（0 表示未接通：拒接/超时/取消），format 为 mm:ss",
+        "inviter": "string，发起方 user_id（客户端据此判断对话视角）",
+        "text": "string，服务端生成的兜底文案（未接方/通用视角），见下方『文案矩阵』。客户端按 inviter 与自身 user_id 比对后选择对应视角文案渲染",
+        "accepted_count": "int，已接通成员数（仅群聊，0 表示无人接通；单聊为 0）",
+        "missed_count": "int，未接通成员数 = rejected + timeout（仅群聊有效；单聊为 0）",
+        "total_count": "int，通话总人数 = accepted_count + missed_count + 其他状态（仅群聊；单聊为 0）",
+        "accepted_names": "array<string>，已接通成员昵称列表（仅群聊；可用于『X 人已接通』展开为具体昵称，可选）"
+      },
+      "textMatrix": {
+        "description": "服务端兜底 text 取值 + 客户端双视角渲染约定。isInviter = (inviter == 本地 user_id)。时长统一格式 %02d:%02d（mm:ss）。",
+        "single": {
+          "hangup(接通 duration>0)": { "serverText": "通话时长 mm:ss", "inviterView": "通话时长 mm:ss", "calleeView": "通话时长 mm:ss", "note": "双视角一致，展示实际时长" },
+          "hangup(duration=0)": { "serverText": "通话未接通", "inviterView": "通话未接通", "calleeView": "通话未接通" },
+          "cancel": { "serverText": "对方已取消", "inviterView": "你取消了通话", "calleeView": "对方已取消", "note": "发起方取消，被叫收到『对方已取消』" },
+          "reject": { "serverText": "对方已拒绝", "inviterView": "对方拒绝了通话", "calleeView": "你拒绝了通话" },
+          "busy": { "serverText": "对方忙线中", "inviterView": "对方忙线中", "calleeView": "你正在其他通话中" },
+          "timeout": { "serverText": "未接来电", "inviterView": "对方未接听", "calleeView": "未接来电" },
+          "error/default": { "serverText": "通话异常结束", "inviterView": "通话异常结束", "calleeView": "通话异常结束" }
+        },
+        "group": {
+          "hangup(全部接通 missed=0)": { "serverText": "通话时长 mm:ss", "view": "（全体一致）{X}人进行了群通话，时长 mm:ss", "note": "X = accepted_count" },
+          "hangup(部分未接通 missed>0)": { "serverText": "通话时长 mm:ss（{missed} 人未接通）", "view": "（全体一致）通话时长 mm:ss（{missed} 人未接通）" },
+          "部分接通 default 分支": { "serverText": "{accepted} 人已接通，{missed} 人未接通", "view": "（全体一致）{accepted} 人已接通，{missed} 人未接通" },
+          "cancel": { "serverText": "对方已取消", "view": "（全体一致）{inviter_name} 取消了群通话" },
+          "reject": { "serverText": "对方已拒绝", "view": "（全体一致）对方已拒绝" },
+          "busy": { "serverText": "对方忙线中", "view": "（全体一致）对方忙线中" },
+          "timeout(有未接通)": { "serverText": "未接通，共 {missed} 人未应答", "view": "（全体一致）未接通，共 {missed} 人未应答" },
+          "timeout(无未接通/空场景)": { "serverText": "未接来电", "view": "（全体一致）未接来电" },
+          "error/default": { "serverText": "通话异常结束", "view": "（全体一致）通话异常结束" }
+        }
+      }
+    },
+    "GroupCallStartContent": {
+      "description": "群通话发起时推送给全体群成员（含未被邀请的成员）的 msg_type=6 系统消息 content 结构。由 CallService.sendGroupCallStartHint() 构造，经 GroupService.SendGroupSystemMessage() 入库并推送。inviter_name 优先取用户昵称，昵称空时兜底为 userID（确保不为空字符串）。代码定义: model/call.go GroupCallStartContent",
+      "fields": {
+        "sub_type": "string，固定值 'group_call_start'，标识本条系统消息为群通话发起提示",
+        "call_id": "string(64)，关联的通话ID（客户端可据此调用 GET /api/call/active 获取详情）",
+        "call_type": "int8，1=语音 / 2=视频",
+        "inviter": "string，发起方 user_id",
+        "inviter_name": "string，发起方昵称（优先 DB 昵称，昵称空时兜底为 userID，不会为空字符串）",
+        "text": "string，服务端生成兜底文案，格式：\"{inviter_name} 发起了群{call_type=1?语音:视频}通话\"（客户端按 call_type 渲染『语音/视频』前缀；老客户端忽略前缀仍显示『群通话』）"
+      }
+    }
+  },
+  "x-relation": {
+    "note": "WebSocket 是实时消息推送通道，与客户端 SDK HTTP API 配合使用。消息发送通过 HTTP API 完成，消息接收和实时通知通过 WebSocket 完成。",
+    "related_docs": [
+      {
+        "name": "客户端 SDK API",
+        "file": "client-api-docs.json",
+        "description": "HTTP 消息发送、撤回、已读等 REST API"
+      },
+      {
+        "name": "商户 S2S API",
+        "file": "merchant-api-docs.json",
+        "description": "获取用户 JWT Token"
+      }
+    ],
+    "messageFlow": [
+      "1. 客户端通过 HTTP POST /api/message/send 发送消息",
+      "2. 服务端持久化消息后，通过 WebSocket 向接收方推送 type=message 帧",
+      "3. 服务端同时向发送方推送 type=message_ack 回执帧（携带 msg_id 和 seq）",
+      "4. 接收方收到消息后通过 WebSocket 发送 type=read_receipt 帧标记已读",
+      "5. 服务端向会话其他参与方广播 type=read_receipt 已读回执"
+    ],
+    "quickStart": {
+      "step1": "通过商户 S2S 接口注册/同步用户，获取 access_token",
+      "step2": "建立 WebSocket 连接: ws://localhost:8080/ws?token={access_token}",
+      "step3": "启动心跳: 每 55 秒发送 {\"type\":\"heartbeat\"}",
+      "step4": "通过 HTTP POST /api/message/send 发送消息",
+      "step5": "监听 WebSocket 帧: message / message_ack / recall / read_receipt / input_status / system_notify / kick_out / call_signal（好友申请相关事件以 action=friend_apply / friend_accepted / friend_rejected 经 system_notify 实时下发，离线用户可由 GET /api/friend/pending 轮询兜底；通话信令以 call_signal 帧实时下发，离线用户可由 GET /api/call/active 轮询兜底）"
+    }
+  },
+  "x-call-signal-flows": {
+    "description": "通话信令状态机与交互流程。服务端是唯一状态权威，客户端通过 HTTP 发起意图，服务端完成状态转换后通过 WS 推送事实信令给所有相关方。msg_type=9(视频)/10(语音) 信令不入库，仅实时推送。",
+    "actions": {
+      "invite": {
+        "description": "发起邀请。收到此信令的被叫端应：振铃/弹窗/播放提示音。inviter 与 invitees 分别指明发起方与被邀请人。",
+        "triggeredBy": "POST /api/call/invite 或 POST /api/call/group-invite",
+        "pushedTo": "被邀请人（invitees[]）",
+        "carries": "room_id、inviter、call_type、invitees[]"
+      },
+      "cancel": {
+        "description": "发起方取消邀请。所有被叫收到此信令应：关闭振铃/弹窗、显示「对方已取消」。",
+        "triggeredBy": "POST /api/call/cancel",
+        "pushedTo": "所有仍在 ringing 状态的被叫"
+      },
+      "accept": {
+        "description": "接听。发起方收到此信令应：关闭振铃、进入 TRTC 房间（携带 room_id）、开始采集音视频。其他被叫端收到此信令应：关闭弹窗（已被他人接听）。群聊时成员列表随 members[] 字段更新。",
+        "triggeredBy": "POST /api/call/accept",
+        "pushedTo": "发起方 + 其他被叫端 + 已接听成员（群聊 member_update）"
+      },
+      "reject": {
+        "description": "拒接。发起方收到后应：关闭振铃/弹窗、显示「对方拒绝」。群聊中如仍有其他被叫 ringing，通话继续振铃。",
+        "triggeredBy": "POST /api/call/reject",
+        "pushedTo": "发起方 + 群聊中其他成员（member_update）"
+      },
+      "busy": {
+        "description": "被叫忙线。invite 阶段服务端检测到被叫已在另一 ringing/active 通话中，自动拒绝本次邀请。发起方收到后应显示「对方忙线」。",
+        "triggeredBy": "自动生成（CallService.Invite 内查重）",
+        "pushedTo": "发起方（仅推送给发起方，其他被叫端不受影响）"
+      },
+      "timeout": {
+        "description": "振铃超时（默认 45s）。ScanCallTimeouts() 定时任务(30s 间隔)检测到超时后自动结束通话。各方收到后应关闭 UI 状态。",
+        "triggeredBy": "自动生成（ScanCallTimeouts 定时任务）",
+        "pushedTo": "发起方 + 所有 ringing 被叫",
+        "note": "超时后服务端立即补发 msg_type=6 系统消息（call_record）入库"
+      },
+      "end": {
+        "description": "通话结束。任一方 hangup、cancel、reject、timeout、busy 最终状态转换后推送给所有当前参与方。data.reason 携带结束原因，data.duration 携带通话时长。客户端收到后应退出 TRTC 房间、停止采集、显示通话时长。",
+        "triggeredBy": "POST /api/call/hangup 或自动超时/取消/拒接",
+        "pushedTo": "所有 state != left/timeout/rejected 的成员",
+        "note": "end 帧后立即补发 msg_type=6 系统消息（call_record）入库"
+      },
+      "member_update": {
+        "description": "群聊成员状态快照更新（驱动『进行中通话横幅』）。群聊 Invite 成功后即向**全体群成员**（含未受邀/未接听成员）推送一次；之后任一被叫 accept/reject 或任一成员 hangup 离开后，再次向全体群成员推送全量快照。客户端应：①用 members[] 替换本地成员列表 UI；②在会话内/会话列表顶部渲染绿色横幅。横幅文案规范：『{N}人正在{call_type=1?语音:视频}通话』（N = members[] 中 state=accepted 的人数，即 MemberCount），人数随 member_update 实时增减；未参与成员可点击横幅中途加入（POST /api/call/join）。",
+        "triggeredBy": "群聊通话成员状态变更（invite 成功后 / accept / reject / hangup / join / TRTC 退房）",
+        "pushedTo": "群聊**全体**群成员（含未接听、未受邀、正在浏览会话的其他成员），由 broadcastMemberUpdate() 经 groupAllMemberIDs() 取全量 status=1 成员下发"
+      },
+      "switch_audio": {
+        "description": "切换音视频模式。通话中任一方切换摄像头开/关，推送给其他参方。客户端可根据 device 字段更新对方的画布状态（摄像头\ue2b1麦克风图标）。",
+        "triggeredBy": "POST /api/call/switch-audio",
+        "pushedTo": "通话中除 actor 外的其他 accepted 成员"
+      },
+      "net_broken_peer": {
+        "description": "检测到对方网络断开（TRTC 回调 ROOM_DISMISS 事件驱动）。收到此信令应：UI 显示对方网络异常状态，等待 broken_grace(30s) 内的重连。超时后服务端自动挂断发送 end 帧。",
+        "triggeredBy": "自动生成（HandleTRTCEvent ROOM_DISMISS 回调）",
+        "pushedTo": "通话中对方（仍在线的参与方）"
+      }
+    },
+    "singleCallFlow": [
+      { "step": 1, "action": "invite", "description": "用户 A → POST /api/call/invite {to: 'B', call_type: 2, device: 'ios'}。服务端生成 call_id + room_id（Redis INCR），DB 写入 call_records + call_members。→ WS Push invite 给 B。用户 A 本地进入呼叫等待 UI。" },
+      { "step": 2, "action": "ringing", "description": "用户 B 收到 invite 信令 → 本地振铃（播放提示音 + 弹窗，显示接听/拒接按钮），最长 45s。" },
+      { "step": "3a", "action": "accept → active", "description": "B 点击接听 → POST /api/call/accept {call_id, device: 'android'}。服务端更新成员状态为 accepted，通话状态改为 active。→ WS Push accept 给 A、WS Push accept 给 B 其他端（关闭弹窗）。A 与 B 各自使用返回的 user_sig 调用 TRTC.enterRoom(room_id) 开始音视频通信。" },
+      { "step": "3b", "action": "reject → ended", "description": "B 点击拒接 → POST /api/call/reject {call_id}。→ WS Push end(reason:reject) 给 A。→ 补发 msg_type=6 系统消息入库。" },
+      { "step": "3c", "action": "cancel → ended", "description": "A 在振铃期间点击取消 → POST /api/call/cancel {call_id}。→ WS Push end(reason:cancel) 给 B。→ 补发 msg_type=6 系统消息入库。" },
+      { "step": "3d", "action": "timeout → ended", "description": "45s 内无人接听。ScanCallTimeouts() 检测超时 → 自动更新状态为 ended(reason:timeout)。→ WS Push timeout 给 A、WS Push timeout 给 B。→ 补发 msg_type=6 系统消息入库。" },
+      { "step": "4", "action": "hangup → ended", "description": "通话中任一方挂断 → POST /api/call/hangup {call_id, duration: 120}。→ WS Push end(reason:hangup, duration:120) 给对方 + 挂断方的其他端。→ 补发 msg_type=6 系统消息入库。各端退出 TRTC 房间。" }
+    ],
+    "groupCallFlow": [
+      { "step": 1, "action": "group-invite", "description": "A → POST /api/call/group-invite {groupId, toUsers: ['B','C'], call_type: 2}。服务端生成 call_id + room_id。DB 写入 call_records(status:ringing) + 三条 call_members(state:ringing)。→ WS Push invite 给 B、C（invitees 字段各包含对方，members 字段含全量状态快照）。→ WS Push member_update 给**全体群成员**（含 D，使其实时看到横幅并可中途加入）。→ WS Push system_notify（msg_type=6, sub_type=group_call_start）给**全体群成员**，content.text = \"{inviter昵称|userID} 发起了群{call_type=1?语音:视频}通话\"。" },
+      { "step": 2, "action": "accept → member_update", "description": "B 接听 → POST /api/call/accept {call_id}。B.state → accepted，通话 status → active。→ WS Push accept 给 A(含 members 快照)。→ WS Push member_update 给 C(含 B 已接听、C 仍 ringing 的全量快照)。A 与 B 进入 TRTC 房间。" },
+      { "step": 3, "action": "join", "description": "通话中群成员 D (未被邀请) → POST /api/call/join {call_id, device: 'web'}。D 被加入 call_members(state:accepted)。→ WS Push member_update 给 A/B/C(含 D 的全量快照)。D 获得 room_id + user_sig 进入 TRTC 房间。" },
+      { "step": "4", "action": "member leaves → member_update", "description": "任一成员挂断离开 → POST /api/call/hangup。该成员 state → left。→ WS Push member_update 给所有仍在 accepted 状态的成员（含新的全量快照）。该成员退出 TRTC 房间。其他成员继续通话。" },
+      { "step": "5", "action": "all leave → ended", "description": "最后一名成员挂断/离开时，通话状态 → ended。→ WS Push end 给最后离开者。→ 补发 msg_type=6 系统消息入库。" }
+    ],
+    "trtcCallbackFlow": [
+      { "step": 1, "description": "TRTC 回调 → POST /api/callback/trtc（无鉴权）。回调体包含 EventGroupId（1=房间事件/2=媒体事件）和 EventType。" },
+      { "step": 2, "description": "HandleTRTCEvent() 处理 ROOM_DISMISS(EventType=303) 和 BAD_CONNECTION_HANG_UP(EventType=501) 事件。" },
+      { "step": 3, "description": "ROOM_DISMISS：房间解散 → 检查对应通话是否已被 client hangup 正常结束。若未结束，延迟 broken_grace(30s) 后自动挂断 → WS Push end(reason:error)。" },
+      { "step": 4, "description": "BAD_CONNECTION_HANG_UP：用户异常断开 → 检查通话是否 active。若仍在通话，延迟 broken_grace(30s) 后自动挂断该成员 → WS Push member_update(不含该成员) + 可能 end。" }
+    ],
+    "multipleDevices": {
+      "description": "同一用户多端登录时，call_signal 会推送到该用户所有在线设备连接。actor 所在端应保持通话 UI，非 actor 的其他端（收到同一信令后）应关闭弹窗/振铃 UI。客户端通过比较 data.actor 与本地 user_id + 当前是否处于通话中判断自身角色。"
+    },
+    "signalDirection": {
+      "description": "信令方向约束",
+      "C_to_S": "禁止。客户端不得通过 WS 发送 call_signal 帧。所有通话意图（发起/接听/拒接/挂断/切换模式/中途加入）必须通过 HTTP REST API（POST /api/call/*）发起。",
+      "S_to_C": "服务端在通话状态机转换后，通过 PushCallSignal() 向所有相关在线用户推送事实信令帧。推送对象由 toUserIDs 参数精确控制。",
+      "sendPipeGuard": "HTTP POST /api/message/send 管道中 validateMessage() 拒绝 msg_type=9/10，返回 ErrInvalidMessageType。此机制防止客户端绕过 call API 直接发送通话信令。"
+    }
+  },
+  "x-call-connection-recovery": {
+    "description": "WS 断连期间丢失的通话信令不会自动补推（不入库、无离线队列）。客户端必须在 WS 重连成功后立即主动轮询当前通话状态。",
+    "steps": [
+      { "step": 1, "title": "WS 重连成功", "description": "WebSocket onOpen 事件触发，连接恢复" },
+      { "step": 2, "title": "轮询活跃通话", "description": "GET /api/call/active → 返回 [ {call_id, status, call_type, room_id, inviter, conv_type, conv_id, created_at, started_at, members[]} ]" },
+      { "step": 3, "title": "按 status 重建 UI", "description": "status=ringing：发起方 → 重新进入呼叫等待UI；被叫 → 重新振铃弹窗。status=active：重新进入 TRTC 房间（需 POST /api/call/user-sig?call_id=xxx 获取新 UserSig 后调用 TRTC.enterRoom）。status=ended：清除残留 UI 弹窗。" },
+      { "step": 4, "title": "TRTC 层独立恢复", "description": "TRTC SDK 自身的 disconnect / reconnecting / resume 事件独立于 WS 断连。WS 断连期间 TRTC 可能仍保持媒体流。客户端的 TRTC SDK 会在后台自动重试重连（98s 超时），优先利用 TRTC SDK 自身的重连恢复。若 TRTC 也断开，需在 WS 恢复后重新 enterRoom。" }
+    ],
+    "trtcConfig": {
+      "userSigExpiry": "86400s (24h)。UserSig 由 GET /api/call/user-sig 通过 HMAC-SHA256 计算。客户端应在过期前重新获取。",
+      "ringTimeout": "45s，config.yaml trtc.ring_timeout",
+      "brokenGrace": "30s，TRTC 回调确认房间解散后的额外等待时间 config.yaml trtc.broken_grace",
+      "scanInterval": "30s，ScanCallTimeouts 定时任务间隔 main.go goroutine",
+      "groupVoiceMax": "20 人同时通话（群语音）",
+      "groupVideoMax": "9 人同时通话（群视频）"
+    }
+  }
+}

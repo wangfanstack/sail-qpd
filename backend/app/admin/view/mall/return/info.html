@@ -1,0 +1,319 @@
+
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <div class="layui-form">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">订单编号</label>
+                    <div class="layui-input-inline">
+                        <input type="text" value="{$info.order_sn}" class="layui-input" readonly>
+                    </div>
+                    <label class="layui-form-label">用户编号</label>
+                    <div class="layui-input-inline">
+                        <input type="text" value="{$info.username}" class="layui-input" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">商品类型</label>
+                    <div class="layui-input-inline">
+                        <input type="text" value="{$info.goods_type_name}" class="layui-input" readonly>
+                    </div>
+                    <label class="layui-form-label">退货类型</label>
+                    <div class="layui-input-inline">
+                        <input type="text" value="{$info.type_name}" class="layui-input" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">退款金额</label>
+                    <div class="layui-input-inline">
+                        <input type="text" value="{$info.return_amount}" class="layui-input" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">退货原因</label>
+                    <div class="layui-input-inline" style="width: 500px;">
+                        <input type="text" value="{$info.return_reason}" class="layui-input" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">退货描述</label>
+                    <div class="layui-input-inline" style="width: 500px;">
+                        <textarea class="layui-textarea" readonly>{$info.return_desc}</textarea>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">退货凭证</label>
+                    <div class="layui-input-block">
+                        {notempty name="$info.return_images"}
+                        <div class="layui-upload-list" style="display: flex; flex-wrap: wrap; gap: 10px;">
+                            {foreach $info.return_images as $img}
+                            <img src="{$img.url ?: $img}" style="width: 100px; height: 100px; object-fit: cover;">
+                            {/foreach}
+                        </div>
+                        {else/}
+                        <span>无</span>
+                        {/notempty}
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">申请时间</label>
+                    <div class="layui-input-inline">
+                        <input type="text" value="{if is_numeric($info.create_time)}{$info.create_time|date='Y-m-d H:i:s'}{else /}{$info.create_time}{/if}" class="layui-input" readonly>
+                    </div>
+                    <label class="layui-form-label">审核时间</label>
+                    <div class="layui-input-inline">
+                        <input type="text" value="{if is_numeric($info.audit_time)}{$info.audit_time|date='Y-m-d H:i:s'}{else /}未审核{/if}" class="layui-input" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">审核状态</label>
+                    <div class="layui-input-inline">
+                        <input type="text" value="{$info.status_name}" class="layui-input" readonly>
+                    </div>
+                    <label class="layui-form-label">审核管理员</label>
+                    <div class="layui-input-inline">
+                        <input type="text" value="{$info.admin_name ? $info.admin_name : '未审核'}" class="layui-input" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="layui-card">
+        <div class="layui-card-header">退货商品</div>
+        <div class="layui-card-body">
+            <table class="layui-table" lay-size="sm">
+                <thead>
+                    <tr>
+                        <th>商品名称</th>
+                        <th>商品图片</th>
+                        <th>规格</th>
+                        <th>数量</th>
+                        <th>单价</th>
+                        <th>小计</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {notempty name="$info.return_goods"}
+                    {foreach $info.return_goods as $goods}
+                    <tr>
+                        <td>{$goods.goods_name}</td>
+                        <td>{notempty name="$goods.goods_image"}<img src="{$goods.goods_image.url ?: $goods.goods_image}" style="width: 50px; height: 50px;">{/notempty}</td>
+                        <td>{$goods.sku_attr|default='-'}</td>
+                        <td>{$goods.return_quantity}</td>
+                        <td>{$goods.unit_price}</td>
+                        <td>{$goods.total_price}</td>
+                    </tr>
+                    {/foreach}
+                    {else/}
+                    <tr>
+                        <td colspan="6" style="text-align: center;">无商品信息</td>
+                    </tr>
+                    {/notempty}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {if $info.return_type == 2}
+    <div class="layui-card">
+        <div class="layui-card-header">退货物流信息</div>
+        <div class="layui-card-body">
+            {notempty name="$info.return_express"}
+            <div class="layui-form-item">
+                <label class="layui-form-label">快递公司</label>
+                <div class="layui-input-inline">
+                    <input type="text" value="{$info.return_express.express_company}" class="layui-input" readonly>
+                </div>
+                <label class="layui-form-label">快递单号</label>
+                <div class="layui-input-inline">
+                    <input type="text" value="{$info.return_express.express_no}" class="layui-input" readonly>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">发货时间</label>
+                <div class="layui-input-inline">
+                    <input type="text" value="{if is_numeric($info.return_express.shipping_time)}{$info.return_express.shipping_time|date='Y-m-d H:i:s'}{else /}{$info.return_express.shipping_time}{/if}" class="layui-input" readonly>
+                </div>
+            </div>
+            {notempty name="$info.return_express.remark"}
+            <div class="layui-form-item">
+                <label class="layui-form-label">备注</label>
+                <div class="layui-input-inline" style="width: 400px;">
+                    <input type="text" value="{$info.return_express.remark}" class="layui-input" readonly>
+                </div>
+            </div>
+            {/notempty}
+            {/notempty}
+        </div>
+    </div>
+
+    <div class="layui-card">
+        <div class="layui-card-header">退货地址</div>
+        <div class="layui-card-body">
+            {notempty name="$info.return_address"}
+            <div class="layui-form-item">
+                <label class="layui-form-label">收货人</label>
+                <div class="layui-input-inline">
+                    <input type="text" value="{$info.return_address.name}" class="layui-input" readonly>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">联系电话</label>
+                <div class="layui-input-inline">
+                    <input type="text" value="{$info.return_address.phone}" class="layui-input" readonly>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">退货地址</label>
+                <div class="layui-input-inline" style="width: 400px;">
+                    <input type="text" value="{$info.return_address.province} {$info.return_address.city} {$info.return_address.district} {$info.return_address.address}" class="layui-input" readonly>
+                </div>
+            </div>
+            {/notempty}
+        </div>
+    </div>
+    {/if}
+
+    <div class="layui-card">
+        <div class="layui-card-header">操作记录</div>
+        <div class="layui-card-body">
+            <table class="layui-table" lay-size="sm">
+                <thead>
+                    <tr>
+                        <th>操作时间</th>
+                        <th>操作人</th>
+                        <th>操作类型</th>
+                        <th>备注</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {notempty name="$info.audit_records"}
+                    {foreach $info.audit_records as $record}
+                    <tr>
+                        <td>{if is_numeric($record.create_time)}{$record.create_time|date='Y-m-d H:i:s'}{else /}{$record.create_time}{/if}</td>
+                        <td>{$record.admin_name|default='-'}</td>
+                        <td>
+                            {switch name="$record.action"}
+                                {case value="1"}审核通过{/case}
+                                {case value="2"}审核拒绝{/case}
+                                {case value="3"}确认收货{/case}
+                                {case value="4"}退款完成{/case}
+                                {default/}未知
+                            {/switch}
+                        </td>
+                        <td>{$record.remark|default='-'}</td>
+                    </tr>
+                    {/foreach}
+                    {else/}
+                    <tr>
+                        <td colspan="4" style="text-align: center;">无操作记录</td>
+                    </tr>
+                    {/notempty}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {if $info.goods_type == 2 && $info.paid_stage == 2}
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <div class="layui-form-item" style="text-align: center; color: #FF5722; padding: 10px;">
+                <strong>⚠️ 该订单为商品礼包且已付清尾款生效，不支持退货退款操作</strong>
+            </div>
+        </div>
+    </div>
+    {/if}
+
+    {if $info.status == 0 && !($info.goods_type == 2 && $info.paid_stage == 2)}
+    <div class="layui-card">
+        <div class="layui-form layui-form-testcss">
+            <div class="layui-card-body">
+                <div class="layui-form-item layui-layout-admin">
+                    <div class="layui-input-block">
+                        <input type="hidden" name="id" value="{$info.id}">
+                        <input type="hidden" name="return_type" value="{$info.return_type}">
+                    </div>
+                </div>
+                <div class="layui-form-item layui-layout-admin">
+                    <div class="layui-input-block">
+                        <div class="layui-footer" style="left: 0; text-align: center">
+                            <button class="layui-btn" lay-submit lay-filter="submitAuditPass">审核通过</button>
+                            <button class="layui-btn layui-btn-danger" lay-submit lay-filter="submitAuditReject">审核拒绝</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {/if}
+
+    <!--{if $info.status == 1 && $info.return_type == 2}
+    <div class="layui-card">
+        <div class="layui-form layui-card-body">
+            <div class="layui-form-item layui-layout-admin">
+                <div class="layui-input-block">
+                    <input type="hidden" name="id" value="{$info.id}">
+                </div>
+            </div>
+            <div class="layui-form-item layui-layout-admin">
+                <div class="layui-input-block">
+                    <div class="layui-footer" style="left: 0; text-align: center">
+                        <button class="layui-btn" lay-submit lay-filter="submitConfirmReceipt">确认收货并退款</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {/if}-->
+
+    {if $info.status == 2 && $info.is_manual_refund != 1 && !($info.goods_type == 2 && $info.paid_stage == 2)}
+    <div class="layui-card">
+        <div class="layui-form layui-card-body">
+            <div class="layui-input-block">
+                <div class="layui-form-item layui-layout-admin">
+                    <div class="layui-input-block">
+                        <input type="hidden" name="id" value="{$info.id}">
+                    </div>
+                </div>
+                <div class="layui-form-item layui-layout-admin">
+                    <div class="layui-footer" style="left: 0; text-align: center">
+                        {if $info.return_type == 2}
+                            <button class="layui-btn" lay-submit lay-filter="submitConfirmReceipt">确认收货并退款</button>
+                        {else/}
+                        <button class="layui-btn layui-btn-orange" lay-submit lay-filter="submitRefund">发起退款</button>
+                        {/if}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {/if}
+
+    {if ($info.status == 3 || ($info.status == 2 && $info.is_manual_refund == 1)) && !($info.goods_type == 2 && $info.paid_stage == 2)}
+    <div class="layui-form layui-card">
+        <div class="layui-card-body">
+            <div class="layui-form-item">
+                {if $info.is_manual_refund == 1}
+                <div class="layui-form-label" style="width: auto; color: #FF5722;">⚠️ 该订单为扫码支付，需人工退回支付的款项</div>
+                {else/}
+                <div class="layui-form-label" style="width: auto; color: #FF5722;">⚠️ 等待支付平台处理中...</div>
+                {/if}
+            </div>
+            <div class="layui-form-item layui-layout-admin">
+                <div class="layui-input-block">
+                    <div class="layui-footer" style="left: 0; text-align: center">
+                        <input type="hidden" name="id" value="{$info.id}">
+                        <input type="hidden" name="is_manual_refund" value="{$info.is_manual_refund}">
+                            {if $info.is_manual_refund == 1}
+                            <button class="layui-btn" lay-submit lay-filter="submitRefundComplete">完成退款</button>
+                            {else/}
+                            <button class="layui-btn" lay-submit lay-filter="submitRefundComplete">手动完成退款</button>
+                            {/if}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {/if}
+</div>

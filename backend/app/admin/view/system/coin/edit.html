@@ -1,0 +1,70 @@
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <form class="layui-form" action="" lay-filter="component-form-add">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">类型</label>
+                    <div class="layui-input-inline">
+                        <select lay-filter="demo-select-filter" name="type" id="type_select"
+                                lay-verify="required">
+                            <option value="">请选择</option>
+                        </select>
+                        <input type="hidden" id="type" value="{$info.type}">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">币种ID</label>
+                    <div class="layui-input-inline">
+                        <input type="number" name="id" lay-verify="id" autocomplete="off"
+                               class="layui-input" min="0" max="50" placeholder="例如：1" value="{$info.id}">
+                    </div>
+                    <div class="layui-form-mid layui-text-em">1 到 50 区间数字</div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">币种名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="name_en" lay-verify="name_en" autocomplete="off"
+                               placeholder="请输入币种名称：rmb" class="layui-input" value="{$info.name_en}">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">币种别名</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="name_cn" lay-verify="name_cn" placeholder="请输入中文名"
+                               autocomplete="off" class="layui-input" value="{$info.name_cn}">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">小数位</label>
+                    <div class="layui-input-inline">
+                        <input type="number" name="places" lay-verify="places" value="{$info.places}" placeholder=""
+                               autocomplete="off" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">备注</label>
+                    <div class="layui-input-inline">
+                        <input type="text" name="about" placeholder="" autocomplete="off" class="layui-input" value="{$info.about}">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">状态</label>
+                    <div class="layui-input-block">
+                        <input type="hidden" name="status" value="0">
+                        <input type="checkbox" name="status" lay-skin="switch" lay-text="开启|关闭" {if $info.status}checked{/if}>
+                    </div>
+                </div>
+                <div class="layui-form-item layui-layout-admin">
+                    <div class="layui-input-block">
+                        <div class="layui-footer" style="left: 0; text-align: center">
+                            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm {if !auth('adminCoinSave','post')}layui-hide{/if}"
+                                    lay-submit="{:route('adminCoinSave')}">提交
+                            </button>
+                            <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">重置</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
