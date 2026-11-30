@@ -125,7 +125,7 @@ script/sql/
 | `pay_` | 支付表（pay 模块） | `pay_order`、`pay_refund`、`pay_channel` |
 | `member_` | 会员表（member 模块） | `member_user`、`member_level`、`member_address` |
 | `product_` / `trade_` / `promotion_` | 商城表（mall 子模块） | `product_spu`、`trade_order`、`promotion_coupon` |
-| `ai_` / `im_` / `ai1_` | AI、即时通讯表 | `ai_model`、`im_group`、`ai1_agent` |
+| `ai1_` / `im_` | AI、即时通讯表 | `ai1_model`、`im_group`、`ai1_agent` |
 | `{模块编码}_` | 新业务模块：以模块编码为前缀 | `ticket_work_order` |
 
 > 现有模块的表前缀以各模块 DO 的 `@TableName` 与 `script/sql/ruoyi-vue-pro.sql` 为准。
@@ -477,7 +477,7 @@ VALUES
 | `pay_` | 支付表 |
 | `member_` | 会员表 |
 | `product_` / `trade_` / `promotion_` | 商城表 |
-| `ai_` / `im_` / `ai1_` | AI、即时通讯表 |
+| `ai1_` / `im_` | AI、即时通讯表 |
 | `{模块编码}_` | 新业务模块 |
 
 ### 文件操作

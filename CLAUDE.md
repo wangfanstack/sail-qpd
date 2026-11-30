@@ -52,14 +52,13 @@
 |-----|---------|---------|------|
 | system | [docs/modules/system/](docs/modules/system/README.md) | 用户、角色、权限、部门、租户 | 已引入 |
 | infra | [docs/modules/infra/](docs/modules/infra/README.md) | 文件、配置、定时任务、日志、代码生成 | 已引入 |
-| pay | [docs/modules/pay/](docs/modules/pay/README.md) | 订单、退款、钱包、转账、渠道、通知、APP 端支付 | 已构建，未引入 |
-| member | [docs/modules/member/](docs/modules/member/README.md) | 用户、等级、积分、签到、地址、标签、APP 端接口 | 已构建，未引入 |
-| mall | [docs/modules/mall/](docs/modules/mall/README.md) | 商品(SPU/SKU)、订单、促销、客服、装修、统计 | 已构建，未引入 |
-| ai | [docs/modules/ai/](docs/modules/ai/README.md) | 对话、图像、模型、知识库、音乐、写作、请求日志、思考档位、Token 用量统计 | 已构建，未引入 |
-| im | [docs/modules/im/](docs/modules/im/README.md) | 单聊、群聊、消息收发、撤回、已读、RTC 通话、表情、频道 | 已构建，未引入 |
-| ai1 | [docs/modules/ai1/](docs/modules/ai1/README.md) | Agent 编排、多供应商模型、流式会话、知识库 RAG、MCP、SKILL、长期记忆 | 已构建，未引入 |
+| pay | [docs/modules/pay/](docs/modules/pay/README.md) | 订单、退款、钱包、转账、渠道、通知、APP 端支付 | 已引入 |
+| member | [docs/modules/member/](docs/modules/member/README.md) | 用户、等级、积分、签到、地址、标签、APP 端接口 | 已引入 |
+| mall | [docs/modules/mall/](docs/modules/mall/README.md) | 商品(SPU/SKU)、订单、促销、客服、装修、统计 | 已引入 |
+| im | [docs/modules/im/](docs/modules/im/README.md) | 单聊、群聊、消息收发、撤回、已读、RTC 通话、表情、频道 | 已引入 |
+| ai1 | [docs/modules/ai1/](docs/modules/ai1/README.md) | Agent 编排、模型供应商、知识库 RAG、MCP、SKILL、长期记忆、AI 创作（图像/视频/音乐/写作/PPT/语音/漫剧） | 已引入 |
 
-> 「已引入」指 `yudao-server/pom.xml` 已依赖该模块；「已构建，未引入」指模块参与构建、代码在仓库中，但 `yudao-server` 尚未依赖。
+> 以上 7 个模块均由 `yudao-server/pom.xml` 依赖；原 `yudao-module-ai` 已并入 `yudao-module-ai1-springai`。
 
 ---
 

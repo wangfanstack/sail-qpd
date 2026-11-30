@@ -1,6 +1,6 @@
 package cn.sailstack.module.pay.service.notify;
 
-import cn.sailstack.framework.common.util.spring.SpringUtils;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageResult;
 import cn.sailstack.framework.test.core.ut.BaseDbUnitTest;
@@ -70,8 +70,8 @@ public class PayNotifyServiceTest extends BaseDbUnitTest {
     @Test
     public void testCreatePayNotifyTask_order() {
         PayNotifyServiceImpl payNotifyService = mock(PayNotifyServiceImpl.class);
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(PayNotifyServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(PayNotifyServiceImpl.class)))
                     .thenReturn(payNotifyService);
 
             // 准备参数
@@ -101,8 +101,8 @@ public class PayNotifyServiceTest extends BaseDbUnitTest {
     @Test
     public void testCreatePayNotifyTask_refund() {
         PayNotifyServiceImpl payNotifyService = mock(PayNotifyServiceImpl.class);
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(PayNotifyServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(PayNotifyServiceImpl.class)))
                     .thenReturn(payNotifyService);
 
             // 准备参数

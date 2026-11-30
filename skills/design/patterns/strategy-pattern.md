@@ -36,7 +36,7 @@
 ### 信号 3：需求方明确说「后面还要接新渠道 / 新模型 / 新存储引擎」
 
 - **解释**：策略 + 注册表把「新增一种做法」的成本压到最低：实现接口、加 `@Component` 注解即完成注册，主流程零改动。这是策略相对 if/else 的核心收益；反之清单确定封顶，就先别抽
-- **项目案例**：ai 模块 ChatModel：文心（`YiYanChatModel`）/ 智谱（`ZhiPuChatModel`）/ 豆包（`DouBaoChatModel`）/ 混元（`HunYuanChatModel`）/ 星火（`XingHuoChatModel`）/ Gemini 等 10 余个平台各有实现类，新增供应商仅需新增一个 `@Component`
+- **项目案例**：ai1 模块 ChatModel：文心（`YiYanChatModel`）/ 智谱（`ZhiPuChatModel`）/ 豆包（`DouBaoChatModel`）/ 混元（`HunYuanChatModel`）/ 星火（`XingHuoChatModel`）/ Gemini 等 10 余个平台各有实现类，新增供应商仅需新增一个 `@Component`
 
 ### 信号 4：同一算法要按运行时外部输入切换，切换点散落在多处调用
 
@@ -266,10 +266,10 @@ public interface FileClient {
 }
 ```
 
-### ai · ChatModel 接口（Spring AI 提供）
+### ai1 · ChatModel 接口（Spring AI 提供）
 
 - **目的**：在 10 余个大模型间按配置切换；豆包是「组合复用」的典型实现（委托给 OpenAI 兼容协议的 openAiChatModel）
-- **代码路径**：`yudao-module-ai/src/main/java/cn/sailstack/module/ai/framework/ai/core/model/doubao/DouBaoChatModel.java`
+- **代码路径**：`yudao-module-ai1-springai/src/main/java/cn/sailstack/module/ai1/framework/ai/core/model/doubao/DouBaoChatModel.java`
 - **策略**：
   - DouBaoChatModel、ZhiPuChatModel、YiYanChatModel、HunYuanChatModel、XingHuoChatModel、GeminiChatModel 等 10 余个
 
@@ -325,7 +325,7 @@ public interface DataPermissionRule {
 ### 经典类策略（接口 + 实现类 + Spring 注入注册表）
 
 - **描述**：策略接口 + 多个 `@Component` 实现 + 构造注入 List / Map 注册表；结构完整，可承载依赖注入、配置与复杂状态；Spring 业务系统事实标准形态
-- **适用**：每个算法变体有独立依赖（Redis、SDK client、渠道配置）或逻辑超过几行；需要独立单测、多人协作分工实现时。本项目 system 的 `SmsClient`（各渠道实现依赖不同厂商 SDK）严格符合此形态；ai ChatModel 也属此形态（由 `AiModelFactoryImpl` 按平台创建并缓存）
+- **适用**：每个算法变体有独立依赖（Redis、SDK client、渠道配置）或逻辑超过几行；需要独立单测、多人协作分工实现时。本项目 system 的 `SmsClient`（各渠道实现依赖不同厂商 SDK）严格符合此形态；ai1 ChatModel 也属此形态（由 `AiModelFactoryImpl` 按平台创建并缓存）
 
 ### 函数式策略（@FunctionalInterface + lambda / 方法引用）
 

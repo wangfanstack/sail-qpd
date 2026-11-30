@@ -6,7 +6,6 @@
 
 | 模块 | 依赖的项目模块 |
 |---|---|
-| AI（`yudao-module-ai`） | `yudao-module-infra`、`yudao-module-system` |
 | AI1-SpringAI（`yudao-module-ai1-springai`） | `yudao-module-infra`、`yudao-module-system` |
 | IM（`yudao-module-im`） | `yudao-module-infra`、`yudao-module-system` |
 | Member（`yudao-module-member`） | `yudao-module-infra`、`yudao-module-system` |
@@ -33,51 +32,43 @@
 
 | 模块 | 表 | 列引用（列 → 目标表） | 类注释提及 |
 |---|---|---|---|
-| AI | `ai_api_key` | — | — |
-| AI | `ai_asr` | `user_id` → system_users；`model_id` → ai_model | — |
-| AI | `ai_chat_conversation` | `user_id` → system_users；`role_id` → ai_chat_role；`model_id` → ai_model | — |
-| AI | `ai_chat_message` | `conversation_id` → ai_chat_conversation；`user_id` → system_users；`role_id` → ai_chat_role；`model_id` → ai_model；`segment_ids` → ai_knowledge_segment；`request_id` → ai_request_log | — |
-| AI | `ai_chat_role` | `user_id` → system_users；`model_id` → ai_model；`knowledge_ids` → ai_knowledge；`tool_ids` → ai_tool；`skill_ids` → ai_skill | — |
-| AI | `ai_drama_audio` | `project_id` → ai_drama_project；`character_id` → ai_drama_character；`storyboard_id` → ai_drama_storyboard；`storyboard_ids` → ai_drama_storyboard；`music_id` → ai_music | — |
-| AI | `ai_drama_canvas` | `project_id` → ai_drama_project | — |
-| AI | `ai_drama_character` | `project_id` → ai_drama_project；`sample_audio_id` → ai_drama_audio | — |
-| AI | `ai_drama_character_appearance` | `character_id` → ai_drama_character；`model_id` → ai_model | — |
-| AI | `ai_drama_director` | `project_id` → ai_drama_project；`node_id` → ai_drama_canvas | — |
-| AI | `ai_drama_location` | `project_id` → ai_drama_project；`model_id` → ai_model | — |
-| AI | `ai_drama_motion_reference` | `project_id` → ai_drama_project | — |
-| AI | `ai_drama_project` | `user_id` → system_users；`aesthetic_skill_id` → ai_skill；`director_skill_id` → ai_skill；`storyboard_skill_ids` → ai_skill | — |
-| AI | `ai_drama_script` | `project_id` → ai_drama_project | — |
-| AI | `ai_drama_storyboard` | `project_id` → ai_drama_project；`script_id` → ai_drama_script；`location_id` → ai_drama_location；`visual_asset_ids` → ai_drama_visual_asset；`video_model_id` → ai_model | — |
-| AI | `ai_drama_video_submission` | `project_id` → ai_drama_project；`storyboard_id` → ai_drama_storyboard；`model_id` → ai_model | — |
-| AI | `ai_drama_visual_asset` | `project_id` → ai_drama_project；`storyboard_id` → ai_drama_storyboard；`model_id` → ai_model | — |
-| AI | `ai_image` | `model_id` → ai_model；`api_key_id` → ai_api_key | — |
-| AI | `ai_knowledge` | `embedding_model_id` → ai_model | — |
-| AI | `ai_knowledge_document` | `knowledge_id` → ai_knowledge | — |
-| AI | `ai_knowledge_segment` | `knowledge_id` → ai_knowledge；`document_id` → ai_knowledge_document | — |
-| AI | `ai_mind_map` | `user_id` → system_users；`model_id` → ai_model；`request_id` → ai_request_log | — |
-| AI | `ai_model` | `key_id` → ai_api_key | — |
-| AI | `ai_music` | `user_id` → system_users；`model_id` → ai_model；`api_key_id` → ai_api_key | — |
-| AI | `ai_ocr` | `user_id` → system_users；`model_id` → ai_model | — |
-| AI | `ai_ppt` | `user_id` → system_users；`chat_model_id` → ai_model；`image_model_id` → ai_model | — |
-| AI | `ai_request_log` | `user_id` → system_users；`biz_id` → ai_chat_message / ai_mind_map / ai_write；`model_id` → ai_model | — |
-| AI | `ai_skill` | — | — |
-| AI | `ai_skill_file` | `skill_id` → ai_skill | — |
-| AI | `ai_speech` | `user_id` → system_users；`model_id` → ai_model；`api_key_id` → ai_api_key | — |
-| AI | `ai_tool` | — | — |
-| AI | `ai_video` | `user_id` → system_users；`model_id` → ai_model；`api_key_id` → ai_api_key | — |
-| AI | `ai_workflow` | — | — |
-| AI | `ai_write` | `user_id` → system_users；`model_id` → ai_model；`request_id` → ai_request_log | — |
-| AI1-SpringAI | `ai1_agent` | `provider_id` → ai1_provider；`model_id` → ai1_model；`knowledge_base_ids` → ai1_knowledge_base；`mcp_ids` → ai1_mcp；`skill_ids` → ai1_skill | — |
-| AI1-SpringAI | `ai1_knowledge_base` | `embedding_provider_id` → ai1_provider；`embedding_model_id` → ai1_model | — |
-| AI1-SpringAI | `ai1_knowledge_document` | `knowledge_base_id` → ai1_knowledge_base | — |
-| AI1-SpringAI | `ai1_mcp` | — | — |
-| AI1-SpringAI | `ai1_memory` | `agent_id` → ai1_agent；`user_id` → system_users；`last_message_id` → ai1_session_message | — |
-| AI1-SpringAI | `ai1_model` | `provider_id` → ai1_provider | — |
-| AI1-SpringAI | `ai1_provider` | — | — |
-| AI1-SpringAI | `ai1_session` | `agent_id` → ai1_agent；`user_id` → system_users | — |
-| AI1-SpringAI | `ai1_session_message` | `session_id` → ai1_session | — |
-| AI1-SpringAI | `ai1_skill` | — | — |
+| AI1-SpringAI | `ai1_agent` | `user_id` → system_users；`provider_id` → ai1_model_provider；`model_id` → ai1_model；`skill_ids` → ai1_skill；`mcp_ids` → ai1_mcp；`knowledge_base_ids` → ai1_knowledge | — |
+| AI1-SpringAI | `ai1_agent_memory` | `agent_id` → ai1_agent；`user_id` → system_users；`last_message_id` → ai1_session_message | — |
+| AI1-SpringAI | `ai1_asr` | `user_id` → system_users；`model_id` → ai1_model | — |
+| AI1-SpringAI | `ai1_drama_audio` | `project_id` → ai1_drama_project；`character_id` → ai1_drama_character；`storyboard_id` → ai1_drama_storyboard；`storyboard_ids` → ai1_drama_storyboard；`music_id` → ai1_music | — |
+| AI1-SpringAI | `ai1_drama_canvas` | `project_id` → ai1_drama_project | — |
+| AI1-SpringAI | `ai1_drama_character` | `project_id` → ai1_drama_project；`sample_audio_id` → ai1_drama_audio | — |
+| AI1-SpringAI | `ai1_drama_character_appearance` | `character_id` → ai1_drama_character；`model_id` → ai1_model | — |
+| AI1-SpringAI | `ai1_drama_director` | `project_id` → ai1_drama_project；`node_id` → ai1_drama_canvas | — |
+| AI1-SpringAI | `ai1_drama_location` | `project_id` → ai1_drama_project；`model_id` → ai1_model | — |
+| AI1-SpringAI | `ai1_drama_motion_reference` | `project_id` → ai1_drama_project | — |
+| AI1-SpringAI | `ai1_drama_project` | `user_id` → system_users；`aesthetic_skill_id` → ai1_skill；`director_skill_id` → ai1_skill；`storyboard_skill_ids` → ai1_skill | — |
+| AI1-SpringAI | `ai1_drama_script` | `project_id` → ai1_drama_project | — |
+| AI1-SpringAI | `ai1_drama_storyboard` | `project_id` → ai1_drama_project；`script_id` → ai1_drama_script；`location_id` → ai1_drama_location；`visual_asset_ids` → ai1_drama_visual_asset；`video_model_id` → ai1_model | — |
+| AI1-SpringAI | `ai1_drama_video_submission` | `project_id` → ai1_drama_project；`storyboard_id` → ai1_drama_storyboard；`model_id` → ai1_model | — |
+| AI1-SpringAI | `ai1_drama_visual_asset` | `project_id` → ai1_drama_project；`storyboard_id` → ai1_drama_storyboard；`model_id` → ai1_model | — |
+| AI1-SpringAI | `ai1_image` | `model_id` → ai1_model；`provider_id` → ai1_model_provider | — |
+| AI1-SpringAI | `ai1_knowledge` | `user_id` → system_users；`embedding_model_id` → ai1_model；`rerank_model_id` → ai1_model；`ocr_model_id` → ai1_model | — |
+| AI1-SpringAI | `ai1_knowledge_chunk` | `knowledge_id` → ai1_knowledge；`document_id` → ai1_knowledge_document | — |
+| AI1-SpringAI | `ai1_knowledge_document` | `knowledge_id` → ai1_knowledge | — |
+| AI1-SpringAI | `ai1_knowledge_document_image` | `knowledge_id` → ai1_knowledge；`document_id` → ai1_knowledge_document；`chunk_id` → ai1_knowledge_chunk | — |
+| AI1-SpringAI | `ai1_mcp` | `user_id` → system_users | — |
+| AI1-SpringAI | `ai1_mind_map` | `user_id` → system_users；`model_id` → ai1_model；`request_id` → ai1_request_log | — |
+| AI1-SpringAI | `ai1_model` | `provider_id` → ai1_model_provider | — |
+| AI1-SpringAI | `ai1_model_provider` | — | — |
+| AI1-SpringAI | `ai1_music` | `user_id` → system_users；`model_id` → ai1_model；`provider_id` → ai1_model_provider | — |
+| AI1-SpringAI | `ai1_ocr` | `user_id` → system_users；`model_id` → ai1_model | — |
+| AI1-SpringAI | `ai1_ppt` | `user_id` → system_users；`chat_model_id` → ai1_model；`image_model_id` → ai1_model | — |
+| AI1-SpringAI | `ai1_request_log` | `user_id` → system_users；`biz_id` → ai1_mind_map / ai1_session_message / ai1_write；`agent_id` → ai1_agent；`session_id` → ai1_session；`model_id` → ai1_model | — |
+| AI1-SpringAI | `ai1_session` | `agent_id` → ai1_agent；`user_id` → system_users；`model_id` → ai1_model | — |
+| AI1-SpringAI | `ai1_session_message` | `session_id` → ai1_session；`chunk_ids` → ai1_knowledge_chunk；`model_id` → ai1_model | — |
+| AI1-SpringAI | `ai1_skill` | `user_id` → system_users | — |
 | AI1-SpringAI | `ai1_skill_file` | `skill_id` → ai1_skill | — |
+| AI1-SpringAI | `ai1_speech` | `user_id` → system_users；`model_id` → ai1_model；`provider_id` → ai1_model_provider | — |
+| AI1-SpringAI | `ai1_tool` | — | — |
+| AI1-SpringAI | `ai1_video` | `user_id` → system_users；`model_id` → ai1_model；`provider_id` → ai1_model_provider | — |
+| AI1-SpringAI | `ai1_workflow` | — | — |
+| AI1-SpringAI | `ai1_write` | `user_id` → system_users；`model_id` → ai1_model；`request_id` → ai1_request_log | — |
 | IM | `im_channel` | — | — |
 | IM | `im_channel_material` | `channel_id` → im_channel | — |
 | IM | `im_channel_message` | `channel_id` → im_channel；`material_id` → im_channel_material | — |

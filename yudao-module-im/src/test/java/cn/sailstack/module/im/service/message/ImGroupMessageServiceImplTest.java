@@ -1,6 +1,6 @@
 package cn.sailstack.module.im.service.message;
 
-import cn.sailstack.framework.common.util.spring.SpringUtils;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.exception.ServiceException;
 import cn.sailstack.framework.test.core.ut.BaseMockitoUnitTest;
@@ -78,8 +78,8 @@ public class ImGroupMessageServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testSendMessage_success() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupMessageServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupMessageServiceImpl.class)))
                     .thenReturn(groupMessageService);
 
             // 准备
@@ -131,8 +131,8 @@ public class ImGroupMessageServiceImplTest extends BaseMockitoUnitTest {
     @Test
     public void testSendMessage_senderAlwaysVisible() {
         // 边界：成员缓存漏掉发送者（理论上 validateMemberInGroup 已挡，这里纯防御）；发送者仍必须固化进 receiver_user_ids
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupMessageServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupMessageServiceImpl.class)))
                     .thenReturn(groupMessageService);
 
             ImGroupMessageSendReqVO reqVO = buildSendReqVO();
@@ -367,8 +367,8 @@ public class ImGroupMessageServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testRecallMessage_success() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupMessageServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupMessageServiceImpl.class)))
                     .thenReturn(groupMessageService);
 
             // 准备：消息由用户 1 发送，刚发送 5 分钟内
@@ -549,8 +549,8 @@ public class ImGroupMessageServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testSendMessage_receiptPending() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupMessageServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupMessageServiceImpl.class)))
                     .thenReturn(groupMessageService);
 
             // 准备：reqVO.receipt=true
@@ -633,8 +633,8 @@ public class ImGroupMessageServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testReadGroupMessages_success() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupMessageServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupMessageServiceImpl.class)))
                     .thenReturn(groupMessageService);
 
             // 准备：消息对用户可见；已读位置从 5 前进到 100
@@ -687,8 +687,8 @@ public class ImGroupMessageServiceImplTest extends BaseMockitoUnitTest {
     public void testSendGroupMessage_groupReadDisabled_forcesNoReceipt() {
         // 关闭群已读：发送方传 receipt=true 也强制落 NO_RECEIPT
         imProperties.getMessage().setGroupReadEnabled(false);
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupMessageServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupMessageServiceImpl.class)))
                     .thenReturn(groupMessageService);
 
             ImGroupMessageSendReqVO reqVO = buildSendReqVO();
@@ -745,8 +745,8 @@ public class ImGroupMessageServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testReadGroupMessages_quitMemberVisibleMessage_success() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupMessageServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupMessageServiceImpl.class)))
                     .thenReturn(groupMessageService);
 
             // 准备：历史消息的接收快照包含用户

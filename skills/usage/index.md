@@ -87,7 +87,7 @@
 
 - 核心模块参考：`docs/modules/system/code-patterns.md`、`docs/modules/infra/code-patterns.md`
 - 业务模块参考：`docs/modules/mall/code-patterns.md`、`docs/modules/member/code-patterns.md`
-- 技术模块参考：`docs/modules/ai/code-patterns.md`、`docs/modules/im/code-patterns.md`
+- 技术模块参考：`docs/modules/ai1/code-patterns.md`、`docs/modules/im/code-patterns.md`
 
 **新增模块步骤**：
 
@@ -187,8 +187,8 @@
 | 优先级 | 模块 | 说明 |
 |-------|------|------|
 | P1 (核心) | system, infra | 已引入 `yudao-server`，建议优先熟悉 |
-| P2 (业务) | pay, member, mall | 已构建、未引入 `yudao-server` 的业务模块 |
-| P3 (扩展) | ai, ai1, im | 已构建、未引入 `yudao-server` 的扩展模块 |
+| P2 (业务) | pay, member, mall | 已引入 `yudao-server` 的业务模块 |
+| P3 (扩展) | ai1, im | 已引入 `yudao-server` 的扩展模块 |
 
 ---
 

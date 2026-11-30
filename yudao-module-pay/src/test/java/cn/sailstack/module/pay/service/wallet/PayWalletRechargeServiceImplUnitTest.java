@@ -1,6 +1,6 @@
 package cn.sailstack.module.pay.service.wallet;
 
-import cn.sailstack.framework.common.util.spring.SpringUtils;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.enums.UserTypeEnum;
 import cn.sailstack.framework.common.exception.ErrorCode;
 import cn.sailstack.framework.test.core.ut.BaseMockitoUnitTest;
@@ -102,12 +102,12 @@ public class PayWalletRechargeServiceImplUnitTest extends BaseMockitoUnitTest {
     @Mock
     private PayProperties payProperties;
 
-    private MockedStatic<SpringUtils> springUtilMockedStatic;
+    private MockedStatic<SpringUtil> springUtilMockedStatic;
 
     @BeforeEach
     public void setUp() {
         // mock getSelf() 使用的 SpringUtil，在正常路径中按需 mock 返回值
-        springUtilMockedStatic = mockStatic(SpringUtils.class);
+        springUtilMockedStatic = mockStatic(SpringUtil.class);
     }
 
     @AfterEach
@@ -140,7 +140,7 @@ public class PayWalletRechargeServiceImplUnitTest extends BaseMockitoUnitTest {
                         && Objects.equals(update.getPayChannelCode(), CHANNEL_CODE)))).thenReturn(1);
         // mock 方法（订阅消息，异步执行，这里只断言被调用）
         PayWalletRechargeServiceImpl self = mock(PayWalletRechargeServiceImpl.class);
-        springUtilMockedStatic.when(() -> SpringUtils.getBean(PayWalletRechargeServiceImpl.class)).thenReturn(self);
+        springUtilMockedStatic.when(() -> SpringUtil.getBean(PayWalletRechargeServiceImpl.class)).thenReturn(self);
 
         // 调用
         walletRechargeService.updateWalletRechargerPaid(RECHARGE_ID, PAY_ORDER_ID);

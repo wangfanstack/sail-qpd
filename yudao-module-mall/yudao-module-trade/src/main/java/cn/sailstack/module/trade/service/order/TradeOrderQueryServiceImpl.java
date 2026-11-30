@@ -4,7 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.sailstack.framework.common.util.spring.SpringUtils;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.pojo.PageResult;
 import cn.sailstack.module.member.api.user.MemberUserApi;
 import cn.sailstack.module.member.api.user.dto.MemberUserRespDTO;
@@ -254,7 +254,7 @@ public class TradeOrderQueryServiceImpl implements TradeOrderQueryService {
      * @return 自己
      */
     private TradeOrderQueryServiceImpl getSelf() {
-        return SpringUtils.getBean(getClass());
+        return SpringUtil.getBean(getClass());
     }
 
 }

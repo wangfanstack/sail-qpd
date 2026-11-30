@@ -4,7 +4,7 @@ import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.sailstack.framework.common.util.spring.SpringUtils;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.enums.UserTypeEnum;
 import cn.sailstack.framework.common.pojo.PageParam;
 import cn.sailstack.framework.common.pojo.PageResult;
@@ -372,7 +372,7 @@ public class PayWalletRechargeServiceImpl implements PayWalletRechargeService {
      * @return 自己
      */
     private PayWalletRechargeServiceImpl getSelf() {
-        return SpringUtils.getBean(getClass());
+        return SpringUtil.getBean(getClass());
     }
 
 }

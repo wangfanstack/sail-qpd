@@ -47,12 +47,12 @@
 ### 信号 5：写的是框架 / 通用模块，要让第三方扩展
 
 - **解释**：产品类型不可预知时 switch 工厂无法穷举；靠「注册 / 自动发现」把扩展点开放出去，新实现接入不需要改任何既有代码
-- **项目案例**：`yudao-ai` 的 `AiModelFactoryImpl` 按配置在各 AI 平台间构建 ChatModel（运行时按键路由）；`yudao-module-infra` 的 `FileClientFactoryImpl` 按 `FileStorageEnum` 反射创建存储客户端，新增存储类型只需注册枚举，调用方零改动
+- **项目案例**：`yudao-module-ai1-springai` 的 `AiModelFactoryImpl` 按配置在各 AI 平台间构建 ChatModel（运行时按键路由）；`yudao-module-infra` 的 `FileClientFactoryImpl` 按 `FileStorageEnum` 反射创建存储客户端，新增存储类型只需注册枚举，调用方零改动
 
 ### 信号 6：需要一次创建一组配套对象，且变体之间必须匹配
 
 - **解释**：这是抽象工厂（Abstract Factory）的专属信号：工厂接口声明多个 createXxx 方法，每个具体工厂产出同风格的一族产品，从结构上杜绝错配；单产品线用抽象工厂纯属过度设计
-- **项目案例**：本仓库暂无严格抽象工厂实例；最接近的是 `yudao-ai` 的 `AiModelFactoryImpl`（同一工厂声明 `getOrCreateChatModel` / `getOrCreateImageModel` / `getOrCreateEmbeddingModel` / `getOrCreateVectorStore` 多条产品线），但未强制变体成套替换约束，引用时请如实说明
+- **项目案例**：本仓库暂无严格抽象工厂实例；最接近的是 `yudao-module-ai1-springai` 的 `AiModelFactoryImpl`（同一工厂声明 `getOrCreateChatModel` / `getOrCreateImageModel` / `getOrCreateEmbeddingModel` / `getOrCreateVectorStore` 多条产品线），但未强制变体成套替换约束，引用时请如实说明
 
 ### 信号 7：调用方还需要复用实例
 
@@ -265,10 +265,10 @@ private <Config extends FileClientConfig> AbstractFileClient<Config> createFileC
 // newFileClient：按枚举登记的 clientClass，反射调用 (Long configId, Config config) 构造方法创建客户端
 ```
 
-### ai · AiModelFactoryImpl
+### ai1 · AiModelFactoryImpl
 
 - **目的**：按 AI 平台枚举创建并缓存 Spring AI 的 ChatModel / ImageModel / EmbeddingModel / VectorStore（ChatModel 分支覆盖 18 个平台）
-- **代码路径**：`yudao-module-ai/src/main/java/cn/sailstack/module/ai/framework/ai/core/model/AiModelFactoryImpl.java`
+- **代码路径**：`yudao-module-ai1-springai/src/main/java/cn/sailstack/module/ai1/framework/ai/core/model/AiModelFactoryImpl.java`
 
 ```java
 @Override

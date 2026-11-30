@@ -56,11 +56,10 @@ Skill 文档是从 ruoyi-vue-pro 项目代码中提取的结构化知识库，�
 | 支付/退款/钱包 | yudao-module-pay | pay |
 | 会员/积分/等级/签到 | yudao-module-member | member |
 | 商品/订单/促销 | yudao-module-mall | mall |
-| AI/大模型 | yudao-module-ai | ai |
-| AI Agent（Spring AI） | yudao-module-ai1-springai | ai1 |
+| AI（Agent + 创作） | yudao-module-ai1-springai | ai1 |
 | 即时通讯 | yudao-module-im | im |
 
-> 当前 `yudao-server` 只引入了 system、infra；其余模块在仓库中参与构建，但尚未引入 `yudao-server`。
+> 以上模块均已由 `yudao-server` 依赖；原 `yudao-module-ai` 已并入 `yudao-module-ai1-springai`。
 
 ---
 
@@ -255,8 +254,7 @@ Skill 文档是从 ruoyi-vue-pro 项目代码中提取的结构化知识库，�
 | **pay** | docs/modules/pay/code-patterns.md | 支付、退款、钱包、转账 | PayOrderDO, PayRefundDO, PayWalletDO |
 | **member** | docs/modules/member/code-patterns.md | 会员、积分、等级、签到、地址 | MemberUserDO, MemberLevelDO |
 | **mall** | docs/modules/mall/code-patterns.md | 商品、订单、促销、统计 | ProductSpuDO, TradeOrderDO, CouponDO |
-| **ai** | docs/modules/ai/code-patterns.md | AI 模型、对话、绘图 | AiChatMessageDO, AiImageDO |
-| **ai1** | docs/modules/ai1/code-patterns.md | Agent 编排、流式会话、知识库 RAG | Ai1AgentDO |
+| **ai1** | docs/modules/ai1/code-patterns.md | Agent 编排、模型、知识库、图像/视频/PPT 等创作 | Ai1AgentDO, Ai1ImageDO |
 | **im** | docs/modules/im/code-patterns.md | 单聊、群聊、消息收发 | ImGroupDO |
 
 ### 4.2 错误码前缀速查

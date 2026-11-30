@@ -1,6 +1,6 @@
 package cn.sailstack.module.pay.service.transfer;
 
-import cn.sailstack.framework.common.util.spring.SpringUtils;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.exception.ServiceException;
 import cn.sailstack.framework.test.core.ut.BaseDbAndRedisUnitTest;
 import cn.sailstack.module.pay.api.transfer.dto.PayTransferCreateReqDTO;
@@ -528,8 +528,8 @@ public class PayTransferServiceTest extends BaseDbAndRedisUnitTest {
     @Test // 调用 unifiedTransfer 接口返回存在渠道错误，通知时发生状态竞争，且转账单已被并发更新为关闭
     public void testCreateTransfer_channelErrorWhenConcurrentClosed() {
         PayTransferServiceImpl transferServiceImpl = mock(PayTransferServiceImpl.class);
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(PayTransferServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(PayTransferServiceImpl.class)))
                     .thenReturn(transferServiceImpl);
             doThrow(exception(PAY_TRANSFER_NOTIFY_FAIL_STATUS_NOT_WAITING_OR_PROCESSING))
                     .when(transferServiceImpl).notifyTransfer(any(PayChannelDO.class), any());
@@ -553,8 +553,8 @@ public class PayTransferServiceTest extends BaseDbAndRedisUnitTest {
     @Test // 调用 unifiedTransfer 接口返回存在渠道错误，通知时发生状态竞争，但转账单仍是待转账
     public void testCreateTransfer_channelErrorWhenConcurrentWaiting() {
         PayTransferServiceImpl transferServiceImpl = mock(PayTransferServiceImpl.class);
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(PayTransferServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(PayTransferServiceImpl.class)))
                     .thenReturn(transferServiceImpl);
             doThrow(exception(PAY_TRANSFER_NOTIFY_FAIL_STATUS_NOT_WAITING_OR_PROCESSING))
                     .when(transferServiceImpl).notifyTransfer(any(PayChannelDO.class), any());

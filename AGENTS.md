@@ -14,8 +14,7 @@
 
 | 状态 | 模块 |
 | --- | --- |
-| 已引入 `yudao-server` | system、infra |
-| 参与构建，未引入 | pay、member、mall、im、ai、ai1-springai |
+| 已引入 `yudao-server` | system、infra、member、pay、mall（product / promotion / trade / statistics）、im、ai1-springai |
 | 根 pom 注释停用，仓库无代码 | bpm、report、mp、crm、erp、iot、mes、wms、hrm、fms、pms、oa |
 
 - 模块功能文档在 `docs/modules/{module}/`，索引见 `docs/README.md`。
@@ -84,7 +83,7 @@ mvn test -pl yudao-module-system -am       # 单模块测试
 | --- | --- |
 | `skills/design/` | 设计规范：db-designer、entity-designer、api-designer、crud-designer、coding-standards；`patterns/` 为设计模式 |
 | `skills/usage/` | 场景指南：entity-implementation、new-module、extend-module、refactor-module、menu-permission、pattern-usage、quick-start |
-| `docs/modules/` | 8 个模块的功能文档：API、数据模型、代码模式、踩坑点 |
+| `docs/modules/` | 7 个模块的功能文档：API、数据模型、代码模式、踩坑点 |
 
 - 指定模块时，优先读 `docs/modules/{module}/code-patterns.md`，再按场景读 `skills/usage/*`。
 - `skills/usage/*.md` 头部的 YAML front matter 是 Claude Code 的自动加载配置；其他工具忽略该机制，按其中的 `references.design` 路径与 `module_guide.mapping` 手动读取。

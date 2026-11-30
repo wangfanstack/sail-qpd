@@ -2,7 +2,7 @@ package cn.sailstack.module.pay.service.wallet;
 
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjectUtil;
-import cn.sailstack.framework.common.util.spring.SpringUtils;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.pojo.PageResult;
 import cn.sailstack.framework.common.util.date.DateUtils;
 import cn.sailstack.module.pay.controller.admin.wallet.vo.wallet.PayWalletPageReqVO;
@@ -280,7 +280,7 @@ public class PayWalletServiceImpl implements PayWalletService {
      * @return 自己
      */
     private PayWalletServiceImpl getSelf() {
-        return SpringUtils.getBean(getClass());
+        return SpringUtil.getBean(getClass());
     }
 
 }

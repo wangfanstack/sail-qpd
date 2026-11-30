@@ -2,7 +2,7 @@ package cn.sailstack.module.pay.framework.pay.core.client.impl.wallet;
 
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.map.MapUtil;
-import cn.sailstack.framework.common.util.spring.SpringUtils;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.exception.ServiceException;
 import cn.sailstack.module.pay.enums.PayChannelEnum;
 import cn.sailstack.module.pay.enums.refund.PayRefundStatusEnum;
@@ -58,10 +58,10 @@ public class WalletPayClient extends AbstractPayClient<NonePayClientConfig> {
     @Override
     protected void doInit() {
         if (wallService == null) {
-            wallService = SpringUtils.getBean(PayWalletService.class);
+            wallService = SpringUtil.getBean(PayWalletService.class);
         }
         if (walletTransactionService == null) {
-            walletTransactionService = SpringUtils.getBean(PayWalletTransactionService.class);
+            walletTransactionService = SpringUtil.getBean(PayWalletTransactionService.class);
         }
     }
 
@@ -98,7 +98,7 @@ public class WalletPayClient extends AbstractPayClient<NonePayClientConfig> {
     @Override
     protected PayOrderRespDTO doGetOrder(String outTradeNo) {
         if (orderService == null) {
-            orderService = SpringUtils.getBean(PayOrderService.class);
+            orderService = SpringUtil.getBean(PayOrderService.class);
         }
         PayOrderExtensionDO orderExtension = orderService.getOrderExtensionByNo(outTradeNo);
         // 支付交易拓展单不存在， 返回关闭状态
@@ -127,7 +127,7 @@ public class WalletPayClient extends AbstractPayClient<NonePayClientConfig> {
     @Override
     protected PayOrderRespDTO doCloseOrder(String outTradeNo) {
         if (orderService == null) {
-            orderService = SpringUtils.getBean(PayOrderService.class);
+            orderService = SpringUtil.getBean(PayOrderService.class);
         }
         // 待支付状态：钱包支付为同步扣款，没有渠道侧的待支付单，所以以钱包流水判断是否已扣款
         // 补充说明：存在扣款成功，但是 notifyOrder 更新支付拓展单失败的情况，此时不能直接关闭
@@ -175,7 +175,7 @@ public class WalletPayClient extends AbstractPayClient<NonePayClientConfig> {
     @Override
     protected PayRefundRespDTO doGetRefund(String outTradeNo, String outRefundNo) {
         if (refundService == null) {
-            refundService = SpringUtils.getBean(PayRefundService.class);
+            refundService = SpringUtil.getBean(PayRefundService.class);
         }
         PayRefundDO payRefund = refundService.getRefundByNo(outRefundNo);
         // 支付退款单不存在， 返回退款失败状态
@@ -236,7 +236,7 @@ public class WalletPayClient extends AbstractPayClient<NonePayClientConfig> {
     @Override
     protected PayTransferRespDTO doGetTransfer(String outTradeNo) {
         if (transferService == null) {
-            transferService = SpringUtils.getBean(PayTransferService.class);
+            transferService = SpringUtil.getBean(PayTransferService.class);
         }
         // 获取转账单
         PayTransferDO transfer = transferService.getTransferByNo(outTradeNo);

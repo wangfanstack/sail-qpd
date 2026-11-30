@@ -3,7 +3,7 @@ package cn.sailstack.module.im.service.message;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjUtil;
-import cn.sailstack.framework.common.util.spring.SpringUtils;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.pojo.PageResult;
 import cn.sailstack.framework.common.util.json.JsonUtils;
 import cn.sailstack.framework.common.util.object.BeanUtils;
@@ -102,7 +102,7 @@ public class ImChannelMessageServiceImpl implements ImChannelMessageService {
     }
 
     private ImChannelMessageServiceImpl getSelf() {
-        return SpringUtils.getBean(getClass());
+        return SpringUtil.getBean(getClass());
     }
 
     // ==================== 管理后台 ====================

@@ -2,6 +2,8 @@
 
 > 面向 DEV / TEST 环境，用于验证各模块 SQL 结构与业务查询。**不属于生产初始化数据**，禁止导入生产库。
 >
+> 合并说明：原 AI 模块的测试数据已随模块合并移除，`ai1` 当前仅保留 Agent / 会话 / 消息 3 张表的测试数据；下表与规模需按合并后重算。
+>
 > 生成器：`python tools/sql-generator/sqltool.py gen-test-data`；校验在生成阶段完成（列存在、NOT NULL、长度、JSON、引用、状态组合），未通过则不写文件。
 
 ## 1. 规模与口径
@@ -17,7 +19,6 @@
 | 支付订单 | 30 | 30 | 17 笔对应已支付交易订单；13 笔独立演示单（未支付 5 / 成功 5 / 已退款 2 / 关闭 1） |
 | IM 用户 | 10 | 10（`system_users`） | 写入真实用户体系，供好友 / 群 / 消息引用 |
 | IM 群组 | 3 | 3 + 14 个成员 | 2 个自由加入、1 个需审批 |
-| AI 对话 | 10 | 10 + 30 条消息 | 归属 admin 用户（`user_id = 1`） |
 | AI1 Agent | 5 | 5 + 10 个会话 + 30 条消息 | 每个 Agent 2 个会话 |
 
 合计 **42 张表、560 行**，分布如下：
@@ -28,7 +29,6 @@
 | Mall | `script/sql/mall/2026_11_27-mall-test_data.sql` | 260 |
 | Pay | `script/sql/pay/2026_11_27-pay-test_data.sql` | 45 |
 | IM | `script/sql/im/2026_11_27-im-test_data.sql` | 92 |
-| AI | `script/sql/ai/2026_11_27-ai-test_data.sql` | 40 |
 | AI1-SpringAI | `script/sql/ai1-springai/2026_11_27-ai1-test_data.sql` | 45 |
 
 ## 2. 固定 ID 区段
@@ -54,8 +54,8 @@
 | `product_favorite` | 50001–50010 | `im_friend` | 9411–9499 |
 | `product_browse_history` | 51001–51010 | `im_private_message` / `im_group_message` | 9501–9520 / 9601–9620 |
 | `im_channel` | 9701–9702 | `im_channel_material` / `im_channel_message` | 9711–9714 / 9721–9724 |
-| `im_conversation_read` | 9801–9805 | `ai_chat_conversation` / `ai_chat_message` | 10001–10010 / 10101–10130 |
-| `ai1_agent` | 11001–11005 | `ai1_session` / `ai1_session_message` | 11101–11110 / 11201–11230 |
+| `im_conversation_read` | 9801–9805 | `ai1_agent` | 11001–11005 |
+| `ai1_session` | 11101–11110 | `ai1_session_message` | 11201–11230 |
 
 租户统一为 `tenant_id = 1`（基线默认租户「芋道源码」）。
 
@@ -83,7 +83,7 @@
    - 已取消（40）：有 `cancel_time` + `cancel_type`，且不标记已支付（测试数据不做「支付后取消退款」组合）。
 5. **支付单状态**：未支付（0）不得有 `success_time`；已支付（10）/ 已退款（20）必须有 `success_time`；与交易订单对应时 `merchant_order_id = trade_order.no`、`price = trade_order.pay_price`。
 6. **优惠券**：已使用（2）必须关联 `use_order_id`；本数据集只造未使用券，避免与订单金额耦合。
-7. **不写入凭证**：AI / AI1 的 Provider、Model、Agent 不写 API Key；AI 对话使用模型名字符串（`gpt-4o-mini`）作为展示占位，不参与真实调用。
+7. **不写入凭证**：AI1 的 Provider、Model、Agent 不写 API Key；模型名只作为展示占位，不参与真实调用。
 8. **虚构数据**：商品名、评价、机构名、手机号（138/139 号段测试号）、图片地址（`https://example.com/test/...`）全部为占位。
 
 ## 5. 使用与重置

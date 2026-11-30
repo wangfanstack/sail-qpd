@@ -4,17 +4,16 @@
 
 ## 1. 扫描范围与统计
 
-扫描 `yudao-module-ai`、`yudao-module-ai1-springai`、`yudao-module-im`、`yudao-module-member`、`yudao-module-pay`、`yudao-module-mall/*` 六个模块下带 `@TableName` 的 DO，以及各模块 `src/test/resources/sql/create_tables.sql`。
+扫描 `yudao-module-ai1-springai`、`yudao-module-im`、`yudao-module-member`、`yudao-module-pay`、`yudao-module-mall/*` 五个模块下带 `@TableName` 的 DO，以及各模块 `src/test/resources/sql/create_tables.sql`。
 
 | 模块 | 表数 | 业务字段数 | 有测试 DDL | 仅 Entity | 有历史官方 DDL | 二级索引数 |
 |---|---|---|---|---|---|---|
-| AI | 34 | 431 | 6 | 28 | 0 | 56 |
-| AI1-SpringAI | 11 | 65 | 11 | 0 | 0 | 8 |
+| AI1-SpringAI | 37 | 496 | 17 | 20 | 0 | 50 |
 | IM | 17 | 129 | 17 | 0 | 0 | 26 |
 | Mall | 49 | 518 | 28 | 21 | 4 | 53 |
 | Member | 11 | 72 | 6 | 5 | 11 | 9 |
 | Pay | 14 | 156 | 10 | 4 | 13 | 21 |
-| **合计** | 136 | 1371 | 78 | 58 | 28 | 173 |
+| **合计** | 128 | 1371 | 78 | 50 | 28 | 159 |
 
 「业务字段数」不含 `id`、`tenant_id` 和 5 个审计列；每张表的列数 = 业务字段数 + 7。
 
@@ -22,51 +21,43 @@
 
 | 模块 | 表名 | Entity / DO | 数据来源 | 字段数 | 主键 | 租户字段 | 审计字段 | 逻辑删除 | 索引 | 关联表 | 完整性 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| AI | `ai_api_key` | AiApiKeyDO | 仅 Entity | 12 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | — | 无任何 DDL 依据 |
-| AI | `ai_asr` | AiAsrDO | 仅 Entity | 18 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai_model、system_users | 无任何 DDL 依据；待确认 1 列 |
-| AI | `ai_chat_conversation` | AiChatConversationDO | 仅 Entity | 18 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai_chat_role、ai_model、system_users | 无任何 DDL 依据；待确认 1 列 |
-| AI | `ai_chat_message` | AiChatMessageDO | 仅 Entity | 24 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 2 个二级索引 | ai_chat_conversation、ai_chat_role、ai_knowledge_segment、ai_model、ai_request_log、system_users | 无任何 DDL 依据；待确认 2 列 |
-| AI | `ai_chat_role` | AiChatRoleDO | 仅 Entity | 21 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai_knowledge、ai_model、ai_skill、ai_tool、system_users | 无任何 DDL 依据；待确认 3 列 |
-| AI | `ai_drama_audio` | AiDramaAudioDO | 仅 Entity | 20 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 2 个二级索引 | ai_drama_character、ai_drama_project、ai_drama_storyboard、ai_music | 无任何 DDL 依据 |
-| AI | `ai_drama_canvas` | AiDramaCanvasDO | 仅 Entity | 10 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引（唯一 1 个） | ai_drama_project | 无任何 DDL 依据 |
-| AI | `ai_drama_character` | AiDramaCharacterDO | 仅 Entity | 21 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai_drama_audio、ai_drama_project | 无任何 DDL 依据 |
-| AI | `ai_drama_character_appearance` | AiDramaCharacterAppearanceDO | 仅 Entity | 21 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 2 个二级索引 | ai_drama_character、ai_model | 无任何 DDL 依据 |
-| AI | `ai_drama_director` | AiDramaDirectorDO | 仅 Entity | 11 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引（唯一 1 个） | ai_drama_canvas、ai_drama_project | 无任何 DDL 依据 |
-| AI | `ai_drama_location` | AiDramaLocationDO | 仅 Entity | 24 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 2 个二级索引 | ai_drama_project、ai_model | 无任何 DDL 依据 |
-| AI | `ai_drama_motion_reference` | AiDramaMotionReferenceDO | 仅 Entity | 11 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai_drama_project | 无任何 DDL 依据 |
-| AI | `ai_drama_project` | AiDramaProjectDO | 仅 Entity | 29 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 3 个二级索引 | ai_skill、system_users | 无任何 DDL 依据 |
-| AI | `ai_drama_script` | AiDramaScriptDO | 仅 Entity | 17 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai_drama_project | 无任何 DDL 依据；待确认 2 列 |
-| AI | `ai_drama_storyboard` | AiDramaStoryboardDO | 仅 Entity | 34 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 2 个二级索引 | ai_drama_location、ai_drama_project、ai_drama_script、ai_drama_visual_asset、ai_model | 无任何 DDL 依据；待确认 2 列 |
-| AI | `ai_drama_video_submission` | AiDramaVideoSubmissionDO | 仅 Entity | 20 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 3 个二级索引 | ai_drama_project、ai_drama_storyboard、ai_model | 无任何 DDL 依据 |
-| AI | `ai_drama_visual_asset` | AiDramaVisualAssetDO | 仅 Entity | 21 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 4 个二级索引 | ai_drama_project、ai_drama_storyboard、ai_model | 无任何 DDL 依据 |
-| AI | `ai_image` | AiImageDO | 仅 Entity | 29 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 5 个二级索引 | ai_api_key、ai_model | 无任何 DDL 依据 |
-| AI | `ai_knowledge` | AiKnowledgeDO | 仅 Entity | 14 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 仅主键 | ai_model | 无任何 DDL 依据 |
-| AI | `ai_knowledge_document` | AiKnowledgeDocumentDO | 仅 Entity | 16 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai_knowledge | 无任何 DDL 依据 |
-| AI | `ai_knowledge_segment` | AiKnowledgeSegmentDO | 仅 Entity | 15 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 3 个二级索引 | ai_knowledge、ai_knowledge_document | 无任何 DDL 依据 |
-| AI | `ai_mind_map` | AiMindMapDO | 仅 Entity | 18 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai_model、ai_request_log、system_users | 无任何 DDL 依据 |
-| AI | `ai_model` | AiModelDO | 仅 Entity | 21 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai_api_key | 无任何 DDL 依据 |
-| AI | `ai_music` | AiMusicDO | 仅 Entity | 32 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 3 个二级索引（唯一 1 个） | ai_api_key、ai_model、system_users | 无任何 DDL 依据 |
-| AI | `ai_ocr` | AiOcrDO | 仅 Entity | 18 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai_model、system_users | 无任何 DDL 依据；待确认 1 列 |
-| AI | `ai_ppt` | AiPptDO | 测试 DDL + Entity | 26 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 2 个二级索引 | ai_model、system_users | 类型调整 5 列；可空性放宽 7 列 |
-| AI | `ai_request_log` | AiRequestLogDO | 测试 DDL + Entity | 23 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 2 个二级索引 | ai_chat_message、ai_mind_map、ai_model、ai_write、system_users | 类型调整 3 列；可空性放宽 3 列 |
-| AI | `ai_skill` | AiSkillDO | 测试 DDL + Entity | 12 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | — | 类型调整 1 列；可空性放宽 1 列 |
-| AI | `ai_skill_file` | AiSkillFileDO | 测试 DDL + Entity | 16 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai_skill | 类型调整 1 列；可空性放宽 3 列 |
-| AI | `ai_speech` | AiSpeechDO | 测试 DDL + Entity | 22 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 2 个二级索引 | ai_api_key、ai_model、system_users | 类型调整 2 列；可空性放宽 9 列 |
-| AI | `ai_tool` | AiToolDO | 仅 Entity | 10 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 仅主键 | — | 无任何 DDL 依据 |
-| AI | `ai_video` | AiVideoDO | 仅 Entity | 28 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 3 个二级索引 | ai_api_key、ai_model、system_users | 无任何 DDL 依据 |
-| AI | `ai_workflow` | AiWorkflowDO | 仅 Entity | 12 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | — | 无任何 DDL 依据；待确认 1 列 |
-| AI | `ai_write` | AiWriteDO | 测试 DDL + Entity | 25 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 仅主键 | ai_model、ai_request_log、system_users | 类型调整 7 列；可空性放宽 5 列 |
-| AI1-SpringAI | `ai1_agent` | Ai1AgentDO | 测试 DDL + Entity | 17 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 仅主键 | ai1_knowledge_base、ai1_mcp、ai1_model、ai1_provider、ai1_skill | 类型调整 1 列；可空性放宽 1 列 |
-| AI1-SpringAI | `ai1_knowledge_base` | Ai1KnowledgeBaseDO | 测试 DDL + Entity | 15 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 仅主键 | ai1_model、ai1_provider | 类型调整 1 列；可空性放宽 1 列 |
-| AI1-SpringAI | `ai1_knowledge_document` | Ai1KnowledgeDocumentDO | 测试 DDL + Entity | 12 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai1_knowledge_base | 类型调整 1 列；可空性放宽 2 列 |
-| AI1-SpringAI | `ai1_mcp` | Ai1McpDO | 测试 DDL + Entity | 14 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 仅主键 | — | 类型调整 1 列；可空性放宽 2 列 |
-| AI1-SpringAI | `ai1_memory` | Ai1MemoryDO | 测试 DDL + Entity | 11 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai1_agent、ai1_session_message、system_users | 可空性放宽 3 列 |
-| AI1-SpringAI | `ai1_model` | Ai1ModelDO | 测试 DDL + Entity | 12 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 2 个二级索引 | ai1_provider | 类型调整 2 列；可空性放宽 3 列 |
-| AI1-SpringAI | `ai1_provider` | Ai1ProviderDO | 测试 DDL + Entity | 13 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 仅主键 | — | 类型调整 1 列；可空性放宽 2 列 |
-| AI1-SpringAI | `ai1_session` | Ai1SessionDO | 测试 DDL + Entity | 10 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai1_agent、system_users | 可空性放宽 2 列 |
-| AI1-SpringAI | `ai1_session_message` | Ai1SessionMessageDO | 测试 DDL + Entity | 12 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai1_session | 类型调整 1 列；可空性放宽 3 列 |
-| AI1-SpringAI | `ai1_skill` | Ai1SkillDO | 测试 DDL + Entity | 11 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | — | 类型调整 1 列；可空性放宽 1 列 |
-| AI1-SpringAI | `ai1_skill_file` | Ai1SkillFileDO | 测试 DDL + Entity | 15 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai1_skill | 类型调整 1 列；可空性放宽 2 列 |
+| AI1-SpringAI | `ai1_agent` | AiAgentDO | 测试 DDL + Entity | 31 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 仅主键 | ai1_knowledge、ai1_mcp、ai1_model、ai1_model_provider、ai1_skill、system_users | 类型调整 1 列；可空性放宽 4 列 |
+| AI1-SpringAI | `ai1_agent_memory` | AiAgentMemoryDO | 测试 DDL + Entity | 11 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai1_agent、ai1_session_message、system_users | 可空性放宽 2 列 |
+| AI1-SpringAI | `ai1_asr` | AiAsrDO | 仅 Entity | 18 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai1_model、system_users | 无任何 DDL 依据；待确认 1 列 |
+| AI1-SpringAI | `ai1_drama_audio` | AiDramaAudioDO | 仅 Entity | 20 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 2 个二级索引 | ai1_drama_character、ai1_drama_project、ai1_drama_storyboard、ai1_music | 无任何 DDL 依据 |
+| AI1-SpringAI | `ai1_drama_canvas` | AiDramaCanvasDO | 仅 Entity | 10 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引（唯一 1 个） | ai1_drama_project | 无任何 DDL 依据 |
+| AI1-SpringAI | `ai1_drama_character` | AiDramaCharacterDO | 仅 Entity | 21 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai1_drama_audio、ai1_drama_project | 无任何 DDL 依据 |
+| AI1-SpringAI | `ai1_drama_character_appearance` | AiDramaCharacterAppearanceDO | 仅 Entity | 21 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 2 个二级索引 | ai1_drama_character、ai1_model | 无任何 DDL 依据 |
+| AI1-SpringAI | `ai1_drama_director` | AiDramaDirectorDO | 仅 Entity | 11 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引（唯一 1 个） | ai1_drama_canvas、ai1_drama_project | 无任何 DDL 依据 |
+| AI1-SpringAI | `ai1_drama_location` | AiDramaLocationDO | 仅 Entity | 24 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 2 个二级索引 | ai1_drama_project、ai1_model | 无任何 DDL 依据 |
+| AI1-SpringAI | `ai1_drama_motion_reference` | AiDramaMotionReferenceDO | 仅 Entity | 11 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai1_drama_project | 无任何 DDL 依据 |
+| AI1-SpringAI | `ai1_drama_project` | AiDramaProjectDO | 仅 Entity | 29 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 3 个二级索引 | ai1_skill、system_users | 无任何 DDL 依据 |
+| AI1-SpringAI | `ai1_drama_script` | AiDramaScriptDO | 仅 Entity | 17 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai1_drama_project | 无任何 DDL 依据；待确认 2 列 |
+| AI1-SpringAI | `ai1_drama_storyboard` | AiDramaStoryboardDO | 仅 Entity | 34 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 2 个二级索引 | ai1_drama_location、ai1_drama_project、ai1_drama_script、ai1_drama_visual_asset、ai1_model | 无任何 DDL 依据；待确认 2 列 |
+| AI1-SpringAI | `ai1_drama_video_submission` | AiDramaVideoSubmissionDO | 仅 Entity | 20 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 3 个二级索引 | ai1_drama_project、ai1_drama_storyboard、ai1_model | 无任何 DDL 依据 |
+| AI1-SpringAI | `ai1_drama_visual_asset` | AiDramaVisualAssetDO | 仅 Entity | 21 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 4 个二级索引 | ai1_drama_project、ai1_drama_storyboard、ai1_model | 无任何 DDL 依据 |
+| AI1-SpringAI | `ai1_image` | AiImageDO | 仅 Entity | 29 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 5 个二级索引 | ai1_model、ai1_model_provider | 无任何 DDL 依据 |
+| AI1-SpringAI | `ai1_knowledge` | AiKnowledgeDO | 测试 DDL + Entity | 22 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 仅主键 | ai1_model、system_users | 类型调整 2 列；可空性放宽 3 列 |
+| AI1-SpringAI | `ai1_knowledge_chunk` | AiKnowledgeChunkDO | 测试 DDL + Entity | 19 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 仅主键 | ai1_knowledge、ai1_knowledge_document | 类型调整 2 列；可空性放宽 6 列 |
+| AI1-SpringAI | `ai1_knowledge_document` | AiKnowledgeDocumentDO | 测试 DDL + Entity | 35 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 仅主键 | ai1_knowledge | 类型调整 3 列；可空性放宽 3 列 |
+| AI1-SpringAI | `ai1_knowledge_document_image` | AiKnowledgeDocumentImageDO | 测试 DDL + Entity | 18 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 仅主键 | ai1_knowledge、ai1_knowledge_chunk、ai1_knowledge_document | 可空性放宽 3 列 |
+| AI1-SpringAI | `ai1_mcp` | AiMcpDO | 测试 DDL + Entity | 19 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 仅主键 | system_users | 类型调整 1 列；可空性放宽 3 列 |
+| AI1-SpringAI | `ai1_mind_map` | AiMindMapDO | 仅 Entity | 18 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai1_model、ai1_request_log、system_users | 无任何 DDL 依据 |
+| AI1-SpringAI | `ai1_model` | AiModelDO | 测试 DDL + Entity | 20 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 2 个二级索引 | ai1_model_provider | 类型调整 2 列；可空性放宽 7 列 |
+| AI1-SpringAI | `ai1_model_provider` | AiModelProviderDO | 测试 DDL + Entity | 15 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 仅主键 | — | 类型调整 1 列；可空性放宽 2 列 |
+| AI1-SpringAI | `ai1_music` | AiMusicDO | 仅 Entity | 32 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 2 个二级索引 | ai1_model、ai1_model_provider、system_users | 无任何 DDL 依据 |
+| AI1-SpringAI | `ai1_ocr` | AiOcrDO | 仅 Entity | 18 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai1_model、system_users | 无任何 DDL 依据；待确认 1 列 |
+| AI1-SpringAI | `ai1_ppt` | AiPptDO | 测试 DDL + Entity | 26 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 2 个二级索引 | ai1_model、system_users | 类型调整 5 列；可空性放宽 7 列 |
+| AI1-SpringAI | `ai1_request_log` | AiRequestLogDO | 测试 DDL + Entity | 26 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 2 个二级索引 | ai1_agent、ai1_mind_map、ai1_model、ai1_session、ai1_session_message、ai1_write、system_users | 类型调整 3 列；可空性放宽 3 列 |
+| AI1-SpringAI | `ai1_session` | AiSessionDO | 测试 DDL + Entity | 13 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai1_agent、ai1_model、system_users | 可空性放宽 2 列 |
+| AI1-SpringAI | `ai1_session_message` | AiSessionMessageDO | 测试 DDL + Entity | 20 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai1_knowledge_chunk、ai1_model、ai1_session | 类型调整 1 列；可空性放宽 2 列 |
+| AI1-SpringAI | `ai1_skill` | AiSkillDO | 测试 DDL + Entity | 13 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | system_users | 类型调整 1 列；可空性放宽 2 列 |
+| AI1-SpringAI | `ai1_skill_file` | AiSkillFileDO | 测试 DDL + Entity | 16 | `id` BIGINT 自增 | 有，`tenant_id`（继承 TenantBaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | ai1_skill | 类型调整 1 列；可空性放宽 2 列 |
+| AI1-SpringAI | `ai1_speech` | AiSpeechDO | 测试 DDL + Entity | 22 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 2 个二级索引 | ai1_model、ai1_model_provider、system_users | 类型调整 2 列；可空性放宽 9 列 |
+| AI1-SpringAI | `ai1_tool` | AiToolDO | 仅 Entity | 10 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 仅主键 | — | 无任何 DDL 依据 |
+| AI1-SpringAI | `ai1_video` | AiVideoDO | 仅 Entity | 28 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 3 个二级索引 | ai1_model、ai1_model_provider、system_users | 无任何 DDL 依据 |
+| AI1-SpringAI | `ai1_workflow` | AiWorkflowDO | 仅 Entity | 12 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | — | 无任何 DDL 依据；待确认 1 列 |
+| AI1-SpringAI | `ai1_write` | AiWriteDO | 测试 DDL + Entity | 25 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 仅主键 | ai1_model、ai1_request_log、system_users | 类型调整 7 列；可空性放宽 5 列 |
 | IM | `im_channel` | ImChannelDO | 测试 DDL + Entity | 12 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | — | 类型调整 1 列；可空性放宽 2 列 |
 | IM | `im_channel_material` | ImChannelMaterialDO | 测试 DDL + Entity | 14 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | im_channel | 类型调整 1 列；可空性放宽 3 列 |
 | IM | `im_channel_message` | ImChannelMessageDO | 测试 DDL + Entity | 13 | `id` BIGINT 自增 | 有，`tenant_id`（继承 BaseDO） | 有，BaseDO 5 列 | 有，`deleted` BIT(1) | 主键 + 1 个二级索引 | im_channel、im_channel_material | 可空性放宽 4 列 |

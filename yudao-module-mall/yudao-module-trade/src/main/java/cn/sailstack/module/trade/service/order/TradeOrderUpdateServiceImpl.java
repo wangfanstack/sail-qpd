@@ -9,7 +9,7 @@ import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.sailstack.framework.common.util.spring.SpringUtils;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.enums.UserTypeEnum;
 import cn.sailstack.framework.common.util.json.JsonUtils;
 import cn.sailstack.framework.common.util.number.MoneyUtils;
@@ -1104,7 +1104,7 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
      * @return 自己
      */
     private TradeOrderUpdateServiceImpl getSelf() {
-        return SpringUtils.getBean(getClass());
+        return SpringUtil.getBean(getClass());
     }
 
 }

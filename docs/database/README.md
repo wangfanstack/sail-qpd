@@ -1,18 +1,20 @@
 # 数据库脚本与结构审计（docs/database）
 
-本目录是六个模块（AI、AI1-SpringAI、IM、Mall、Member、Pay）MySQL 脚本的入口与审计记录。脚本日期统一为 `2026_11_27`（实际生成日）。
+本目录是五个模块（AI1-SpringAI、IM、Mall、Member、Pay）MySQL 脚本的入口与审计记录。脚本日期统一为 `2026_11_27`（实际生成日）。
+
+> 统计口径：`yudao-module-ai` 已并入 `yudao-module-ai1-springai`，表统一为 37 张 `ai1_*`；本目录已按合并后的代码与脚本重算，建表脚本以 `script/sql/ai1-springai/2026_11_27-ai1-create_table.sql` 为准。
 
 ## 1. 结论摘要
 
 | 项 | 结果 |
 |---|---|
-| 表数量 | **136** 张（AI 34、AI1 11、IM 17、Mall 49、Member 11、Pay 14） |
-| 建表脚本 | 9 个文件，2323 列，173 个二级索引（13 个唯一），41 个 `JSON` 列 |
-| 结构来源 | 78 张有本模块测试 DDL、58 张仅 Entity；28 张另有历史官方 DDL 可交叉核对 |
-| 初始化数据 | 只补基线缺失：菜单 22、字典类型 13、字典数据 66、必填配置行 11（其余模块为空脚本） |
-| 测试数据 | 42 张表、560 行，固定 ID，可清理可重放 |
-| 真实执行 | 已在 MySQL 8.4.9 专用库 `qdp-pro`（原名 `ruoyi_vue_pro_sql_test`）从空库安装通过，见 [validation-report.md](validation-report.md) |
-| 待确认项 | 33 列（长度或 JSON 形态缺少权威依据），逐列标注在 DDL 行尾 |
+| 表数量 | **128** 张（AI1 37、IM 17、Mall 49、Member 11、Pay 14） |
+| 建表脚本 | 8 个文件，2267 列，159 个二级索引 |
+| 结构来源 | 78 张有本模块测试 DDL、50 张仅 Entity；28 张另有历史官方 DDL 可交叉核对 |
+| 初始化数据 | 只补基线缺失：菜单 22、字典类型 13、字典数据 64、配置行 11（其余模块为空脚本） |
+| 测试数据 | 5 个模块，固定 ID，可清理可重放（详见 [test-data-design.md](test-data-design.md)，待按合并后重算） |
+| 真实执行 | 2026-11-27 已在 MySQL 8.4.9 专用库 `qdp-pro` 通过；AI 合并后尚未重跑，见 [validation-report.md](validation-report.md) |
+| 待确认项 | 27 列（长度或 JSON 形态缺少权威依据），逐列标注在 DDL 行尾 |
 
 ## 2. 文件清单
 
@@ -20,8 +22,7 @@
 
 | 模块 | 文件 | 表数 | 说明 |
 |---|---|---|---|
-| AI | `script/sql/ai/2026_11_27-ai-create_table.sql` | 34 | 含对话、绘画、音乐、视频、PPT、语音、OCR、ASR、漫剧 12 张表 |
-| AI1 | `script/sql/ai1-springai/2026_11_27-ai1-create_table.sql` | 11 | Provider / Model / MCP / Skill / 知识库 / Agent / 会话 |
+| AI1 | `script/sql/ai1-springai/2026_11_27-ai1-create_table.sql` | 37 | Agent / 会话 / 模型 / 知识库 / MCP / Skill / 图像 / 视频 / 音乐 / 写作 / PPT / OCR / ASR / 语音 / 思维导图 / 工作流 / 短剧 |
 | IM | `script/sql/im/2026_11_27-im-create_table.sql` | 17 | 私聊、群聊、好友、群申请、表情、RTC、频道、已读位点、敏感词 |
 | Mall | `script/sql/mall/2026_11_27-mall-product-create_table.sql` | 9 | 商品、SKU、分类、品牌、属性、评价、收藏、浏览记录 |
 | Mall | `script/sql/mall/2026_11_27-mall-promotion-create_table.sql` | 23 | 优惠券、秒杀、拼团、砍价、满减、积分商城、装修、客服 |
@@ -34,8 +35,7 @@
 
 | 模块 | 文件 | 条数 | 内容 |
 |---|---|---|---|
-| AI | `script/sql/ai/2026_11_27-ai-init_data.sql` | 99 | 缺 13 个字典类型 + 64 条字典数据 + 22 个菜单 / 按钮 |
-| AI1 | `script/sql/ai1-springai/2026_11_27-ai1-init_data.sql` | 0 | 空脚本，理由写在文件头 |
+| AI1 | `script/sql/ai1-springai/2026_11_27-ai1-init_data.sql` | 99 | 13 个字典类型 + 64 条字典数据 + 22 个菜单 / 按钮（含原 AI 创作页） |
 | IM | `script/sql/im/2026_11_27-im-init_data.sql` | 0 | 空脚本，理由写在文件头 |
 | Mall | `script/sql/mall/2026_11_27-mall-init_data.sql` | 2 | `trade_order_type=4` 字典 + `trade_config` 占位配置 |
 | Member | `script/sql/member/2026_11_27-member-init_data.sql` | 7 | 第 1–7 天签到规则占位配置 |
@@ -52,8 +52,7 @@
 | Mall | `script/sql/mall/2026_11_27-mall-test_data.sql` | 同上 |
 | Pay | `script/sql/pay/2026_11_27-pay-test_data.sql` | 同上 |
 | IM | `script/sql/im/2026_11_27-im-test_data.sql` | 同上 |
-| AI | `script/sql/ai/2026_11_27-ai-test_data.sql` | 同上 |
-| AI1 | `script/sql/ai1-springai/2026_11_27-ai1-test_data.sql` | 同上 |
+| AI1 | `script/sql/ai1-springai/2026_11_27-ai1-test_data.sql`（Agent / 会话 / 消息 3 张表） | 同上 |
 
 规模、固定 ID 区段、状态机约束见 [test-data-design.md](test-data-design.md)。
 
@@ -69,9 +68,9 @@
 
 | 文件 | 内容 |
 |---|---|
-| [table-inventory.md](table-inventory.md) | 136 张表逐表清单：DO、来源、字段数、主键、租户 / 审计 / 逻辑删除、索引、关联表、完整性 |
+| [table-inventory.md](table-inventory.md) | 128 张表逐表清单：DO、来源、字段数、主键、租户 / 审计 / 逻辑删除、索引、关联表、完整性 |
 | [schema-source-analysis.md](schema-source-analysis.md) | 每列的取值依据与判定规则（类型、长度、可空性、默认值、索引） |
-| [schema-diff-report.md](schema-diff-report.md) | Entity / 测试 DDL / 历史官方 DDL / 生成 DDL 的逐表差异与 33 个待确认列 |
+| [schema-diff-report.md](schema-diff-report.md) | Entity / 测试 DDL / 历史官方 DDL / 生成 DDL 的逐表差异与 27 个待确认列 |
 | [table-dependencies.md](table-dependencies.md) | 表间依赖、模块依赖、安装顺序验证、Mapper XML 引用的表 |
 | [test-data-design.md](test-data-design.md) | 测试数据规模、ID 区段、引用与状态规则、重置方式 |
 | [validation-report.md](validation-report.md) | 真实 MySQL 执行结果（结构、索引、数据、幂等、EXPLAIN、未执行项） |
@@ -97,20 +96,19 @@ quartz.sql
 member   create_table → init_data
 pay      create_table → init_data
 mall     product → promotion → trade → statistics → init_data
-ai       create_table → init_data
 ai1      create_table → init_data
 im       create_table → init_data
-[可选]   member → pay → mall → im → ai → ai1 的 test_data
+[可选]   member → pay → mall → im → ai1 的 test_data
 ```
 
-顺序依据：Mall 依赖 Member（会员）、Pay（支付单 / 钱包）、Promotion（优惠券），统计模块依赖商品 / 交易；AI / AI1 依赖 System 用户；IM 依赖 System 用户。Pay 的初始化数据只依赖自身表，因此放在 Member 之后、Mall 之前均可（脚本按上表顺序执行，已验证）。
+顺序依据：Mall 依赖 Member（会员）、Pay（支付单 / 钱包）、Promotion（优惠券），统计模块依赖商品 / 交易；AI1 依赖 System 用户；IM 依赖 System 用户。Pay 的初始化数据只依赖自身表，因此放在 Member 之后、Mall 之前均可（脚本按上表顺序执行，已验证）。
 
 ## 4. 结构判定规则（摘要）
 
 完整规则与逐列证据见 [schema-source-analysis.md](schema-source-analysis.md)。
 
 1. **来源优先级**：版本匹配的官方公开 SQL → 项目现有 MySQL SQL → 模块测试 `create_tables.sql` → DO / 父类 / MyBatis-Plus 注解 → Mapper / XML → Service / Controller / 测试 → 文档或备份 SQL。
-2. **租户字段**：以源码为准。`TenantDatabaseInterceptor#computeIgnoreTable` 只对带 `@TenantIgnore` 的实体跳过租户过滤，六个模块没有任何 DO 使用该注解，且 `yudao.tenant.ignore-tables` 为空 —— 因此 **136 张表全部带 `tenant_id BIGINT NOT NULL DEFAULT 0`**。部分模块 `pitfalls.md` 里「BaseDO 不拼租户条件」的说法与源码不符，未修改文档，仅在此记录。
+2. **租户字段**：以源码为准。`TenantDatabaseInterceptor#computeIgnoreTable` 只对带 `@TenantIgnore` 的实体跳过租户过滤，五个模块没有任何 DO 使用该注解，且 `yudao.tenant.ignore-tables` 为空 —— 因此 **128 张表全部带 `tenant_id BIGINT NOT NULL DEFAULT 0`**。部分模块 `pitfalls.md` 里「BaseDO 不拼租户条件」的说法与源码不符，未修改文档，仅在此记录。
 3. **主键**：`id BIGINT NOT NULL AUTO_INCREMENT`（MySQL 下 MyBatis-Plus `id-type: NONE` 会切换为 `AUTO`）。
 4. **审计与逻辑删除**：`creator` / `create_time` / `updater` / `update_time` / `deleted BIT(1) DEFAULT b'0'`，与 `BaseDO` + `DefaultDBFieldHandler` 一致。
 5. **类型**：`Long→BIGINT`、`Integer→INT`、`Boolean→BIT(1)`、`LocalDateTime→DATETIME`、`LocalDate→DATE`、`LocalTime→TIME`、`Double→DOUBLE`；H2 的 `tinyint/bigint/number` 统一为 `INT`；`varchar(65535)` 在 utf8mb4 下非法，改 `MEDIUMTEXT`。
@@ -121,10 +119,10 @@ im       create_table → init_data
 
 ## 5. 待确认项
 
-共 **33 列**，全部在 DDL 行尾与 [schema-diff-report.md](schema-diff-report.md) 第 4 节列出，主要是两类：
+共 **27 列**，全部在 DDL 行尾与 [schema-diff-report.md](schema-diff-report.md) 第 4 节列出，主要是两类：
 
-- **长文本 / 列表长度无权威依据**：`ai_chat_conversation.system_message`、`ai_chat_message.reasoning_content/segment_ids`、`ai_drama_script.source_material/worldbuilding`、`ai_drama_storyboard.source_text/scene_text`、`ai_workflow.graph`、`promotion_diy_page/template.property`、`promotion_*_product_scope_values`、`promotion_seckill_*_config_ids`、`trade_after_sale` 的 5 个文本列、运费模板 `area_ids`、自提点 `verify_user_ids`、`trade_order.user_remark/logistics_no/give_coupon_ids`；
-- **文件名等外部输入**：`ai_asr.file_name`、`ai_ocr.file_name`、`promotion_article.author`、`promotion_banner.memo`。
+- **长文本 / 列表长度无权威依据**：`ai1_drama_script.source_material/worldbuilding`、`ai1_drama_storyboard.source_text/scene_text`、`ai1_workflow.graph`、`promotion_diy_page/template.property`、`promotion_*_product_scope_values`、`promotion_seckill_*_config_ids`、`trade_after_sale` 的 5 个文本列、运费模板 `area_ids`、自提点 `verify_user_ids`、`trade_order.user_remark/logistics_no/give_coupon_ids`；
+- **文件名等外部输入**：`ai1_asr.file_name`、`ai1_ocr.file_name`、`promotion_article.author`、`promotion_banner.memo`。
 
 处理方式：给出可用取值（`VARCHAR(255/500/1000)` 或 `MEDIUMTEXT`），并在注释标注「待确认」，不静默当作确定结论。上线前如拿到官方 DDL 或业务确认，改 `tools/sql-generator/spec/ddl.json` 后重新生成即可。
 
@@ -132,13 +130,13 @@ im       create_table → init_data
 
 | 事项 | 说明 | 处理 |
 |---|---|---|
-| 模块文档表数量过期 | `docs/README.md` 仍写 pay 9、mall 12、ai 14 等；实际为 pay 14、mall 49、ai 34 | 未改动原文档，以 [table-inventory.md](table-inventory.md) 为准 |
-| `pitfalls.md` 租户说法矛盾 | ai / member / mall 的 `pitfalls.md` 称 BaseDO 不会拼租户条件，im 的称会；源码支持后者 | 以源码为准，136 张表都建 `tenant_id`；文档未改 |
+| 模块文档表数量过期 | `docs/README.md` 已按合并后更新；表数口径以 [table-inventory.md](table-inventory.md) 为准（pay 14、mall 49、ai1 37） | 未改动原文档，以 [table-inventory.md](table-inventory.md) 为准 |
+| `pitfalls.md` 租户说法矛盾 | member / mall 的 `pitfalls.md` 称 BaseDO 不会拼租户条件，im 的称会；源码支持后者 | 以源码为准，128 张表都建 `tenant_id`；文档未改 |
 | `promotion_seckill_product` 回读隐患 | DO 的 `configIds` 用了 `LongListTypeHandler`，但 `@TableName` 未开 `autoResultMap`，查询回读可能拿不到列表 | 属既有代码问题，本次未修改；DDL 仍按字符串列建 |
 | `../../backend/sql/mall.sql` | 14 MB 的旧 PHP / webman 数据库导出（`webdatabase`），表名与本项目无关；`backend/sql/mall_backup.sql` 不存在 | 未使用、未覆盖任何结构 |
 | 建表脚本不可重复执行 | 严格 `CREATE TABLE`（无 `IF NOT EXISTS`），重复执行报「表已存在」 | 有意为之，避免静默复用结构不一致的旧表；重建请重建测试库 |
-| 单元测试 / 启动检查 | H2 测试基础设施缺 sequence 与 ResultMap；`yudao-server` 未装配六个模块 | 在 [validation-report.md](validation-report.md) 标注「未执行 / 失败原因」，未伪造通过 |
-| `script/**`、`docs/**` 曾整体被 `.gitignore` 忽略 | 会导致脚本与文档不进入版本库 | 已移除这两条规则并纳入版本控制；`script/docker-compose/.env` 仍由该目录的 `.gitignore` 忽略 |
+| 单元测试 / 启动检查 | H2 测试基础设施缺 sequence 与 ResultMap；五个模块已在 `yudao-server` 装配 | 在 [validation-report.md](validation-report.md) 标注「未执行 / 失败原因」，未伪造通过 |
+| `script/sql/**`、`tools/**` 仍被 `.gitignore` 忽略 | SQL 与生成工具不会进入版本库；`docs/**` 已纳入 | 需要共享时调整 `.gitignore`；`script/docker-compose/.env` 仍由该目录的 `.gitignore` 忽略 |
 
 ## 7. 工具（`tools/sql-generator`）
 

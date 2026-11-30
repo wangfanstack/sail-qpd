@@ -3,7 +3,7 @@
 帆快速开发平台后端。基于 [ruoyi-vue-pro](https://github.com/YunaiV/ruoyi-vue-pro)（芋道源码）脚手架二次演化的**单体多模块 Maven 工程**（非微服务、无 Spring Cloud），以「系统管理 + 基础设施」两个模块为底座，业务模块按需引入。
 
 - 包名与 groupId：`cn.sailstack`（模块代码在 `cn.sailstack.module.*`，框架代码在 `cn.sailstack.framework.*`）
-- 版本：`${revision}` = `2026.09-SNAPSHOT`，由 flatten-maven-plugin 统一管理，模块版本不改写
+- 版本：`${revision}` = `2026.11-SNAPSHOT`，由 flatten-maven-plugin 统一管理，模块版本不改写
 - 多租户默认开启（`yudao.tenant.enable: true`）
 - AI 辅助开发规范见下文 [Skill 知识体系](#-skill-知识体系)；排查实现时以 `yudao-module-system` 的 dept / user 域为标准参考样例
 
@@ -31,15 +31,13 @@ yudao-server                  启动模块（打包产物 yudao-server.jar）
 ├─ yudao-module-pay            支付
 ├─ yudao-module-mall           商城（product / trade / promotion / statistics 子模块）
 ├─ yudao-module-im             即时通讯
-├─ yudao-module-ai             AI 大模型
-├─ yudao-module-ai1-springai   AI Agent
+├─ yudao-module-ai1-springai   AI（Agent 编排 + 模型 / 知识库 / 图像 / 视频 / 音乐 / 写作 / PPT / 语音 / 漫剧）
 ├─ yudao-framework             yudao-common + 14 个 starter（mybatis、redis、web、security、websocket、monitor、
 │                              protection、job、mq、excel、biz-tenant、biz-data-permission、biz-ip、test）
 └─ yudao-dependencies          BOM，统一依赖版本
 ```
 
-- **已引入**：`yudao-server/pom.xml` 只依赖 system、infra。
-- **已构建、未引入**：member、pay、mall、im、ai、ai1 参与构建，代码在仓库中；使用前需先在 `yudao-server/pom.xml` 中引入。
+- **已引入**：`yudao-server/pom.xml` 依赖 system、infra、member、pay、mall（product / promotion / trade / statistics）、im、ai1-springai。
 - **保持注释**：根 `pom.xml` 中 bpm / report / mp / crm / erp / iot / mes / wms / hrm / fms / pms / oa 保持注释停用（目录不存在），不要随意重新启用。
 
 ## 模块内部分层约定

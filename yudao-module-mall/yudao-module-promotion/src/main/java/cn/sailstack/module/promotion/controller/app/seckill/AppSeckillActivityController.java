@@ -55,11 +55,11 @@ public class AppSeckillActivityController {
      * {@link AppSeckillActivityNowRespVO} 缓存，通过它异步刷新 {@link #getNowSeckillActivity()} 所要的首页数据
      */
     private final LoadingCache<String, AppSeckillActivityNowRespVO> nowSeckillActivityCache = buildAsyncReloadingCache(Duration.ofSeconds(10L),
-            new CacheLoader<>() {
+            new CacheLoader<String, AppSeckillActivityNowRespVO>() {
 
                 @Override
                 public AppSeckillActivityNowRespVO load(String key) {
-                    return getNowSeckillActivity0();
+                     return getNowSeckillActivity0();
                 }
 
             });

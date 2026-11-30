@@ -326,7 +326,7 @@
   - yudao-module-mes、oa: 调用 DictDataApi
   - yudao-module-hrm、oa、pms: 调用 NotifyMessageSendApi
   - yudao-module-crm、hrm: 调用 OperateLogApi
-  - yudao-module-ai、ai1、crm、erp、fms、hrm、im、mes、oa、pms、wms: 调用 AdminUserApi、DeptApi 等基础查询 API
+  - yudao-module-ai1、crm、erp、fms、hrm、im、mes、oa、pms、wms: 调用 AdminUserApi、DeptApi 等基础查询 API
 
 ## 对外暴露的 API
 

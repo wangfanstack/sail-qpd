@@ -1,6 +1,6 @@
 package cn.sailstack.module.im.service.group;
 
-import cn.sailstack.framework.common.util.spring.SpringUtils;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.exception.ServiceException;
 import cn.sailstack.framework.test.core.ut.BaseMockitoUnitTest;
@@ -161,8 +161,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testUpdateGroup_notOwner() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             // 准备：当前用户不是群主
@@ -183,8 +183,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testUpdateGroup_success() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             // 准备
@@ -211,8 +211,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testUpdateGroup_joinApprovalChanged() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             // 准备
@@ -238,8 +238,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testUpdateGroup_joinApprovalSame() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             // 准备
@@ -265,8 +265,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testDissolveGroup_success() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             // 准备
@@ -292,8 +292,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testDissolveGroup_banned_success() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             // 准备：已封禁但未解散的群，群主仍可解散
@@ -313,8 +313,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testDissolveGroupByManager_success() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             // 准备：管理员解散封禁群，不要求管理员是群主
@@ -335,8 +335,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testDissolveGroup_notOwner() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(99L)
@@ -353,8 +353,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testInviteGroupMember_success() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             // 准备：群存在 + joinApproval=false（自由进群） + 当前用户是群主
@@ -403,8 +403,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testInviteGroupMember_approval_normalRoutesToApproval() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             // 准备：joinApproval=true，开启审批；普通成员邀请走审批，落 group_request
@@ -445,8 +445,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testInviteGroupMember_approval_ownerBypassesApproval() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             // 准备：joinApproval=true，但邀请人是群主；视同已审批，直进群
@@ -487,8 +487,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testInviteGroupMember_notFriend() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(1L)
@@ -516,8 +516,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testInviteGroupMember_memberExceed() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             // 准备：群 10 已有 499 人（逼近 MAX_GROUP_MEMBER=500），再邀请 2 人 → 501 超限
@@ -553,8 +553,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testInviteGroupMember_skipsMembersAlreadyInGroup() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             // 准备
@@ -586,8 +586,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testQuitGroup_ownerCannotQuit() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(1L)
@@ -602,8 +602,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testQuitGroup_success() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(99L)
@@ -622,8 +622,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testQuitGroup_bannedGroupAllowed() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(99L)
@@ -641,8 +641,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testRemoveGroupMember_cannotRemoveSelf() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(1L)
@@ -664,8 +664,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testRemoveGroupMember_success() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(1L)
@@ -700,8 +700,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testRemoveGroupMember_adminCannotRemoveAdmin() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(99L)
@@ -730,8 +730,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testRemoveGroupMember_ownerCannotBeRemoved() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(99L)
@@ -758,8 +758,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testRemoveGroupMember_skipInactiveTargets() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(1L)
@@ -795,8 +795,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testAddGroupAdmin_success() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(1L)
@@ -826,8 +826,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testAddGroupAdmin_exceedsLimit() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(1L)
@@ -853,8 +853,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testAddGroupAdmin_targetIsOwner() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(1L)
@@ -876,8 +876,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testAddGroupAdmin_idempotentSkipWhenAlreadyAdmin() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(1L)
@@ -903,8 +903,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testRemoveGroupAdmin_success() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(1L)
@@ -930,8 +930,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testRemoveGroupAdmin_idempotentSkipWhenAlreadyMember() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(1L)
@@ -956,8 +956,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testTransferGroupOwner_success() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(1L)
@@ -991,8 +991,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testTransferGroupOwner_toSelf() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(1L)
@@ -1012,8 +1012,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testTransferGroupOwner_notOwner() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(99L)
@@ -1034,8 +1034,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testBanGroup_dissolved() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).status(CommonStatusEnum.DISABLE.getStatus()).build();
@@ -1054,8 +1054,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testBanGroup_alreadyBannedSkip() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).banned(true)
@@ -1076,8 +1076,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testMuteMember_normalCannotMuteAdmin() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).status(CommonStatusEnum.ENABLE.getStatus()).build();
@@ -1104,8 +1104,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testValidateGroupExists_notExists() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             when(groupMapper.selectById(10L)).thenReturn(null);
@@ -1118,8 +1118,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testValidateGroupExists_banned() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L).banned(true)
@@ -1134,8 +1134,8 @@ public class ImGroupServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testValidateGroupExists_dissolved() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImGroupServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImGroupServiceImpl.class)))
                     .thenReturn(groupService);
 
             ImGroupDO group = ImGroupDO.builder().id(10L)

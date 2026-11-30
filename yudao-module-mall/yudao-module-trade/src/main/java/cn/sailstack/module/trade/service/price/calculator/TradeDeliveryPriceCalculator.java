@@ -184,7 +184,7 @@ public class TradeDeliveryPriceCalculator implements TradePriceCalculator {
         // 2. 分摊快递费用到 SKU. 退费的时候，可能按照 SKU 考虑退费金额
         int remainPrice = deliveryPrice;
         for (int i = 0; i < orderItems.size(); i++) {
-            TradePriceCalculateRespBO.OrderItem item = orderItems.get(i);
+            OrderItem item = orderItems.get(i);
             int partPrice;
             double chargeValue = getChargeValue(item, chargeMode);
             if (i < orderItems.size() - 1) { // 减一的原因，是因为拆分时，如果按照比例，可能会出现.所以最后一个，使用反减

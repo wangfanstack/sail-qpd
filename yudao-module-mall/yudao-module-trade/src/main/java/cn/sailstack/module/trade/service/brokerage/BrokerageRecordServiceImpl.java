@@ -3,7 +3,7 @@ package cn.sailstack.module.trade.service.brokerage;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.util.*;
-import cn.sailstack.framework.common.util.spring.SpringUtils;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.pojo.PageResult;
 import cn.sailstack.framework.common.util.number.MoneyUtils;
 import cn.sailstack.framework.mybatis.core.util.MyBatisUtils;
@@ -369,7 +369,7 @@ public class BrokerageRecordServiceImpl implements BrokerageRecordService {
      * @return 自己
      */
     private BrokerageRecordServiceImpl getSelf() {
-        return SpringUtils.getBean(getClass());
+        return SpringUtil.getBean(getClass());
     }
 
 }

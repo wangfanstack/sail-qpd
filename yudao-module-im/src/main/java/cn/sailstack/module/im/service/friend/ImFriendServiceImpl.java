@@ -2,7 +2,7 @@ package cn.sailstack.module.im.service.friend;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.BooleanUtil;
-import cn.sailstack.framework.common.util.spring.SpringUtils;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.pojo.PageResult;
 import cn.sailstack.module.im.controller.admin.friend.vo.ImFriendUpdateReqVO;
@@ -90,7 +90,7 @@ public class ImFriendServiceImpl implements ImFriendService {
     }
 
     private ImFriendService getSelf() {
-        return SpringUtils.getBean(getClass());
+        return SpringUtil.getBean(getClass());
     }
 
     @Override

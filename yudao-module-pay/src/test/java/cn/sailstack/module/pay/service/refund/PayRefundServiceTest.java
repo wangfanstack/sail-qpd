@@ -1,6 +1,6 @@
 package cn.sailstack.module.pay.service.refund;
 
-import cn.sailstack.framework.common.util.spring.SpringUtils;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.exception.ServiceException;
 import cn.sailstack.framework.common.pojo.PageResult;
 import cn.sailstack.framework.test.core.ut.BaseDbAndRedisUnitTest;
@@ -737,8 +737,8 @@ public class PayRefundServiceTest extends BaseDbAndRedisUnitTest {
     @Test // 调用 unifiedRefund 接口返回存在渠道错误，通知时发生状态竞争，但退款单仍是待退款
     public void testCreateRefund_channelErrorWhenConcurrentWaiting() {
         PayRefundServiceImpl payRefundServiceImpl = mock(PayRefundServiceImpl.class);
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(PayRefundServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(PayRefundServiceImpl.class)))
                     .thenReturn(payRefundServiceImpl);
             doThrow(exception(REFUND_STATUS_IS_NOT_WAITING))
                     .when(payRefundServiceImpl).notifyRefund(any(PayChannelDO.class), any(), any());
@@ -1273,8 +1273,8 @@ public class PayRefundServiceTest extends BaseDbAndRedisUnitTest {
     @Test
     public void testCreateRefund_invokeSuccess() {
         PayRefundServiceImpl payRefundServiceImpl = mock(PayRefundServiceImpl.class);
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(PayRefundServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(PayRefundServiceImpl.class)))
                     .thenReturn(payRefundServiceImpl);
 
             // 准备参数
@@ -1329,8 +1329,8 @@ public class PayRefundServiceTest extends BaseDbAndRedisUnitTest {
     @Test
     public void testNotifyRefund() {
         PayRefundServiceImpl payRefundServiceImpl = mock(PayRefundServiceImpl.class);
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(PayRefundServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(PayRefundServiceImpl.class)))
                     .thenReturn(payRefundServiceImpl);
 
             // 准备参数
@@ -1542,8 +1542,8 @@ public class PayRefundServiceTest extends BaseDbAndRedisUnitTest {
 
     private int testSyncRefund_waitingOrSuccessOrFailure(Integer status) {
         PayRefundServiceImpl payRefundServiceImpl = mock(PayRefundServiceImpl.class);
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(PayRefundServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(PayRefundServiceImpl.class)))
                     .thenReturn(payRefundServiceImpl);
 
             // 准备参数

@@ -3,7 +3,7 @@ package cn.sailstack.module.pay.service.refund;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.sailstack.framework.common.util.spring.SpringUtils;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.exception.ServiceException;
 import cn.sailstack.framework.common.pojo.PageResult;
 import cn.sailstack.framework.common.util.date.DateUtils;
@@ -466,7 +466,7 @@ public class PayRefundServiceImpl implements PayRefundService {
                 PayRefundStatusEnum.WAITING.getStatus()) > 0) {
             throw exception(REFUND_HAS_REFUNDING);
         }
-        PayRefundDO refund = refundMapper.selectByAppIdAndMerchantRefundId(appId, reqDTO.getMerchantRefundId());
+        PayRefundDO refund = refundMapper.selectLatestByAppIdAndMerchantRefundId(appId, reqDTO.getMerchantRefundId());
         if (refund == null) {
             return null;
         }
@@ -707,7 +707,7 @@ public class PayRefundServiceImpl implements PayRefundService {
      * @return 自己
      */
     private PayRefundServiceImpl getSelf() {
-        return SpringUtils.getBean(getClass());
+        return SpringUtil.getBean(getClass());
     }
 
 }

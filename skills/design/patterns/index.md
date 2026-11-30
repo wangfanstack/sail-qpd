@@ -7,7 +7,7 @@
 #### 工厂模式
 
 - **文件**：[factory-pattern.md](./factory-pattern.md)
-- **适用模块**：system、infra、pay、ai
+- **适用模块**：system、infra、pay、ai1
 - **描述**：创建对象实例的工厂接口，支持多类型扩展
 
 ### 行为型模式
@@ -21,7 +21,7 @@
 #### 策略模式
 
 - **文件**：[strategy-pattern.md](./strategy-pattern.md)
-- **适用模块**：system、infra、pay、ai
+- **适用模块**：system、infra、pay、ai1
 - **描述**：封装可互换的算法族
 
 ## 模式选择指南

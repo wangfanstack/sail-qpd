@@ -21,7 +21,6 @@ references:
       pay: docs/modules/pay/code-patterns.md
       member: docs/modules/member/code-patterns.md
       mall: docs/modules/mall/code-patterns.md
-      ai: docs/modules/ai/code-patterns.md
       ai1: docs/modules/ai1/code-patterns.md
       im: docs/modules/im/code-patterns.md
   usage_hint: "使用时请在提示词中指定模块名，如：'目标模块：system'"

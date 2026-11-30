@@ -1,6 +1,6 @@
 package cn.sailstack.module.im.service.websocket;
 
-import cn.sailstack.framework.common.util.spring.SpringUtils;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.enums.UserTypeEnum;
 import cn.sailstack.module.im.service.websocket.notification.ImNotificationWebSocketDTO;
 import cn.sailstack.module.infra.api.websocket.WebSocketSenderApi;
@@ -110,7 +110,7 @@ public class ImWebSocketServiceImpl implements ImWebSocketService {
      * 获得自身的代理对象，解决 @Async AOP 代理问题
      */
     private ImWebSocketServiceImpl getSelf() {
-        return SpringUtils.getBean(getClass());
+        return SpringUtil.getBean(getClass());
     }
 
 }

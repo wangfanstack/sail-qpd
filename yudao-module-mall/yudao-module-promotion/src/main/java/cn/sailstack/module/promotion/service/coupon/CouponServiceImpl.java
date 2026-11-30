@@ -6,9 +6,9 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.pojo.PageResult;
 import cn.sailstack.framework.common.util.date.LocalDateTimeUtils;
-import cn.sailstack.framework.common.util.spring.SpringUtils;
 import cn.sailstack.module.member.api.user.MemberUserApi;
 import cn.sailstack.module.member.api.user.dto.MemberUserRespDTO;
 import cn.sailstack.module.promotion.controller.admin.coupon.vo.coupon.CouponPageReqVO;
@@ -422,7 +422,7 @@ public class CouponServiceImpl implements CouponService {
      * @return 自己
      */
     private CouponServiceImpl getSelf() {
-        return SpringUtils.getBean(getClass());
+        return SpringUtil.getBean(getClass());
     }
 
 }

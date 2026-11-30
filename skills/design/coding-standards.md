@@ -57,7 +57,7 @@
 | DTO | `XxxRespDTO`、`XxxCreateReqDTO` | `api/{域}/dto` | 跨模块传输；只包含该边界需要的数据，不暴露数据库细节 |
 | VO | `XxxSaveReqVO`、`XxxPageReqVO`、`XxxListReqVO`、`XxxRespVO`、`XxxSimpleRespVO` | `controller/{端}/{域}/vo` | 接口请求、响应与展示；不承载业务逻辑，不直接返回 DO；新增与修改合并为 `SaveReqVO`，分页请求 `extends PageParam`，下拉用 `SimpleRespVO` |
 | Query | `XxxQuery` | 按需（Service / Mapper 就近） | 封装模块内部多个或语义明确的查询条件，不以 `Map` 代替；与 `PageReqVO` / `ListReqVO` 并存，**禁止把现有查询请求 VO 批量改名为 Query** |
-| BO | `XxxBO` | 按需（`service/{域}/bo`） | 仅在存在独立业务含义或行为时引入，不把普通数据载体命名为 BO；mall/trade、statistics、ai 模块有使用 |
+| BO | `XxxBO` | 按需（`service/{域}/bo`） | 仅在存在独立业务含义或行为时引入，不把普通数据载体命名为 BO；mall/trade、statistics、ai1 模块有使用 |
 | AO | — | — | 不强制引入，当前仓库未使用 |
 
 - 对象转换统一通过 `XxxConvert`（见「六、对象转换」）。
@@ -96,7 +96,7 @@ job/、mq/、util/  定时任务、消息、工具（按需）
 ## 五、工具库
 
 - 新增代码的**第三方工具库只用 Guava（`com.google.common.*`）与 Commons Lang3（`org.apache.commons.lang3.*`）**。
-- 不新增 Hutool 依赖与 `cn.hutool.*` 引用；既有 ai、im 等模块的 Hutool 用法保持不变。
+- 不新增 Hutool 依赖与 `cn.hutool.*` 引用；既有 ai1、im 等模块的 Hutool 用法保持不变。
 - 项目自带的 `cn.sailstack.framework.common.util.*`（`BeanUtils`、`CollectionUtils`、`MapUtils`、`DateUtils` 等）正常使用。其中 `BeanUtils` 基于 Spring `BeanUtils` 实现，不是 Hutool。
 - 第三方 SDK 自带的工具类不受本约束。
 

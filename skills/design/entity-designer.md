@@ -131,7 +131,6 @@
 | `pay` | `pay` |
 | `member` | `member` |
 | `product` / `trade` / `promotion` | `mall` 的子模块 |
-| `ai` | `ai` |
 | `im` | `im` |
 | `ai1` | `ai1` |
 

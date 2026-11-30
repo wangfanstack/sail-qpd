@@ -1,7 +1,7 @@
 package cn.sailstack.module.im.service.websocket;
 
 import cn.hutool.core.collection.ListUtil;
-import cn.sailstack.framework.common.util.spring.SpringUtils;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.enums.UserTypeEnum;
 import cn.sailstack.framework.test.core.ut.BaseMockitoUnitTest;
 import cn.sailstack.module.im.enums.ImContentTypeEnum;
@@ -52,8 +52,8 @@ public class ImWebSocketServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testSendNotificationAsync_private_noTransactionSendsImmediately() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImWebSocketServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImWebSocketServiceImpl.class)))
                     .thenReturn(imWebSocketService);
 
             // 准备
@@ -74,8 +74,8 @@ public class ImWebSocketServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testSendNotificationAsync_private_inTransactionDeferredUntilCommit() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImWebSocketServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImWebSocketServiceImpl.class)))
                     .thenReturn(imWebSocketService);
 
             // 准备：开启事务同步
@@ -112,8 +112,8 @@ public class ImWebSocketServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testSendNotificationAsync_group_fanOutToAllUsers() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImWebSocketServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImWebSocketServiceImpl.class)))
                     .thenReturn(imWebSocketService);
 
             ImGroupMessageNotification dto = new ImGroupMessageNotification();
@@ -141,8 +141,8 @@ public class ImWebSocketServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testSendNotificationAsync_group_senderExceptionDoesNotBreakOthers() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImWebSocketServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImWebSocketServiceImpl.class)))
                     .thenReturn(imWebSocketService);
 
             ImGroupMessageNotification dto = new ImGroupMessageNotification();
@@ -197,8 +197,8 @@ public class ImWebSocketServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testSendNotificationAsync_private_exceptionSwallowed() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImWebSocketServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImWebSocketServiceImpl.class)))
                     .thenReturn(imWebSocketService);
 
             // 准备：sender 抛异常
@@ -217,8 +217,8 @@ public class ImWebSocketServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testSendNotificationAsync_group_singleUserDefaultOverload() {
-        try (MockedStatic<SpringUtils> springUtilMockedStatic = mockStatic(SpringUtils.class)) {
-            springUtilMockedStatic.when(() -> SpringUtils.getBean(eq(ImWebSocketServiceImpl.class)))
+        try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
+            springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(ImWebSocketServiceImpl.class)))
                     .thenReturn(imWebSocketService);
 
             ImGroupMessageNotification dto = new ImGroupMessageNotification();

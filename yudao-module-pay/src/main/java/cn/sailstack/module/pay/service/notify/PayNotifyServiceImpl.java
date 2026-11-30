@@ -3,7 +3,7 @@ package cn.sailstack.module.pay.service.notify;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.exceptions.ExceptionUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.sailstack.framework.common.util.spring.SpringUtils;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.http.HttpResponse;
 import cn.hutool.http.HttpUtil;
 import cn.sailstack.framework.common.pojo.CommonResult;
@@ -319,7 +319,7 @@ public class PayNotifyServiceImpl implements PayNotifyService {
      * @return 自己
      */
     private PayNotifyServiceImpl getSelf() {
-        return SpringUtils.getBean(getClass());
+        return SpringUtil.getBean(getClass());
     }
 
 }

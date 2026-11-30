@@ -17,16 +17,15 @@
 |-----|------|---------|------|--------|--------|---------|
 | **system** | 系统管理 | 用户、角色、权限、部门、租户、字典 | 已引入 | 14 | 18 | [system/](modules/system/README.md) |
 | **infra** | 基础设施 | 文件、配置、定时任务、日志、代码生成 | 已引入 | 8 | 12 | [infra/](modules/infra/README.md) |
-| **pay** | 支付 | 订单、退款、钱包、转账、渠道、通知、APP 端支付 | 已构建，未引入 | 9 | 13 | [pay/](modules/pay/README.md) |
-| **member** | 会员 | 用户、等级、积分、签到、地址、标签、APP 端接口 | 已构建，未引入 | 9 | 13 | [member/](modules/member/README.md) |
-| **mall** | 商城 | 商品(SPU/SKU)、订单、促销、客服、装修、统计 | 已构建，未引入 | 28 | 32 | [mall/](modules/mall/README.md) |
-| **ai** | AI | 对话、图像、模型、知识库、音乐、写作、请求日志、思考档位、Token 用量统计 | 已构建，未引入 | 9 | 13 | [ai/](modules/ai/README.md) |
-| **im** | 即时通讯 | 单聊、群聊、消息收发、撤回、已读、RTC 通话、表情、频道 | 已构建，未引入 | 7 | 11 | [im/](modules/im/README.md) |
-| **ai1** | AI Agent (Spring AI) | Agent 编排、流式会话、知识库 RAG、MCP、SKILL、长期记忆、工作台统计 | 已构建，未引入 | 8 | 12 | [ai1/](modules/ai1/README.md) |
+| **pay** | 支付 | 订单、退款、钱包、转账、渠道、通知、APP 端支付 | 已引入 | 9 | 13 | [pay/](modules/pay/README.md) |
+| **member** | 会员 | 用户、等级、积分、签到、地址、标签、APP 端接口 | 已引入 | 9 | 13 | [member/](modules/member/README.md) |
+| **mall** | 商城 | 商品(SPU/SKU)、订单、促销、客服、装修、统计 | 已引入 | 28 | 32 | [mall/](modules/mall/README.md) |
+| **im** | 即时通讯 | 单聊、群聊、消息收发、撤回、已读、RTC 通话、表情、频道 | 已引入 | 7 | 11 | [im/](modules/im/README.md) |
+| **ai1** | AI（Agent + 创作） | Agent 编排、模型供应商、知识库 RAG、MCP、SKILL、长期记忆、图像/视频/音乐/写作/PPT/语音/漫剧 | 已引入 | 12 | 12 | [ai1/](modules/ai1/README.md) |
 
-**合计: 8 个模块 / 124 个文档文件**
+**合计: 7 个模块 / 111 个文档文件**
 
-> 状态说明：「已引入」指 `yudao-server/pom.xml` 已依赖该模块；「已构建，未引入」指模块在根 `pom.xml` 中参与构建、代码在仓库中，但 `yudao-server` 尚未依赖，使用前需先在 `yudao-server/pom.xml` 中引入。
+> 以上模块均由 `yudao-server/pom.xml` 依赖。原 `yudao-module-ai` 已并入 `yudao-module-ai1-springai`，其历史文档归档于 `docs/_deprecated/ai/`，不再维护。
 
 ## 模块依赖关系
 
@@ -44,14 +43,11 @@ system (系统管理) ← 几乎所有模块都依赖
   ├── mall (商城)
   │   └── 依赖: system, member, pay, infra + 内部子模块 (product/trade/promotion/statistics)
   │
-  ├── ai (AI)
-  │   └── 依赖: system (用户), infra (文件), Spring AI
-  │
   ├── im (即时通讯)
   │   └── 依赖: system (用户), infra (文件)
   │
-  └── ai1 (AI Agent-Spring AI)
-      └── 依赖: system (用户), infra (文件), Spring AI (OpenAI 兼容) + Milvus + MCP SDK
+  └── ai1 (AI Agent + 创作)
+      └── 依赖: system (用户), infra (文件), Spring AI
 ```
 
 ## 数据模型统计
@@ -63,13 +59,13 @@ system (系统管理) ← 几乎所有模块都依赖
 | pay | 9 | pay_order, pay_refund, pay_wallet, pay_channel |
 | member | 11 | member_user, member_level, member_point |
 | mall | 12 | product_spu, product_sku, trade_order, promotion_coupon |
-| ai | 14 | ai_model, ai_chat_message, ai_image, ai_knowledge |
 | im | 16 | im_private_message, im_group, im_friend, im_channel, im_rtc_call |
-| ai1 | 11 | ai1_agent, ai1_session, ai1_session_message, ai1_provider, ai1_model, ai1_knowledge_base |
+| ai1 | 37 | ai1_agent, ai1_session, ai1_model_provider, ai1_knowledge, ai1_image, ai1_ppt |
 
 ## 已知偏差
 
 - infra：`api-demo.md` 对应的示例 Controller 已不在仓库中；`download`（下载任务、下载日志）尚无对应文档。
+- ai1：文档已按合并后的 37 张表与 `/ai1/*` 接口重写；原 ai 模块文档归档于 `docs/_deprecated/ai/`，不再维护。
 - 其余模块文档生成于模块代码调整之前，接口细节以仓库代码为准。
 
 ## 维护方式

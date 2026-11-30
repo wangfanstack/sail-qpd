@@ -17,7 +17,6 @@ references:
       pay: docs/modules/pay/code-patterns.md
       member: docs/modules/member/code-patterns.md
       mall: docs/modules/mall/code-patterns.md
-      ai: docs/modules/ai/code-patterns.md
       ai1: docs/modules/ai1/code-patterns.md
       im: docs/modules/im/code-patterns.md
   patterns:
@@ -80,7 +79,7 @@ references:
 - 技术栈：Spring Boot 3.x、MyBatis-Plus、OpenAPI 3（Swagger v3）等
 
 ### 目标模块
-- 模块名称：{模块名称，如 system/infra/ai/mall}
+- 模块名称：{模块名称，如 system/infra/ai1/mall}
 - 模块路径：yudao-module-{模块}
 - Skill 文档：docs/modules/{模块}/code-patterns.md
 
@@ -341,9 +340,9 @@ case XX_YUN: return new XxYunSmsClient(properties);
 ## 上下文
 
 ### 目标模块
-- 模块名称：ai
-- 模块路径：yudao-module-ai
-- Skill 文档：docs/modules/ai/code-patterns.md
+- 模块名称：ai1
+- 模块路径：yudao-module-ai1-springai
+- Skill 文档：docs/modules/ai1/code-patterns.md
 
 ### 扩展需求
 - 扩展类型：平台扩展
@@ -381,7 +380,7 @@ case XX_YUN: return new XxYunSmsClient(properties);
 
 ```java
 // 文件：enums/model/AiPlatformEnum.java（修改）
-// 说明：添加 XX 平台。platform 值与枚举名一致（全大写），会持久化到 ai_api_key、ai_model 的 platform 字段
+// 说明：添加 XX 平台。platform 值与枚举名一致（全大写），会持久化到 ai1_model_provider、ai1_model 的 platform 字段
 
 XX("XX", "XX 云"), // 新增
 ```
@@ -390,9 +389,9 @@ XX("XX", "XX 云"), // 新增
 // 文件：framework/ai/core/model/xx/XxChatModel.java
 // 说明：XX 云对话模型，兼容 OpenAI 接口，复用 OpenAiChatModel
 
-package cn.sailstack.module.ai.framework.ai.core.model.xx;
+package cn.sailstack.module.ai1.framework.ai.core.model.xx;
 
-import cn.sailstack.module.ai.framework.ai.core.model.openai.OpenAiDelegateChatModel;
+import cn.sailstack.module.ai1.framework.ai.core.model.openai.OpenAiDelegateChatModel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.model.ChatModel;
 
@@ -412,7 +411,7 @@ public class XxChatModel extends OpenAiDelegateChatModel {
 
 ```java
 // 文件：framework/ai/config/YudaoAiProperties.java（修改）
-// 说明：添加 XX 云提供方，对应配置项 yudao.ai.xx.chat.*
+// 说明：添加 XX 云提供方，对应配置项 yudao.ai1.xx.chat.*
 
 /**
  * XX 云
@@ -422,10 +421,10 @@ private ChatProvider xx;
 
 ```java
 // 文件：framework/ai/config/AiAutoConfiguration.java（修改）
-// 说明：添加 XX 云默认模型 Bean（yudao.ai.xx.chat.enable=true 时生效）与构建方法
+// 说明：添加 XX 云默认模型 Bean（yudao.ai1.xx.chat.enable=true 时生效）与构建方法
 
 @Bean
-@ConditionalOnProperty(value = "yudao.ai.xx.chat.enable", havingValue = "true")
+@ConditionalOnProperty(value = "yudao.ai1.xx.chat.enable", havingValue = "true")
 public XxChatModel xxChatClient(YudaoAiProperties yudaoAiProperties) {
     YudaoAiProperties.Chat properties = yudaoAiProperties.getXx().getChat();
     return buildXxChatClient(properties);
@@ -480,11 +479,11 @@ private XxChatModel buildXxChatModel(String apiKey, String url) {
 
 平台、密钥和模型都在管理后台配置，不需要写 SQL 或改代码：
 
-- `ai_api_key`：新增 XX 云的密钥，`platform` 为 `XX`，可按需填写 `url`
-- `ai_model`：新增对话模型，`platform` 为 `XX`、`type` 为对话类型，`key_id` 关联上面的密钥
+- `ai1_model_provider`：新增 XX 云的供应商，`platform` 为 `XX`，填写 `api_key`，可按需填写 `url`
+- `ai1_model`：新增对话模型，`platform` 为 `XX`、`type` 为对话类型，`provider_id` 关联上面的供应商
 
 ```java
-// 平台取自密钥的 platform；密钥、地址取自 ai_api_key，模型按平台 + 密钥 + 地址缓存
+// 平台取自供应商的 platform；密钥、地址取自 ai1_model_provider，模型按平台 + 密钥 + 地址缓存
 @Resource
 private AiModelService modelService;
 
@@ -783,7 +782,6 @@ public enum FileStorageEnum {
 | pay | yudao-module-pay | docs/modules/pay/code-patterns.md |
 | member | yudao-module-member | docs/modules/member/code-patterns.md |
 | mall | yudao-module-mall | docs/modules/mall/code-patterns.md |
-| ai | yudao-module-ai | docs/modules/ai/code-patterns.md |
 | im | yudao-module-im | docs/modules/im/code-patterns.md |
 | ai1 | yudao-module-ai1-springai | docs/modules/ai1/code-patterns.md |
 

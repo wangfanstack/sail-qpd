@@ -302,7 +302,7 @@
   - 业务模块: 无（不依赖任何其他业务模块）
 
 - **下游**（依赖本模块）:
-  - pom 依赖 `yudao-module-infra`: `yudao-module-system`、`yudao-module-member`、`yudao-module-mall/yudao-module-promotion`、`yudao-module-crm`、`yudao-module-mp`、`yudao-module-im`、`yudao-module-ai`、`yudao-module-ai1-springai`、`yudao-module-oa`、`yudao-module-pms`、`yudao-module-fms`、`yudao-server`
+  - pom 依赖 `yudao-module-infra`: `yudao-module-system`、`yudao-module-member`、`yudao-module-mall/yudao-module-promotion`、`yudao-module-crm`、`yudao-module-mp`、`yudao-module-im`、`yudao-module-ai1-springai`、`yudao-module-oa`、`yudao-module-pms`、`yudao-module-fms`、`yudao-server`
 
 ## 对外暴露的 API
 

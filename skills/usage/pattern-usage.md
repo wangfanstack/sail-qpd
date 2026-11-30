@@ -17,8 +17,6 @@ references:
       reason: "系统模块 - 短信渠道的工厂+策略+模板方法组合案例"
     - path: docs/modules/infra/code-patterns.md
       reason: "基础设施模块 - 文件存储的工厂+策略+模板方法组合案例"
-    - path: docs/modules/ai/code-patterns.md
-      reason: "AI 模块 - 工厂+策略模式案例"
   usage_hint: "设计模式通常组合使用，参考 system 模块短信渠道、infra 模块文件存储的完整案例"
 ---
 
@@ -1226,7 +1224,7 @@ void test[NewType]() {
 |-----|-------|------|
 | system | SmsClientFactoryImpl | yudao-module-system/.../framework/sms/core/client/impl/SmsClientFactoryImpl.java |
 | infra | FileClientFactoryImpl | yudao-module-infra/.../framework/file/core/client/FileClientFactoryImpl.java |
-| ai | AiModelFactoryImpl | yudao-module-ai/.../framework/ai/core/model/AiModelFactoryImpl.java |
+| ai1 | AiModelFactoryImpl | yudao-module-ai1-springai/.../framework/ai/core/model/AiModelFactoryImpl.java |
 | pay | PayClientFactoryImpl | yudao-module-pay/.../framework/pay/core/client/impl/PayClientFactoryImpl.java |
 
 ### 策略模式实现位置
@@ -1235,7 +1233,7 @@ void test[NewType]() {
 |-----|---------|--------|
 | system | SmsClient | AliyunSmsClient, TencentSmsClient, HuaweiSmsClient, QiniuSmsClient |
 | infra | FileClient | LocalFileClient, DBFileClient, FtpFileClient, SftpFileClient, S3FileClient |
-| ai | ChatModel（Spring AI 提供） | 由 AiModelFactoryImpl 按平台创建的各平台 ChatModel |
+| ai1 | ChatModel（Spring AI 提供） | 由 AiModelFactoryImpl 按平台创建的各平台 ChatModel |
 | yudao-framework | DataPermissionRule | DeptDataPermissionRule |
 
 ### 模板方法模式实现位置

@@ -1,5 +1,7 @@
 package cn.sailstack.framework.common.util.date;
 
+import cn.hutool.core.date.LocalDateTimeUtil;
+
 import java.time.*;
 import java.util.Calendar;
 import java.util.Date;
@@ -7,7 +9,7 @@ import java.util.Date;
 /**
  * 时间工具类
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 public class DateUtils {
 
@@ -24,6 +26,11 @@ public class DateUtils {
     public static final String FORMAT_YEAR_MONTH_DAY = "yyyy-MM-dd";
 
     public static final String FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND = "yyyy-MM-dd HH:mm:ss";
+
+    /**
+     * 整点格式：分钟固定输出 00，例如 2026-01-01 08:00
+     */
+    public static final String FORMAT_YEAR_MONTH_DAY_HOUR = "yyyy-MM-dd HH:00";
 
     /**
      * 将 LocalDateTime 转换成 Date
@@ -131,7 +138,7 @@ public class DateUtils {
      * @return 是否
      */
     public static boolean isToday(LocalDateTime date) {
-        return date.toLocalDate().equals(LocalDate.now());
+        return LocalDateTimeUtil.isSameDay(date, LocalDateTime.now());
     }
 
     /**
@@ -141,7 +148,7 @@ public class DateUtils {
      * @return 是否
      */
     public static boolean isYesterday(LocalDateTime date) {
-        return date.toLocalDate().equals(LocalDate.now().minusDays(1));
+        return LocalDateTimeUtil.isSameDay(date, LocalDateTime.now().minusDays(1));
     }
 
 }
