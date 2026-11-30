@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
-  <!-- 语音输入按钮（圆圈 + 声波）：文字模式下点它切到语音 -->
-  <circle cx="24" cy="24" r="21" stroke="#4A5A54" stroke-width="2.6"/>
-  <circle cx="18.5" cy="24" r="3.4" fill="#4A5A54"/>
-  <path d="M26.5 16.5a10.5 10.5 0 0 1 0 15M32 12.5a17 17 0 0 1 0 23" stroke="#4A5A54" stroke-width="2.6" stroke-linecap="round"/>
-</svg>

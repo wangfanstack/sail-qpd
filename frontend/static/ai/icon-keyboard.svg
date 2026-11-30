@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
-  <!-- 键盘：切回文字输入 -->
-  <rect x="3" y="12" width="42" height="24" rx="5" stroke="#5C6B63" stroke-width="2.6"/>
-  <path d="M10 19h2M17 19h2M24 19h2M31 19h2M38 19h1" stroke="#5C6B63" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M10 26h2M17 26h2M24 26h2M31 26h2M38 26h1" stroke="#5C6B63" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M16 32h16" stroke="#5C6B63" stroke-width="2.6" stroke-linecap="round"/>
-</svg>
