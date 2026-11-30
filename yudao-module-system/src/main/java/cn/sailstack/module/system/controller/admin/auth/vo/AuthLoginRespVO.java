@@ -18,9 +18,6 @@ public class AuthLoginRespVO {
     @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private Long userId;
 
-    @Schema(description = "全局账号编号（system_account.id；用户未关联全局账号时为空）", example = "2048")
-    private Long accountId;
-
     @Schema(description = "访问令牌", requiredMode = Schema.RequiredMode.REQUIRED, example = "happy")
     private String accessToken;
 

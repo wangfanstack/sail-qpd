@@ -2,10 +2,10 @@ package cn.sailstack.module.system.controller.admin.oauth2;
 
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.oauth2.vo.client.OAuth2ClientPageReqVO;
 import cn.sailstack.module.system.controller.admin.oauth2.vo.client.OAuth2ClientRespVO;
 import cn.sailstack.module.system.controller.admin.oauth2.vo.client.OAuth2ClientSaveReqVO;
-import cn.sailstack.module.system.convert.oauth2.OAuth2ClientConvert;
 import cn.sailstack.module.system.dal.dataobject.oauth2.OAuth2ClientDO;
 import cn.sailstack.module.system.service.oauth2.OAuth2ClientService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -69,7 +69,7 @@ public class OAuth2ClientController {
     @PreAuthorize("@ss.hasPermission('system:oauth2-client:query')")
     public CommonResult<OAuth2ClientRespVO> getOAuth2Client(@RequestParam("id") Long id) {
         OAuth2ClientDO client = oAuth2ClientService.getOAuth2Client(id);
-        return success(OAuth2ClientConvert.INSTANCE.convertToRespVO(client));
+        return success(BeanUtils.toBean(client, OAuth2ClientRespVO.class));
     }
 
     @GetMapping("/page")
@@ -77,7 +77,7 @@ public class OAuth2ClientController {
     @PreAuthorize("@ss.hasPermission('system:oauth2-client:query')")
     public CommonResult<PageResult<OAuth2ClientRespVO>> getOAuth2ClientPage(@Valid OAuth2ClientPageReqVO pageVO) {
         PageResult<OAuth2ClientDO> pageResult = oAuth2ClientService.getOAuth2ClientPage(pageVO);
-        return success(OAuth2ClientConvert.INSTANCE.convertRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, OAuth2ClientRespVO.class));
     }
 
 }

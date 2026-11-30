@@ -4,10 +4,10 @@ import cn.sailstack.framework.apilog.core.annotation.ApiAccessLog;
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageParam;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.framework.excel.core.util.ExcelUtils;
 import cn.sailstack.module.system.controller.admin.sms.vo.log.SmsLogPageReqVO;
 import cn.sailstack.module.system.controller.admin.sms.vo.log.SmsLogRespVO;
-import cn.sailstack.module.system.convert.sms.SmsConvert;
 import cn.sailstack.module.system.dal.dataobject.sms.SmsLogDO;
 import cn.sailstack.module.system.service.sms.SmsLogService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -43,7 +43,7 @@ public class SmsLogController {
     @PreAuthorize("@ss.hasPermission('system:sms-log:query')")
     public CommonResult<PageResult<SmsLogRespVO>> getSmsLogPage(@Valid SmsLogPageReqVO pageReqVO) {
         PageResult<SmsLogDO> pageResult = smsLogService.getSmsLogPage(pageReqVO);
-        return success(SmsConvert.INSTANCE.convertLogRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, SmsLogRespVO.class));
     }
 
     @GetMapping("/get")
@@ -52,7 +52,7 @@ public class SmsLogController {
     @PreAuthorize("@ss.hasPermission('system:sms-log:query')")
     public CommonResult<SmsLogRespVO> getSmsLog(@RequestParam("id") Long id) {
         SmsLogDO smsLog = smsLogService.getSmsLog(id);
-        return success(SmsConvert.INSTANCE.convertToLogRespVO(smsLog));
+        return success(BeanUtils.toBean(smsLog, SmsLogRespVO.class));
     }
 
     @GetMapping("/export-excel")
@@ -65,7 +65,7 @@ public class SmsLogController {
         List<SmsLogDO> list = smsLogService.getSmsLogPage(exportReqVO).getList();
         // 导出 Excel
         ExcelUtils.write(response, "短信日志.xls", "数据", SmsLogRespVO.class,
-                SmsConvert.INSTANCE.convertLogRespVOList(list));
+                BeanUtils.toBean(list, SmsLogRespVO.class));
     }
 
 }

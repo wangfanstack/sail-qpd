@@ -2,8 +2,8 @@ package cn.sailstack.module.system.controller.app.dict;
 
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.pojo.CommonResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.app.dict.vo.AppDictDataRespVO;
-import cn.sailstack.module.system.convert.dict.DictDataConvert;
 import cn.sailstack.module.system.dal.dataobject.dict.DictDataDO;
 import cn.sailstack.module.system.service.dict.DictDataService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.annotation.Resource;
-
 import java.util.List;
 
 import static cn.sailstack.framework.common.pojo.CommonResult.success;
@@ -36,8 +35,9 @@ public class AppDictDataController {
     @Parameter(name = "type", description = "字典类型", required = true, example = "common_status")
     @PermitAll
     public CommonResult<List<AppDictDataRespVO>> getDictDataListByType(@RequestParam("type") String type) {
-        List<DictDataDO> list = dictDataService.getDictDataList(CommonStatusEnum.ENABLE.getStatus(), type);
-        return success(DictDataConvert.INSTANCE.convertAppRespVOList(list));
+        List<DictDataDO> list = dictDataService.getDictDataList(
+                CommonStatusEnum.ENABLE.getStatus(), type);
+        return success(BeanUtils.toBean(list, AppDictDataRespVO.class));
     }
 
 }

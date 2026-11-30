@@ -12,7 +12,9 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 
 import static cn.hutool.core.date.DatePattern.PURE_DATE_PATTERN;
-import static cn.sailstack.module.system.dal.redis.RedisKeyConstants.*;
+import static cn.sailstack.module.system.dal.redis.RedisKeyConstants.SMS_CODE_SEND_IP_COUNT;
+import static cn.sailstack.module.system.dal.redis.RedisKeyConstants.SMS_CODE_SEND_IP_HOUR_COUNT;
+import static cn.sailstack.module.system.dal.redis.RedisKeyConstants.SMS_CODE_VALIDATE_COUNT;
 
 /**
  * 短信验证码的 RedisDAO

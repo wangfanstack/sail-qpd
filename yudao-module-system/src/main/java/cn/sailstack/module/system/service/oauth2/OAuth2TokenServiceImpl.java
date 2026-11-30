@@ -1,60 +1,73 @@
 package cn.sailstack.module.system.service.oauth2;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.sailstack.framework.common.enums.UserTypeEnum;
 import cn.sailstack.framework.common.exception.ServiceException;
 import cn.sailstack.framework.common.exception.enums.GlobalErrorCodeConstants;
 import cn.sailstack.framework.common.pojo.PageResult;
 import cn.sailstack.framework.common.util.date.DateUtils;
-import cn.sailstack.framework.datapermission.core.util.DataPermissionUtils;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.framework.security.core.LoginUser;
 import cn.sailstack.framework.tenant.core.context.TenantContextHolder;
 import cn.sailstack.framework.tenant.core.util.TenantUtils;
 import cn.sailstack.module.system.controller.admin.oauth2.vo.token.OAuth2AccessTokenPageReqVO;
-import cn.sailstack.module.system.convert.oauth2.OAuth2TokenConvert;
-import cn.sailstack.module.system.dal.dataobject.account.SystemAccountUserRelDO;
 import cn.sailstack.module.system.dal.dataobject.oauth2.OAuth2AccessTokenDO;
 import cn.sailstack.module.system.dal.dataobject.oauth2.OAuth2ClientDO;
+import cn.sailstack.module.system.dal.dataobject.oauth2.OAuth2CodeDO;
 import cn.sailstack.module.system.dal.dataobject.oauth2.OAuth2RefreshTokenDO;
 import cn.sailstack.module.system.dal.dataobject.user.AdminUserDO;
-import cn.sailstack.module.system.dal.mysql.account.SystemAccountUserRelMapper;
 import cn.sailstack.module.system.dal.mysql.oauth2.OAuth2AccessTokenMapper;
+import cn.sailstack.module.system.dal.mysql.oauth2.OAuth2CodeMapper;
 import cn.sailstack.module.system.dal.mysql.oauth2.OAuth2RefreshTokenMapper;
 import cn.sailstack.module.system.dal.redis.oauth2.OAuth2AccessTokenRedisDAO;
 import cn.sailstack.module.system.service.user.AdminUserService;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.Set;
 
 import static cn.sailstack.framework.common.exception.util.ServiceExceptionUtils.exception0;
+import static cn.sailstack.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.sailstack.framework.common.util.collection.CollectionUtils.convertSet;
 
 /**
  * OAuth2.0 Token Service 实现类
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Service
+@Slf4j
 public class OAuth2TokenServiceImpl implements OAuth2TokenService {
+
+    private static final int REMOVE_ADMIN_USER_TOKENS_BATCH_SIZE = 500;
 
     @Resource
     private OAuth2AccessTokenMapper oauth2AccessTokenMapper;
     @Resource
     private OAuth2RefreshTokenMapper oauth2RefreshTokenMapper;
+    @Resource
+    private OAuth2CodeMapper oauth2CodeMapper;
 
     @Resource
     private OAuth2AccessTokenRedisDAO oauth2AccessTokenRedisDAO;
-
-    @Resource
-    private SystemAccountUserRelMapper systemAccountUserRelMapper;
 
     @Resource
     private OAuth2ClientService oauth2ClientService;
@@ -83,24 +96,21 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
 
         // 校验 Client 匹配
         OAuth2ClientDO clientDO = oauth2ClientService.validOAuthClientFromCache(clientId);
-        if (!Objects.equals(clientId, refreshTokenDO.getClientId())) {
+        if (ObjectUtil.notEqual(clientId, refreshTokenDO.getClientId())) {
             throw exception0(GlobalErrorCodeConstants.BAD_REQUEST.getCode(), "刷新令牌的客户端编号不正确");
         }
 
-        // 移除相关的访问令牌
-        List<OAuth2AccessTokenDO> accessTokenDOs = oauth2AccessTokenMapper.selectListByRefreshToken(refreshToken);
-        if (accessTokenDOs != null && !accessTokenDOs.isEmpty()) {
-            oauth2AccessTokenMapper.deleteByIds(convertSet(accessTokenDOs, OAuth2AccessTokenDO::getId));
-            oauth2AccessTokenRedisDAO.deleteList(convertSet(accessTokenDOs, OAuth2AccessTokenDO::getAccessToken));
-        }
-
-        // 已过期的情况下，删除刷新令牌
+        // 已过期的情况下，删除刷新令牌及其访问令牌
         if (DateUtils.isExpired(refreshTokenDO.getExpiresTime())) {
+            removeAccessTokenListByRefreshToken(refreshToken, null);
             oauth2RefreshTokenMapper.deleteById(refreshTokenDO.getId());
             throw exception0(GlobalErrorCodeConstants.UNAUTHORIZED.getCode(), "刷新令牌已过期");
         }
 
         // 创建访问令牌
+        // 注意：不删除该刷新令牌下的旧访问令牌，由其有效期自然结束，退出登录时再一并删除
+        // 原因是：多个标签页共享同一个刷新令牌，若刷新时删除，会使其它标签页的访问令牌失效，导致互相刷新甚至被踢下线
+        // 相关 issue：https://github.com/YunaiV/ruoyi-vue-pro/issues/1332
         return createOAuth2AccessToken(refreshTokenDO, clientDO);
     }
 
@@ -151,8 +161,9 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         if (accessTokenDO == null) {
             return null;
         }
-        oauth2AccessTokenMapper.deleteById(accessTokenDO.getId());
-        oauth2AccessTokenRedisDAO.delete(accessToken);
+        // 删除同一刷新令牌下的所有访问令牌。原因是：刷新时保留了旧访问令牌，多个标签页可能各持有一个，需一并删除
+        // 相关 issue：https://github.com/YunaiV/ruoyi-vue-pro/issues/1332
+        removeAccessTokenListByRefreshToken(accessTokenDO.getRefreshToken(), accessTokenDO);
         // 删除刷新令牌
         oauth2RefreshTokenMapper.deleteByRefreshToken(accessTokenDO.getRefreshToken());
         oauth2AccessTokenRedisDAO.delete(accessTokenDO.getRefreshToken());
@@ -162,7 +173,7 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     @Override
     public void removeAccessToken(Long userId, Integer userType) {
         List<OAuth2AccessTokenDO> accessTokens = oauth2AccessTokenMapper.selectListByUserIdAndUserType(userId, userType);
-        if (accessTokens == null || accessTokens.isEmpty()) {
+        if (CollUtil.isEmpty(accessTokens)) {
             return;
         }
         accessTokens.forEach(accessToken -> {
@@ -172,6 +183,60 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
             // 删除刷新令牌
             oauth2RefreshTokenMapper.deleteByRefreshToken(accessToken.getRefreshToken());
             oauth2AccessTokenRedisDAO.delete(accessToken.getRefreshToken());
+        });
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY, rollbackFor = Exception.class)
+    public void removeAdminUserTokens(Collection<Long> userIds) {
+        if (CollUtil.isEmpty(userIds)) {
+            return;
+        }
+        // 1. 删除后台用户凭证
+        Integer userType = UserTypeEnum.ADMIN.getValue();
+        Set<String> tokens = new HashSet<>();
+        for (List<Long> batchIds : CollUtil.split(new LinkedHashSet<>(userIds), REMOVE_ADMIN_USER_TOKENS_BATCH_SIZE)) {
+            // 1.1 分别查询凭证，覆盖没有关联访问令牌的刷新令牌
+            List<OAuth2CodeDO> codes = oauth2CodeMapper.selectListByUserIdsAndUserType(batchIds, userType);
+            List<OAuth2RefreshTokenDO> refreshTokens = oauth2RefreshTokenMapper.selectListByUserIdsAndUserType(batchIds, userType);
+            List<OAuth2AccessTokenDO> accessTokens = oauth2AccessTokenMapper.selectListByUserIdsAndUserType(batchIds, userType);
+            // 1.2 按查到的主键删除，避免无索引的用户条件扩大写锁范围
+            CollUtil.split(convertList(codes, OAuth2CodeDO::getId), REMOVE_ADMIN_USER_TOKENS_BATCH_SIZE)
+                    .forEach(oauth2CodeMapper::deleteByIds);
+            deleteAccessTokens(accessTokens);
+            CollUtil.split(convertList(refreshTokens, OAuth2RefreshTokenDO::getId), REMOVE_ADMIN_USER_TOKENS_BATCH_SIZE)
+                    .forEach(oauth2RefreshTokenMapper::deleteByIds);
+            // 1.3 收集对应的 Redis key。刷新令牌也可能作为访问令牌被缓存
+            tokens.addAll(convertSet(accessTokens, OAuth2AccessTokenDO::getAccessToken));
+            tokens.addAll(convertSet(accessTokens, OAuth2AccessTokenDO::getRefreshToken));
+            tokens.addAll(convertSet(refreshTokens, OAuth2RefreshTokenDO::getRefreshToken));
+        }
+        if (CollUtil.isEmpty(tokens)) {
+            return;
+        }
+
+        // 2. 提交后清理 Redis，回滚时保留原会话缓存
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+
+            @Override
+            public void afterCompletion(int status) {
+                // 即使其他提交回调失败，也要清理令牌缓存
+                if (status != STATUS_COMMITTED) {
+                    return;
+                }
+                try {
+                    oauth2AccessTokenRedisDAO.deleteList(tokens);
+                } catch (RuntimeException ex) {
+                    log.warn("[removeAdminUserTokens][清理 {} 个账号的令牌缓存失败，重试一次]", userIds.size(), ex);
+                    try {
+                        oauth2AccessTokenRedisDAO.deleteList(tokens);
+                    } catch (RuntimeException retryEx) {
+                        log.error("[removeAdminUserTokens][账号变更已提交，清理 {} 个账号的令牌缓存失败]", userIds.size(), retryEx);
+                        // DONE @AI：也没必要抛出吧？打好 error log 就好；额
+                    }
+                }
+            }
+
         });
     }
 
@@ -209,18 +274,41 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         return refreshToken;
     }
 
+    /**
+     * 删除刷新令牌下的所有访问令牌
+     *
+     * @param refreshToken 刷新令牌
+     * @param accessTokenDO 登出时提供的访问令牌
+     */
+    private void removeAccessTokenListByRefreshToken(String refreshToken, OAuth2AccessTokenDO accessTokenDO) {
+        List<OAuth2AccessTokenDO> accessTokenDOs = new ArrayList<>(oauth2AccessTokenMapper.selectListByRefreshToken(refreshToken));
+        if (accessTokenDO != null && accessTokenDOs.stream().noneMatch(token -> token.getId().equals(accessTokenDO.getId()))) {
+            accessTokenDOs.add(accessTokenDO);
+        }
+        if (CollUtil.isEmpty(accessTokenDOs)) {
+            return;
+        }
+        deleteAccessTokens(accessTokenDOs);
+        oauth2AccessTokenRedisDAO.deleteList(convertSet(accessTokenDOs, OAuth2AccessTokenDO::getAccessToken));
+    }
+
+    private void deleteAccessTokens(List<OAuth2AccessTokenDO> accessTokens) {
+        // 撤权、登出和过期刷新都先按主键顺序删除访问令牌，再删除刷新令牌
+        accessTokens.stream().map(OAuth2AccessTokenDO::getId).sorted().forEach(oauth2AccessTokenMapper::deleteById);
+    }
+
     private OAuth2AccessTokenDO convertToAccessToken(OAuth2RefreshTokenDO refreshTokenDO) {
-        OAuth2AccessTokenDO accessTokenDO = OAuth2TokenConvert.INSTANCE.convertToAccessTokenDO(refreshTokenDO)
+        OAuth2AccessTokenDO accessTokenDO = BeanUtils.toBean(refreshTokenDO, OAuth2AccessTokenDO.class)
                 .setAccessToken(refreshTokenDO.getRefreshToken());
         TenantUtils.execute(refreshTokenDO.getTenantId(),
-                () -> accessTokenDO.setUserInfo(buildUserInfo(refreshTokenDO.getUserId(), refreshTokenDO.getUserType())));
+                        () -> accessTokenDO.setUserInfo(buildUserInfo(refreshTokenDO.getUserId(), refreshTokenDO.getUserType())));
         return accessTokenDO;
     }
 
     /**
      * 加载用户信息，方便 {@link cn.sailstack.framework.security.core.LoginUser} 获取到昵称、部门等信息
      *
-     * @param userId   用户编号
+     * @param userId 用户编号
      * @param userType 用户类型
      * @return 用户信息
      */
@@ -229,20 +317,9 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
             return Collections.emptyMap();
         }
         if (userType.equals(UserTypeEnum.ADMIN.getValue())) {
-            // 身份信息加载不属于数据权限范围（SELF 等数据范围会拼接 user_id 条件，
-            // 导致跨租户上下文构建时加载目标用户失败），须忽略数据权限
-            AdminUserDO user = DataPermissionUtils.executeIgnore(() -> adminUserService.getUser(userId));
-            Map<String, String> userInfo = new HashMap<>();
-            if (user != null) {
-                userInfo.put(LoginUser.INFO_KEY_NICKNAME, user.getNickname());
-                userInfo.put(LoginUser.INFO_KEY_DEPT_ID, user.getDeptId() != null ? String.valueOf(user.getDeptId()) : null);
-            }
-            // 附加全局账号编号（存在关联时），供 LoginUser 识别全局账号
-            SystemAccountUserRelDO rel = systemAccountUserRelMapper.selectBySystemUserId(userId);
-            if (rel != null) {
-                userInfo.put(LoginUser.INFO_KEY_ACCOUNT_ID, String.valueOf(rel.getAccountId()));
-            }
-            return userInfo;
+            AdminUserDO user = adminUserService.getUser(userId);
+            return MapUtil.builder(LoginUser.INFO_KEY_NICKNAME, user.getNickname())
+                    .put(LoginUser.INFO_KEY_DEPT_ID, StrUtil.toStringOrNull(user.getDeptId())).build();
         } else if (userType.equals(UserTypeEnum.MEMBER.getValue())) {
             // 注意：目前 Member 暂时不读取，可以按需实现
             return Collections.emptyMap();
@@ -251,11 +328,11 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     }
 
     private static String generateAccessToken() {
-        return UUID.randomUUID().toString().replace("-", "");
+        return IdUtil.fastSimpleUUID();
     }
 
     private static String generateRefreshToken() {
-        return UUID.randomUUID().toString().replace("-", "");
+        return IdUtil.fastSimpleUUID();
     }
 
     @Override

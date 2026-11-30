@@ -1,8 +1,10 @@
 package cn.sailstack.module.system.dal.dataobject.sms;
 
 import cn.sailstack.framework.mybatis.core.dataobject.BaseDO;
+import cn.sailstack.framework.mybatis.core.type.IntegerBooleanTypeHandler;
 import cn.sailstack.framework.tenant.core.aop.TenantIgnore;
 import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
@@ -10,12 +12,12 @@ import java.time.LocalDateTime;
 
 /**
  * 手机验证码 DO
- * <p>
+ *
  * idx_mobile 索引：基于 {@link #mobile} 字段
  *
- * @author 帆源码
+ * @author 芋道源码
  */
-@TableName("system_sms_code")
+@TableName(value = "system_sms_code", autoResultMap = true)
 @KeySequence("system_sms_code_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -39,7 +41,7 @@ public class SmsCodeDO extends BaseDO {
     private String code;
     /**
      * 发送场景
-     * <p>
+     *
      * 枚举 {@link SmsCodeDO}
      */
     private Integer scene;
@@ -54,6 +56,7 @@ public class SmsCodeDO extends BaseDO {
     /**
      * 是否使用
      */
+    @TableField(typeHandler = IntegerBooleanTypeHandler.class)
     private Boolean used;
     /**
      * 使用时间

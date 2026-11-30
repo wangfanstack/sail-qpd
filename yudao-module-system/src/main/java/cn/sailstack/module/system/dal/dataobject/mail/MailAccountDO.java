@@ -10,7 +10,7 @@ import lombok.EqualsAndHashCode;
 
 /**
  * 邮箱账号 DO
- * <p>
+ *
  * 用途：配置发送邮箱的账号
  *
  * @author wangjingyi
@@ -57,5 +57,11 @@ public class MailAccountDO extends BaseDO {
      * 是否开启 STARTTLS
      */
     private Boolean starttlsEnable;
+    /**
+     * SMTP 读取超时，单位：毫秒
+     *
+     * 0 表示不限制
+     */
+    private Integer timeout = 0;
 
 }

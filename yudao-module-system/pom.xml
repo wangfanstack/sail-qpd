@@ -73,6 +73,11 @@
         </dependency>
 
         <!-- Test 测试相关 -->
+        <dependency>
+            <groupId>cn.sailstack</groupId>
+            <artifactId>yudao-spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
 
         <!-- 工具类相关 -->
         <dependency>
@@ -108,16 +113,11 @@
             <groupId>com.anji-plus</groupId>
             <artifactId>captcha-spring-boot-starter</artifactId> <!-- 验证码，一般用于登录使用 -->
         </dependency>
-        <dependency>
-            <groupId>cn.sailstack</groupId>
-            <artifactId>yudao-spring-boot-starter-protection</artifactId>
-        </dependency>
 
-        <!-- Test -->
+        <!-- Source: https://mvnrepository.com/artifact/cn.hutool/hutool-extra -->
         <dependency>
-            <groupId>cn.sailstack</groupId>
-            <artifactId>yudao-spring-boot-starter-test</artifactId>
-            <scope>test</scope>
+            <groupId>org.dromara.hutool</groupId>
+            <artifactId>hutool-extra</artifactId> <!-- 邮件 -->
         </dependency>
 
     </dependencies>

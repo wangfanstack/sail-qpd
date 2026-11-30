@@ -1,9 +1,9 @@
 package cn.sailstack.module.system.service.notice;
 
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.notice.vo.NoticePageReqVO;
 import cn.sailstack.module.system.controller.admin.notice.vo.NoticeSaveReqVO;
-import cn.sailstack.module.system.convert.notice.NoticeConvert;
 import cn.sailstack.module.system.dal.dataobject.notice.NoticeDO;
 import cn.sailstack.module.system.dal.mysql.notice.NoticeMapper;
 import com.google.common.annotations.VisibleForTesting;
@@ -18,7 +18,7 @@ import static cn.sailstack.module.system.enums.ErrorCodeConstants.NOTICE_NOT_FOU
 /**
  * 通知公告 Service 实现类
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Service
 public class NoticeServiceImpl implements NoticeService {
@@ -28,7 +28,7 @@ public class NoticeServiceImpl implements NoticeService {
 
     @Override
     public Long createNotice(NoticeSaveReqVO createReqVO) {
-        NoticeDO notice = NoticeConvert.INSTANCE.convertToDO(createReqVO);
+        NoticeDO notice = BeanUtils.toBean(createReqVO, NoticeDO.class);
         noticeMapper.insert(notice);
         return notice.getId();
     }
@@ -38,7 +38,7 @@ public class NoticeServiceImpl implements NoticeService {
         // 校验是否存在
         validateNoticeExists(updateReqVO.getId());
         // 更新通知公告
-        NoticeDO updateObj = NoticeConvert.INSTANCE.convertToDO(updateReqVO);
+        NoticeDO updateObj = BeanUtils.toBean(updateReqVO, NoticeDO.class);
         noticeMapper.updateById(updateObj);
     }
 

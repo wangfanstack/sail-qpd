@@ -1,10 +1,10 @@
 package cn.sailstack.module.system.service.logger;
 
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.framework.common.biz.system.logger.dto.OperateLogCreateReqDTO;
 import cn.sailstack.module.system.api.logger.dto.OperateLogPageReqDTO;
 import cn.sailstack.module.system.controller.admin.logger.vo.operatelog.OperateLogPageReqVO;
-import cn.sailstack.module.system.convert.logger.OperateLogConvert;
 import cn.sailstack.module.system.dal.dataobject.logger.OperateLogDO;
 import cn.sailstack.module.system.dal.mysql.logger.OperateLogMapper;
 import jakarta.annotation.Resource;
@@ -15,7 +15,7 @@ import org.springframework.validation.annotation.Validated;
 /**
  * 操作日志 Service 实现类
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Service
 @Validated
@@ -27,7 +27,7 @@ public class OperateLogServiceImpl implements OperateLogService {
 
     @Override
     public void createOperateLog(OperateLogCreateReqDTO createReqDTO) {
-        OperateLogDO log = OperateLogConvert.INSTANCE.convertToDO(createReqDTO);
+        OperateLogDO log = BeanUtils.toBean(createReqDTO, OperateLogDO.class);
         operateLogMapper.insert(log);
     }
 

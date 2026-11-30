@@ -5,11 +5,11 @@ import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageParam;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.framework.excel.core.util.ExcelUtils;
 import cn.sailstack.module.system.controller.admin.permission.vo.role.RolePageReqVO;
 import cn.sailstack.module.system.controller.admin.permission.vo.role.RoleRespVO;
 import cn.sailstack.module.system.controller.admin.permission.vo.role.RoleSaveReqVO;
-import cn.sailstack.module.system.convert.permission.RoleConvert;
 import cn.sailstack.module.system.dal.dataobject.permission.RoleDO;
 import cn.sailstack.module.system.service.permission.RoleService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -77,7 +77,7 @@ public class RoleController {
     @PreAuthorize("@ss.hasPermission('system:role:query')")
     public CommonResult<RoleRespVO> getRole(@RequestParam("id") Long id) {
         RoleDO role = roleService.getRole(id);
-        return success(RoleConvert.INSTANCE.convertToRespVO(role));
+        return success(BeanUtils.toBean(role, RoleRespVO.class));
     }
 
     @GetMapping("/page")
@@ -85,7 +85,7 @@ public class RoleController {
     @PreAuthorize("@ss.hasPermission('system:role:query')")
     public CommonResult<PageResult<RoleRespVO>> getRolePage(RolePageReqVO pageReqVO) {
         PageResult<RoleDO> pageResult = roleService.getRolePage(pageReqVO);
-        return success(RoleConvert.INSTANCE.convertRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, RoleRespVO.class));
     }
 
     @GetMapping({"/list-all-simple", "/simple-list"})
@@ -93,7 +93,7 @@ public class RoleController {
     public CommonResult<List<RoleRespVO>> getSimpleRoleList() {
         List<RoleDO> list = roleService.getRoleListByStatus(singleton(CommonStatusEnum.ENABLE.getStatus()));
         list.sort(Comparator.comparing(RoleDO::getSort));
-        return success(RoleConvert.INSTANCE.convertRespVOList(list));
+        return success(BeanUtils.toBean(list, RoleRespVO.class));
     }
 
     @GetMapping("/export-excel")
@@ -105,7 +105,7 @@ public class RoleController {
         List<RoleDO> list = roleService.getRolePage(exportReqVO).getList();
         // 输出
         ExcelUtils.write(response, "角色数据.xls", "数据", RoleRespVO.class,
-                RoleConvert.INSTANCE.convertRespVOList(list));
+                BeanUtils.toBean(list, RoleRespVO.class));
     }
 
 }

@@ -1,5 +1,6 @@
 package cn.sailstack.module.system.controller.admin.captcha;
 
+import cn.hutool.core.util.StrUtil;
 import cn.sailstack.framework.common.util.servlet.ServletUtils;
 import cn.sailstack.framework.tenant.core.aop.TenantIgnore;
 import com.anji.captcha.model.common.ResponseModel;
@@ -10,7 +11,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletRequest;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -46,7 +46,7 @@ public class CaptchaController {
     public static String getRemoteId(HttpServletRequest request) {
         String ip = ServletUtils.getClientIP(request);
         String ua = request.getHeader("user-agent");
-        if (StringUtils.isNotBlank(ip)) {
+        if (StrUtil.isNotBlank(ip)) {
             return ip + ua;
         }
         return request.getRemoteAddr() + ua;

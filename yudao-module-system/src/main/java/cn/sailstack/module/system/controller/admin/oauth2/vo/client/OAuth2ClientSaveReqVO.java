@@ -1,15 +1,14 @@
 package cn.sailstack.module.system.controller.admin.oauth2.vo.client;
 
+import cn.hutool.core.util.StrUtil;
 import cn.sailstack.framework.common.util.json.JsonUtils;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
-import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.URL;
 
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-
 import java.util.List;
 
 @Schema(description = "管理后台 - OAuth2 客户端创建/修改 Request VO")
@@ -76,15 +75,7 @@ public class OAuth2ClientSaveReqVO {
 
     @AssertTrue(message = "附加信息必须是 JSON 格式")
     public boolean isAdditionalInformationJson() {
-        if (StringUtils.isEmpty(additionalInformation)) {
-            return true;
-        }
-        try {
-            JsonUtils.parseTree(additionalInformation);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
+        return StrUtil.isEmpty(additionalInformation) || JsonUtils.isJson(additionalInformation);
     }
 
 }

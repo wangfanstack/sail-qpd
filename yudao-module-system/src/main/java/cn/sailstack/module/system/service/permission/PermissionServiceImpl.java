@@ -1,8 +1,11 @@
 package cn.sailstack.module.system.service.permission;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.ArrayUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.util.collection.CollectionUtils;
-import cn.sailstack.framework.common.util.spring.SpringUtils;
 import cn.sailstack.framework.datapermission.core.annotation.DataPermission;
 import cn.sailstack.framework.common.biz.system.permission.dto.DeptDataPermissionRespDTO;
 import cn.sailstack.module.system.dal.dataobject.permission.MenuDO;
@@ -15,11 +18,11 @@ import cn.sailstack.module.system.dal.redis.RedisKeyConstants;
 import cn.sailstack.module.system.enums.permission.DataScopeEnum;
 import cn.sailstack.module.system.service.dept.DeptService;
 import cn.sailstack.module.system.service.user.AdminUserService;
+
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.Sets;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
@@ -27,10 +30,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.Resource;
-
 import java.util.*;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 import static cn.sailstack.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.sailstack.framework.common.util.json.JsonUtils.toJsonString;
@@ -38,7 +39,7 @@ import static cn.sailstack.framework.common.util.json.JsonUtils.toJsonString;
 /**
  * 权限 Service 实现类
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Service
 @Slf4j
@@ -61,13 +62,13 @@ public class PermissionServiceImpl implements PermissionService {
     @Override
     public boolean hasAnyPermissions(Long userId, String... permissions) {
         // 如果为空，说明已经有权限
-        if (ArrayUtils.isEmpty(permissions)) {
+        if (ArrayUtil.isEmpty(permissions)) {
             return true;
         }
 
         // 获得当前登录的角色。如果为空，说明没有权限
         List<RoleDO> roles = getEnableUserRoleListByUserIdFromCache(userId);
-        if (roles == null || roles.isEmpty()) {
+        if (CollUtil.isEmpty(roles)) {
             return false;
         }
 
@@ -85,14 +86,14 @@ public class PermissionServiceImpl implements PermissionService {
     /**
      * 判断指定角色，是否拥有该 permission 权限
      *
-     * @param roles      指定角色数组
+     * @param roles 指定角色数组
      * @param permission 权限标识
      * @return 是否拥有
      */
     private boolean hasAnyPermission(List<RoleDO> roles, String permission) {
         List<Long> menuIds = menuService.getMenuIdListByPermissionFromCache(permission);
         // 采用严格模式，如果权限找不到对应的 Menu 的话，也认为没有权限
-        if (menuIds == null || menuIds.isEmpty()) {
+        if (CollUtil.isEmpty(menuIds)) {
             return false;
         }
 
@@ -102,7 +103,7 @@ public class PermissionServiceImpl implements PermissionService {
             // 获得拥有该菜单的角色编号集合
             Set<Long> menuRoleIds = getSelf().getMenuRoleIdListByMenuIdFromCache(menuId);
             // 如果有交集，说明有权限
-            if (menuRoleIds != null && !Collections.disjoint(menuRoleIds, roleIds)) {
+            if (CollUtil.containsAny(menuRoleIds, roleIds)) {
                 return true;
             }
         }
@@ -112,40 +113,40 @@ public class PermissionServiceImpl implements PermissionService {
     @Override
     public boolean hasAnyRoles(Long userId, String... roles) {
         // 如果为空，说明已经有权限
-        if (ArrayUtils.isEmpty(roles)) {
+        if (ArrayUtil.isEmpty(roles)) {
             return true;
         }
 
         // 获得当前登录的角色。如果为空，说明没有权限
         List<RoleDO> roleList = getEnableUserRoleListByUserIdFromCache(userId);
-        if (roleList == null || roleList.isEmpty()) {
+        if (CollUtil.isEmpty(roleList)) {
             return false;
         }
 
         // 判断是否有角色
         Set<String> userRoles = convertSet(roleList, RoleDO::getCode);
-        return !Collections.disjoint(userRoles, Sets.newHashSet(roles));
+        return CollUtil.containsAny(userRoles, Sets.newHashSet(roles));
     }
 
     // ========== 角色-菜单的相关方法  ==========
 
     @Override
-    @Transactional(rollbackFor = Exception.class) // 保证本地事务
+     // 多数据源，使用  保证本地事务，以及数据源的切换
     @Caching(evict = {
             @CacheEvict(value = RedisKeyConstants.MENU_ROLE_ID_LIST,
-                    allEntries = true),
+            allEntries = true),
             @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST,
-                    allEntries = true) // allEntries 清空所有缓存，主要一次更新涉及到的 menuIds 较多，反倒批量会更快
+            allEntries = true) // allEntries 清空所有缓存，主要一次更新涉及到的 menuIds 较多，反倒批量会更快
     })
     public void assignRoleMenu(Long roleId, Set<Long> menuIds) {
         // 获得角色拥有菜单编号
         Set<Long> dbMenuIds = convertSet(roleMenuMapper.selectListByRoleId(roleId), RoleMenuDO::getMenuId);
         // 计算新增和删除的菜单编号
-        Set<Long> menuIdList = menuIds != null ? menuIds : new HashSet<>();
-        Collection<Long> createMenuIds = menuIdList.stream().filter(id -> !dbMenuIds.contains(id)).collect(Collectors.toList());
-        Collection<Long> deleteMenuIds = dbMenuIds.stream().filter(id -> !menuIdList.contains(id)).collect(Collectors.toList());
+        Set<Long> menuIdList = CollUtil.emptyIfNull(menuIds);
+        Collection<Long> createMenuIds = CollUtil.subtract(menuIdList, dbMenuIds);
+        Collection<Long> deleteMenuIds = CollUtil.subtract(dbMenuIds, menuIdList);
         // 执行新增和删除。对于已经授权的菜单，不用做任何处理
-        if (!createMenuIds.isEmpty()) {
+        if (CollUtil.isNotEmpty(createMenuIds)) {
             roleMenuMapper.insertBatch(CollectionUtils.convertList(createMenuIds, menuId -> {
                 RoleMenuDO entity = new RoleMenuDO();
                 entity.setRoleId(roleId);
@@ -153,7 +154,7 @@ public class PermissionServiceImpl implements PermissionService {
                 return entity;
             }));
         }
-        if (!deleteMenuIds.isEmpty()) {
+        if (CollUtil.isNotEmpty(deleteMenuIds)) {
             roleMenuMapper.deleteListByRoleIdAndMenuIds(roleId, deleteMenuIds);
         }
     }
@@ -181,7 +182,7 @@ public class PermissionServiceImpl implements PermissionService {
 
     @Override
     public Set<Long> getRoleMenuListByRoleId(Collection<Long> roleIds) {
-        if (roleIds == null || roleIds.isEmpty()) {
+        if (CollUtil.isEmpty(roleIds)) {
             return Collections.emptySet();
         }
 
@@ -202,18 +203,18 @@ public class PermissionServiceImpl implements PermissionService {
     // ========== 用户-角色的相关方法  ==========
 
     @Override
-    @Transactional(rollbackFor = Exception.class) // 保证本地事务
+     // 多数据源，使用  保证本地事务，以及数据源的切换
     @CacheEvict(value = RedisKeyConstants.USER_ROLE_ID_LIST, key = "#userId")
     public void assignUserRole(Long userId, Set<Long> roleIds) {
         // 获得角色拥有角色编号
         Set<Long> dbRoleIds = convertSet(userRoleMapper.selectListByUserId(userId),
                 UserRoleDO::getRoleId);
         // 计算新增和删除的角色编号
-        Set<Long> roleIdList = roleIds != null ? roleIds : new HashSet<>();
-        Collection<Long> createRoleIds = roleIdList.stream().filter(id -> !dbRoleIds.contains(id)).collect(Collectors.toList());
-        Collection<Long> deleteMenuIds = dbRoleIds.stream().filter(id -> !roleIdList.contains(id)).collect(Collectors.toList());
+        Set<Long> roleIdList = CollUtil.emptyIfNull(roleIds);
+        Collection<Long> createRoleIds = CollUtil.subtract(roleIdList, dbRoleIds);
+        Collection<Long> deleteMenuIds = CollUtil.subtract(dbRoleIds, roleIdList);
         // 执行新增和删除。对于已经授权的角色，不用做任何处理
-        if (!createRoleIds.isEmpty()) {
+        if (!CollectionUtil.isEmpty(createRoleIds)) {
             userRoleMapper.insertBatch(CollectionUtils.convertList(createRoleIds, roleId -> {
                 UserRoleDO entity = new UserRoleDO();
                 entity.setUserId(userId);
@@ -221,7 +222,7 @@ public class PermissionServiceImpl implements PermissionService {
                 return entity;
             }));
         }
-        if (!deleteMenuIds.isEmpty()) {
+        if (!CollectionUtil.isEmpty(deleteMenuIds)) {
             userRoleMapper.deleteListByUserIdAndRoleIdIds(userId, deleteMenuIds);
         }
     }
@@ -279,7 +280,7 @@ public class PermissionServiceImpl implements PermissionService {
 
         // 如果角色为空，则只能查看自己
         DeptDataPermissionRespDTO result = new DeptDataPermissionRespDTO();
-        if (roles == null || roles.isEmpty()) {
+        if (CollUtil.isEmpty(roles)) {
             result.setSelf(true);
             return result;
         }
@@ -299,9 +300,7 @@ public class PermissionServiceImpl implements PermissionService {
             }
             // 情况二，DEPT_CUSTOM
             if (Objects.equals(role.getDataScope(), DataScopeEnum.DEPT_CUSTOM.getScope())) {
-                if (role.getDataScopeDeptIds() != null) {
-                    result.getDeptIds().addAll(role.getDataScopeDeptIds());
-                }
+                CollUtil.addAll(result.getDeptIds(), role.getDataScopeDeptIds());
                 // 自定义可见部门时，保证可以看到自己所在的部门。否则，一些场景下可能会有问题。
                 // 例如说，登录时，基于 t_user 的 username 查询会可能被 dept_id 过滤掉
                 CollectionUtils.addIfNotNull(result.getDeptIds(), userDeptId.get());
@@ -319,7 +318,7 @@ public class PermissionServiceImpl implements PermissionService {
                 if (deptId == null) {
                     continue;
                 }
-                result.getDeptIds().addAll(deptService.getChildDeptIdListFromCache(deptId));
+                CollUtil.addAll(result.getDeptIds(), deptService.getChildDeptIdListFromCache(deptId));
                 // 添加本身部门编号
                 result.getDeptIds().add(deptId);
                 continue;
@@ -341,7 +340,7 @@ public class PermissionServiceImpl implements PermissionService {
      * @return 自己
      */
     private PermissionServiceImpl getSelf() {
-        return SpringUtils.getBean(getClass());
+        return SpringUtil.getBean(getClass());
     }
 
 }

@@ -1,17 +1,18 @@
 package cn.sailstack.module.system.api.dept;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
 import cn.sailstack.framework.common.util.collection.CollectionUtils;
 import cn.sailstack.module.system.api.dept.dto.PostRespDTO;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
 /**
  * 岗位 API 接口
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 public interface PostApi {
 
@@ -27,8 +28,8 @@ public interface PostApi {
     List<PostRespDTO> getPostList(Collection<Long> ids);
 
     default Map<Long, PostRespDTO> getPostMap(Collection<Long> ids) {
-        if (ids == null || ids.isEmpty()) {
-            return Collections.emptyMap();
+        if (CollUtil.isEmpty(ids)) {
+            return MapUtil.empty();
         }
 
         List<PostRespDTO> list = getPostList(ids);

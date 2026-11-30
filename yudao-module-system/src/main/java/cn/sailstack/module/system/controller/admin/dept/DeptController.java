@@ -2,11 +2,11 @@ package cn.sailstack.module.system.controller.admin.dept;
 
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.pojo.CommonResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.dept.vo.dept.DeptListReqVO;
 import cn.sailstack.module.system.controller.admin.dept.vo.dept.DeptRespVO;
 import cn.sailstack.module.system.controller.admin.dept.vo.dept.DeptSaveReqVO;
 import cn.sailstack.module.system.controller.admin.dept.vo.dept.DeptSimpleRespVO;
-import cn.sailstack.module.system.convert.dept.DeptConvert;
 import cn.sailstack.module.system.dal.dataobject.dept.DeptDO;
 import cn.sailstack.module.system.service.dept.DeptService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -18,10 +18,10 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
-
 import java.util.List;
 
 import static cn.sailstack.framework.common.pojo.CommonResult.success;
+import static cn.sailstack.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 @Tag(name = "管理后台 - 部门")
 @RestController
@@ -62,7 +62,7 @@ public class DeptController {
     @Parameter(name = "ids", description = "编号列表", required = true)
     @PreAuthorize("@ss.hasPermission('system:dept:delete')")
     public CommonResult<Boolean> deleteDeptList(@RequestParam("ids") List<Long> ids) {
-        deptService.deleteDeptList(ids);
+        deptService.deleteDeptList(ids, getLoginUserId());
         return success(true);
     }
 
@@ -71,7 +71,7 @@ public class DeptController {
     @PreAuthorize("@ss.hasPermission('system:dept:query')")
     public CommonResult<List<DeptRespVO>> getDeptList(DeptListReqVO reqVO) {
         List<DeptDO> list = deptService.getDeptList(reqVO);
-        return success(DeptConvert.INSTANCE.convertRespVOList(list));
+        return success(BeanUtils.toBean(list, DeptRespVO.class));
     }
 
     @GetMapping(value = {"/list-all-simple", "/simple-list"})
@@ -79,7 +79,7 @@ public class DeptController {
     public CommonResult<List<DeptSimpleRespVO>> getSimpleDeptList() {
         List<DeptDO> list = deptService.getDeptList(
                 new DeptListReqVO().setStatus(CommonStatusEnum.ENABLE.getStatus()));
-        return success(DeptConvert.INSTANCE.convertSimpleRespVOList(list));
+        return success(BeanUtils.toBean(list, DeptSimpleRespVO.class));
     }
 
     @GetMapping("/get")
@@ -88,7 +88,7 @@ public class DeptController {
     @PreAuthorize("@ss.hasPermission('system:dept:query')")
     public CommonResult<DeptRespVO> getDept(@RequestParam("id") Long id) {
         DeptDO dept = deptService.getDept(id);
-        return success(DeptConvert.INSTANCE.convertToRespVO(dept));
+        return success(BeanUtils.toBean(dept, DeptRespVO.class));
     }
 
 }

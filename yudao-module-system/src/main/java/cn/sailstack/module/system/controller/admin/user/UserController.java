@@ -1,5 +1,7 @@
 package cn.sailstack.module.system.controller.admin.user;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.sailstack.framework.apilog.core.annotation.ApiAccessLog;
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.pojo.CommonResult;
@@ -20,10 +22,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-
 import java.util.Collections;
-
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -31,6 +30,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -106,7 +106,7 @@ public class UserController {
     public CommonResult<PageResult<UserRespVO>> getUserPage(@Valid UserPageReqVO pageReqVO) {
         // 获得用户分页列表
         PageResult<AdminUserDO> pageResult = userService.getUserPage(pageReqVO);
-        if (pageResult.getList() == null || pageResult.getList().isEmpty()) {
+        if (CollUtil.isEmpty(pageResult.getList())) {
             return success(new PageResult<>(pageResult.getTotal()));
         }
         // 拼接数据
@@ -122,7 +122,7 @@ public class UserController {
     @PreAuthorize("@ss.hasPermission('system:user:query')")
     public CommonResult<List<UserRespVO>> getUserList(@RequestParam("ids") List<Long> ids) {
         List<AdminUserDO> list = userService.getUserList(ids);
-        if (list == null || list.isEmpty()) {
+        if (CollUtil.isEmpty(list)) {
             return success(Collections.emptyList());
         }
         // 拼接数据
@@ -178,7 +178,7 @@ public class UserController {
         // 手动创建导出 demo
         List<UserImportExcelVO> list = Arrays.asList(
                 UserImportExcelVO.builder().username("yunai").deptId(1L).email("yunai@iocoder.cn").mobile("15601691300")
-                        .nickname("帆").status(CommonStatusEnum.ENABLE.getStatus()).sex(SexEnum.MALE.getSex()).build(),
+                        .nickname("芋道").status(CommonStatusEnum.ENABLE.getStatus()).sex(SexEnum.MALE.getSex()).build(),
                 UserImportExcelVO.builder().username("yuanma").deptId(2L).email("yuanma@iocoder.cn").mobile("15601701300")
                         .nickname("源码").status(CommonStatusEnum.DISABLE.getStatus()).sex(SexEnum.FEMALE.getSex()).build()
         );
@@ -212,16 +212,15 @@ public class UserController {
         // 拼接数据
         DeptDO dept = user.getDeptId() != null ? deptService.getDept(user.getDeptId()) : null;
         Map<Long, DeptDO> deptMap = dept != null ? Collections.singletonMap(dept.getId(), dept) : Collections.emptyMap();
-        List<UserSimpleRespVO> simpleList = UserConvert.INSTANCE.convertSimpleList(
-                Collections.singletonList(user), deptMap);
-        return success(simpleList != null && !simpleList.isEmpty() ? simpleList.get(0) : null);
+        return success(CollUtil.getFirst(UserConvert.INSTANCE.convertSimpleList(
+                Collections.singletonList(user), deptMap)));
     }
 
     @GetMapping("/list-by-nickname")
     @Operation(summary = "按昵称模糊搜索用户精简信息", description = "用于加好友等场景；免鉴权；当前仅按昵称匹配")
-    @Parameter(name = "nickname", description = "昵称关键词", required = true, example = "帆")
+    @Parameter(name = "nickname", description = "昵称关键词", required = true, example = "芋道")
     public CommonResult<List<UserSimpleRespVO>> getSimpleUserListByNickname(@RequestParam("nickname") String nickname) {
-        if (StringUtils.isBlank(nickname)) {
+        if (StrUtil.isBlank(nickname)) {
             return success(Collections.emptyList());
         }
         // 拼接数据

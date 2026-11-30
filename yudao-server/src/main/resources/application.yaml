@@ -131,7 +131,7 @@ aj:
 yudao:
   info:
     version: 1.0.0
-    base-package: cn.sailstack.yudao
+    base-package: cn.sailstack
   web:
     admin-ui:
       url: http://dashboard.yudao.iocoder.cn # Admin 管理后台 UI 的地址
@@ -183,13 +183,6 @@ yudao:
       - /app-api/auth/refresh-token # 移动端刷新令牌（租户上下文由 refreshToken 记录携带）
       - /admin-api/system/auth/send-sms-code # Web 短信登录发码（全局账号级，登录前无租户上下文）
       - /admin-api/system/auth/sms-login # Web 短信登录（全局账号级，颁发 Auth-Ticket）
-      - /admin-api/system/auth/enter-tenant # Web 进入租户（凭 Auth-Ticket + 目标租户，服务端校验关联）
-      - /admin-api/merchant/org/register-personal # 个人商户注册（登录态或 Auth-Ticket，新用户无租户上下文）
-      - /admin-api/merchant/org/register-enterprise # 企业入驻申请（登录态或验证码，新用户无租户上下文）
-      - /admin-api/merchant/org/mylist # 我的主体+申请列表（登录态或验证码，新用户无租户上下文）
-      - /admin-api/merchant/org-apply/mylist # 我的申请列表（登录态或验证码）
-      - /admin-api/merchant/org-apply/cancel # 取消申请（登录态或验证码）
-      - /admin-api/merchant/org-apply/submit # 重新提交申请（登录态或验证码）
     ignore-visit-urls:
       - /admin-api/system/user/profile/**
       - /admin-api/system/auth/**
@@ -208,9 +201,6 @@ yudao:
     send-maximum-quantity-per-day: 10
     begin-code: 0000 # 这里配置 0000 的原因是，测试方便。
     end-code: 9999 # 这里配置 9999 的原因是，测试方便。
-    hmac-key: "" # 验证码哈希密钥（经环境变量注入；为空时退化为无密钥 SHA-256，均不落明文）
-  auth: # 认证相关的配置项
-    ticket-validity: 30m # 移动端全局账号登录凭证（Auth-Ticket）有效期，覆盖进入商户前的注册/选商户等自助操作
 
 logging:
   level:

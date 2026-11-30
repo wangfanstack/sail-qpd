@@ -1,6 +1,5 @@
 package cn.sailstack.module.system.controller.admin.user.vo.user;
 
-import org.apache.fesod.sheet.annotation.ExcelProperty;
 import cn.sailstack.framework.excel.core.annotations.DictFormat;
 import cn.sailstack.framework.excel.core.convert.DictConvert;
 import cn.sailstack.module.system.enums.DictTypeConstants;
@@ -8,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.fesod.sheet.annotation.ExcelProperty;
 
 /**
  * 用户 Excel 导入 VO

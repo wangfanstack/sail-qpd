@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import jakarta.annotation.Resource;
-
 import java.util.Map;
 import java.util.Objects;
 
@@ -64,7 +63,7 @@ public class NotifySendServiceImpl implements NotifySendService {
         NotifyTemplateDO template = notifyTemplateService.getNotifyTemplateByCodeFromCache(templateCode);
         // 站内信模板不存在
         if (template == null) {
-            throw exception(NOTICE_NOT_FOUND);
+            throw exception(NOTIFY_TEMPLATE_NOT_EXISTS);
         }
         return template;
     }
@@ -72,7 +71,7 @@ public class NotifySendServiceImpl implements NotifySendService {
     /**
      * 校验站内信模版参数是否确实
      *
-     * @param template       邮箱模板
+     * @param template 邮箱模板
      * @param templateParams 参数列表
      */
     @VisibleForTesting

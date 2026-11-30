@@ -12,10 +12,10 @@ import cn.sailstack.module.system.dal.mysql.sms.SmsCodeMapper;
 import cn.sailstack.module.system.dal.redis.sms.SmsCodeRedisDAO;
 import cn.sailstack.module.system.enums.sms.SmsSceneEnum;
 import cn.sailstack.module.system.framework.sms.config.SmsCodeProperties;
-import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
 
 import static cn.hutool.core.util.RandomUtil.randomInt;

@@ -4,12 +4,12 @@ import cn.sailstack.framework.apilog.core.annotation.ApiAccessLog;
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageParam;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.framework.excel.core.util.ExcelUtils;
 import cn.sailstack.module.system.controller.admin.dict.vo.type.DictTypePageReqVO;
 import cn.sailstack.module.system.controller.admin.dict.vo.type.DictTypeRespVO;
 import cn.sailstack.module.system.controller.admin.dict.vo.type.DictTypeSaveReqVO;
 import cn.sailstack.module.system.controller.admin.dict.vo.type.DictTypeSimpleRespVO;
-import cn.sailstack.module.system.convert.dict.DictDataConvert;
 import cn.sailstack.module.system.dal.dataobject.dict.DictTypeDO;
 import cn.sailstack.module.system.service.dict.DictTypeService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -76,7 +76,7 @@ public class DictTypeController {
     @PreAuthorize("@ss.hasPermission('system:dict:query')")
     public CommonResult<PageResult<DictTypeRespVO>> pageDictTypes(@Valid DictTypePageReqVO pageReqVO) {
         PageResult<DictTypeDO> pageResult = dictTypeService.getDictTypePage(pageReqVO);
-        return success(DictDataConvert.INSTANCE.convertTypeRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, DictTypeRespVO.class));
     }
 
     @Operation(summary = "/查询字典类型详细")
@@ -85,7 +85,7 @@ public class DictTypeController {
     @PreAuthorize("@ss.hasPermission('system:dict:query')")
     public CommonResult<DictTypeRespVO> getDictType(@RequestParam("id") Long id) {
         DictTypeDO dictType = dictTypeService.getDictType(id);
-        return success(DictDataConvert.INSTANCE.convertToTypeRespVO(dictType));
+        return success(BeanUtils.toBean(dictType, DictTypeRespVO.class));
     }
 
     @GetMapping(value = {"/list-all-simple", "simple-list"})
@@ -93,7 +93,7 @@ public class DictTypeController {
     // 无需添加权限认证，因为前端全局都需要
     public CommonResult<List<DictTypeSimpleRespVO>> getSimpleDictTypeList() {
         List<DictTypeDO> list = dictTypeService.getDictTypeList();
-        return success(DictDataConvert.INSTANCE.convertTypeSimpleRespVOList(list));
+        return success(BeanUtils.toBean(list, DictTypeSimpleRespVO.class));
     }
 
     @Operation(summary = "导出数据类型")
@@ -105,7 +105,7 @@ public class DictTypeController {
         List<DictTypeDO> list = dictTypeService.getDictTypePage(exportReqVO).getList();
         // 导出
         ExcelUtils.write(response, "字典类型.xls", "数据", DictTypeRespVO.class,
-                DictDataConvert.INSTANCE.convertTypeRespVOList(list));
+                BeanUtils.toBean(list, DictTypeRespVO.class));
     }
 
 }

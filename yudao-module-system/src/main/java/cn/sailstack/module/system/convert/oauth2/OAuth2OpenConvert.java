@@ -1,8 +1,10 @@
 package cn.sailstack.module.system.convert.oauth2;
 
+import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.sailstack.framework.common.core.KeyValue;
 import cn.sailstack.framework.common.enums.UserTypeEnum;
 import cn.sailstack.framework.common.util.collection.CollectionUtils;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.framework.security.core.util.SecurityFrameworkUtils;
 import cn.sailstack.module.system.controller.admin.oauth2.vo.open.OAuth2OpenAccessTokenRespVO;
 import cn.sailstack.module.system.controller.admin.oauth2.vo.open.OAuth2OpenAuthorizeInfoRespVO;
@@ -14,7 +16,6 @@ import cn.sailstack.module.system.util.oauth2.OAuth2Utils;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -24,12 +25,8 @@ public interface OAuth2OpenConvert {
 
     OAuth2OpenConvert INSTANCE = Mappers.getMapper(OAuth2OpenConvert.class);
 
-    OAuth2OpenAccessTokenRespVO convertToAccessTokenRespVO(OAuth2AccessTokenDO bean);
-
-    OAuth2OpenCheckTokenRespVO convertToCheckTokenRespVO(OAuth2AccessTokenDO bean);
-
     default OAuth2OpenAccessTokenRespVO convert(OAuth2AccessTokenDO bean) {
-        OAuth2OpenAccessTokenRespVO respVO = convertToAccessTokenRespVO(bean);
+        OAuth2OpenAccessTokenRespVO respVO = BeanUtils.toBean(bean, OAuth2OpenAccessTokenRespVO.class);
         respVO.setTokenType(SecurityFrameworkUtils.AUTHORIZATION_BEARER.toLowerCase());
         respVO.setExpiresIn(OAuth2Utils.getExpiresIn(bean.getExpiresTime()));
         respVO.setScope(OAuth2Utils.buildScopeStr(bean.getScopes()));
@@ -37,8 +34,8 @@ public interface OAuth2OpenConvert {
     }
 
     default OAuth2OpenCheckTokenRespVO convert2(OAuth2AccessTokenDO bean) {
-        OAuth2OpenCheckTokenRespVO respVO = convertToCheckTokenRespVO(bean);
-        respVO.setExp(bean.getExpiresTime().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() / 1000L);
+        OAuth2OpenCheckTokenRespVO respVO = BeanUtils.toBean(bean, OAuth2OpenCheckTokenRespVO.class);
+        respVO.setExp(LocalDateTimeUtil.toEpochMilli(bean.getExpiresTime()) / 1000L);
         respVO.setUserType(UserTypeEnum.ADMIN.getValue());
         return respVO;
     }

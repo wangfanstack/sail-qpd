@@ -1,12 +1,16 @@
 package cn.sailstack.module.system.service.permission;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.pojo.PageResult;
 import cn.sailstack.framework.common.util.collection.CollectionUtils;
-import cn.sailstack.framework.common.util.spring.SpringUtils;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.permission.vo.role.RolePageReqVO;
 import cn.sailstack.module.system.controller.admin.permission.vo.role.RoleSaveReqVO;
-import cn.sailstack.module.system.convert.permission.RoleConvert;
 import cn.sailstack.module.system.dal.dataobject.permission.RoleDO;
 import cn.sailstack.module.system.dal.mysql.permission.RoleMapper;
 import cn.sailstack.module.system.dal.redis.RedisKeyConstants;
@@ -19,7 +23,6 @@ import com.mzt.logapi.service.impl.DiffParseFunction;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -36,7 +39,7 @@ import static cn.sailstack.module.system.enums.LogRecordConstants.*;
 /**
  * 角色 Service 实现类
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Service
 @Slf4j
@@ -57,9 +60,9 @@ public class RoleServiceImpl implements RoleService {
         validateRoleDuplicate(createReqVO.getName(), createReqVO.getCode(), null);
 
         // 2. 插入到数据库
-        RoleDO role = RoleConvert.INSTANCE.convertToDO(createReqVO)
-                .setType(ObjectUtils.defaultIfNull(type, RoleTypeEnum.CUSTOM.getType()))
-                .setStatus(ObjectUtils.defaultIfNull(createReqVO.getStatus(), CommonStatusEnum.ENABLE.getStatus()))
+        RoleDO role = BeanUtils.toBean(createReqVO, RoleDO.class)
+                .setType(ObjectUtil.defaultIfNull(type, RoleTypeEnum.CUSTOM.getType()))
+                .setStatus(ObjUtil.defaultIfNull(createReqVO.getStatus(), CommonStatusEnum.ENABLE.getStatus()))
                 .setDataScope(DataScopeEnum.ALL.getScope()); // 默认可查看所有数据。原因是，可能一些项目不需要项目权限
         roleMapper.insert(role);
 
@@ -79,11 +82,11 @@ public class RoleServiceImpl implements RoleService {
         validateRoleDuplicate(updateReqVO.getName(), updateReqVO.getCode(), updateReqVO.getId());
 
         // 2. 更新到数据库
-        RoleDO updateObj = RoleConvert.INSTANCE.convertToDO(updateReqVO);
+        RoleDO updateObj = BeanUtils.toBean(updateReqVO, RoleDO.class);
         roleMapper.updateById(updateObj);
 
         // 3. 记录操作日志上下文
-        LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, RoleConvert.INSTANCE.convertToSaveReqVO(role));
+        LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(role, RoleSaveReqVO.class));
         LogRecordContext.putVariable("role", role);
     }
 
@@ -133,13 +136,13 @@ public class RoleServiceImpl implements RoleService {
 
     /**
      * 校验角色的唯一字段是否重复
-     * <p>
+     *
      * 1. 是否存在相同名字的角色
      * 2. 是否存在相同编码的角色
      *
      * @param name 角色名字
      * @param code 角色额编码
-     * @param id   角色编号
+     * @param id 角色编号
      */
     @VisibleForTesting
     void validateRoleDuplicate(String name, String code, Long id) {
@@ -206,7 +209,7 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public List<RoleDO> getRoleList(Collection<Long> ids) {
-        if (ids == null || ids.isEmpty()) {
+        if (CollectionUtil.isEmpty(ids)) {
             return Collections.emptyList();
         }
         return roleMapper.selectByIds(ids);
@@ -214,7 +217,7 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public List<RoleDO> getRoleListFromCache(Collection<Long> ids) {
-        if (ids == null || ids.isEmpty()) {
+        if (CollectionUtil.isEmpty(ids)) {
             return Collections.emptyList();
         }
         // 这里采用 for 循环从缓存中获取，主要考虑 Spring CacheManager 无法批量操作的问题
@@ -229,7 +232,7 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public boolean hasAnySuperAdmin(Collection<Long> ids) {
-        if (ids == null || ids.isEmpty()) {
+        if (CollectionUtil.isEmpty(ids)) {
             return false;
         }
         RoleServiceImpl self = getSelf();
@@ -241,7 +244,7 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public void validateRoleList(Collection<Long> ids) {
-        if (ids == null || ids.isEmpty()) {
+        if (CollUtil.isEmpty(ids)) {
             return;
         }
         // 获得角色信息
@@ -265,7 +268,7 @@ public class RoleServiceImpl implements RoleService {
      * @return 自己
      */
     private RoleServiceImpl getSelf() {
-        return SpringUtils.getBean(getClass());
+        return SpringUtil.getBean(getClass());
     }
 
 }

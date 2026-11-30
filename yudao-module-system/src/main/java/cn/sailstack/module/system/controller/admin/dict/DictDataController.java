@@ -5,12 +5,12 @@ import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageParam;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.framework.excel.core.util.ExcelUtils;
 import cn.sailstack.module.system.controller.admin.dict.vo.data.DictDataPageReqVO;
 import cn.sailstack.module.system.controller.admin.dict.vo.data.DictDataRespVO;
 import cn.sailstack.module.system.controller.admin.dict.vo.data.DictDataSaveReqVO;
 import cn.sailstack.module.system.controller.admin.dict.vo.data.DictDataSimpleRespVO;
-import cn.sailstack.module.system.convert.dict.DictDataConvert;
 import cn.sailstack.module.system.dal.dataobject.dict.DictDataDO;
 import cn.sailstack.module.system.service.dict.DictDataService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -78,7 +78,7 @@ public class DictDataController {
     public CommonResult<List<DictDataSimpleRespVO>> getSimpleDictDataList() {
         List<DictDataDO> list = dictDataService.getDictDataList(
                 CommonStatusEnum.ENABLE.getStatus(), null);
-        return success(DictDataConvert.INSTANCE.convertDataSimpleRespVOList(list));
+        return success(BeanUtils.toBean(list, DictDataSimpleRespVO.class));
     }
 
     @GetMapping("/page")
@@ -86,7 +86,7 @@ public class DictDataController {
     @PreAuthorize("@ss.hasPermission('system:dict:query')")
     public CommonResult<PageResult<DictDataRespVO>> getDictTypePage(@Valid DictDataPageReqVO pageReqVO) {
         PageResult<DictDataDO> pageResult = dictDataService.getDictDataPage(pageReqVO);
-        return success(DictDataConvert.INSTANCE.convertDataRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, DictDataRespVO.class));
     }
 
     @GetMapping(value = "/get")
@@ -95,7 +95,7 @@ public class DictDataController {
     @PreAuthorize("@ss.hasPermission('system:dict:query')")
     public CommonResult<DictDataRespVO> getDictData(@RequestParam("id") Long id) {
         DictDataDO dictData = dictDataService.getDictData(id);
-        return success(DictDataConvert.INSTANCE.convertToDataRespVO(dictData));
+        return success(BeanUtils.toBean(dictData, DictDataRespVO.class));
     }
 
     @GetMapping("/export-excel")
@@ -107,7 +107,7 @@ public class DictDataController {
         List<DictDataDO> list = dictDataService.getDictDataPage(exportReqVO).getList();
         // 输出
         ExcelUtils.write(response, "字典数据.xls", "数据", DictDataRespVO.class,
-                DictDataConvert.INSTANCE.convertDataRespVOList(list));
+                BeanUtils.toBean(list, DictDataRespVO.class));
     }
 
 }

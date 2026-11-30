@@ -1,9 +1,9 @@
 package cn.sailstack.module.system.api.sms.dto.send;
 
 import cn.sailstack.framework.common.validation.Mobile;
-import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
+import jakarta.validation.constraints.NotEmpty;
 import java.util.Map;
 
 /**

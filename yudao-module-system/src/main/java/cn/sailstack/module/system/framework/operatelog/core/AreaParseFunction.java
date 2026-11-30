@@ -1,5 +1,7 @@
 package cn.sailstack.module.system.framework.operatelog.core;
 
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.StrUtil;
 import cn.sailstack.framework.ip.core.utils.AreaUtils;
 import com.mzt.logapi.service.IParseFunction;
 import lombok.extern.slf4j.Slf4j;
@@ -28,10 +30,10 @@ public class AreaParseFunction implements IParseFunction {
 
     @Override
     public String apply(Object value) {
-        if (AdminUserParseFunction.isEmptyIfStr(value)) {
+        if (StrUtil.isEmptyIfStr(value)) {
             return "";
         }
-        return AreaUtils.format(Integer.valueOf(value.toString()));
+        return AreaUtils.format(Convert.toInt(value));
     }
 
 }

@@ -4,13 +4,12 @@ import cn.sailstack.framework.common.core.KeyValue;
 import lombok.Data;
 
 import jakarta.validation.constraints.NotNull;
-
 import java.util.List;
 
 /**
  * 短信发送消息
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Data
 public class SmsSendMessage {

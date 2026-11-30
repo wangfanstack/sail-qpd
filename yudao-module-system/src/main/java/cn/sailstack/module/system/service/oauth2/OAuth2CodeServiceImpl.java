@@ -1,5 +1,6 @@
 package cn.sailstack.module.system.service.oauth2;
 
+import cn.hutool.core.util.IdUtil;
 import cn.sailstack.framework.common.util.date.DateUtils;
 import cn.sailstack.module.system.dal.dataobject.oauth2.OAuth2CodeDO;
 import cn.sailstack.module.system.dal.mysql.oauth2.OAuth2CodeMapper;
@@ -7,10 +8,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import jakarta.annotation.Resource;
-
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 
 import static cn.sailstack.framework.common.exception.util.ServiceExceptionUtils.exception;
 import static cn.sailstack.module.system.enums.ErrorCodeConstants.OAUTH2_CODE_EXPIRE;
@@ -19,7 +18,7 @@ import static cn.sailstack.module.system.enums.ErrorCodeConstants.OAUTH2_CODE_NO
 /**
  * OAuth2.0 授权码 Service 实现类
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Service
 @Validated
@@ -59,7 +58,7 @@ public class OAuth2CodeServiceImpl implements OAuth2CodeService {
     }
 
     private static String generateCode() {
-        return UUID.randomUUID().toString().replace("-", "");
+        return IdUtil.fastSimpleUUID();
     }
 
 }

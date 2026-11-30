@@ -80,6 +80,8 @@ AGENTS.md
 ######################################################################
 # Project specific
 
-script/**
-# 生产环境敏感配置（服务器部署目录维护，模板见 .env.example）
-docs/**
+# script/（部署脚本、数据库脚本）与 docs/（项目文档）纳入版本库
+# 生产环境敏感配置仍由各自的规则忽略：script/docker-compose/.env 见该目录 .gitignore
+tools/**
+script/sql/**
+logs/**

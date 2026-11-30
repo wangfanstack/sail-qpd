@@ -1,23 +1,23 @@
 package cn.sailstack.module.system.service.tenant;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.tenant.vo.packages.TenantPackagePageReqVO;
 import cn.sailstack.module.system.controller.admin.tenant.vo.packages.TenantPackageSaveReqVO;
-import cn.sailstack.module.system.convert.tenant.TenantConvert;
 import cn.sailstack.module.system.dal.dataobject.tenant.TenantDO;
 import cn.sailstack.module.system.dal.dataobject.tenant.TenantPackageDO;
 import cn.sailstack.module.system.dal.mysql.tenant.TenantPackageMapper;
+
 import com.google.common.annotations.VisibleForTesting;
 import jakarta.annotation.Resource;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
-import java.util.Objects;
 
 import static cn.sailstack.framework.common.exception.util.ServiceExceptionUtils.exception;
 import static cn.sailstack.module.system.enums.ErrorCodeConstants.*;
@@ -25,7 +25,7 @@ import static cn.sailstack.module.system.enums.ErrorCodeConstants.*;
 /**
  * 租户套餐 Service 实现类
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Service
 @Validated
@@ -43,24 +43,23 @@ public class TenantPackageServiceImpl implements TenantPackageService {
         // 校验套餐名是否重复
         validateTenantPackageNameUnique(null, createReqVO.getName());
         // 插入
-        TenantPackageDO tenantPackage = TenantConvert.INSTANCE.convertToPackageDO(createReqVO);
+        TenantPackageDO tenantPackage = BeanUtils.toBean(createReqVO, TenantPackageDO.class);
         tenantPackageMapper.insert(tenantPackage);
         // 返回
         return tenantPackage.getId();
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class) // 保证本地事务
     public void updateTenantPackage(TenantPackageSaveReqVO updateReqVO) {
         // 校验存在
         TenantPackageDO tenantPackage = validateTenantPackageExists(updateReqVO.getId());
         // 校验套餐名是否重复
         validateTenantPackageNameUnique(updateReqVO.getId(), updateReqVO.getName());
         // 更新
-        TenantPackageDO updateObj = TenantConvert.INSTANCE.convertToPackageDO(updateReqVO);
+        TenantPackageDO updateObj = BeanUtils.toBean(updateReqVO, TenantPackageDO.class);
         tenantPackageMapper.updateById(updateObj);
         // 如果菜单发生变化，则修改每个租户的菜单
-        if (!Objects.equals(tenantPackage.getMenuIds(), updateReqVO.getMenuIds())) {
+        if (!CollUtil.isEqualList(tenantPackage.getMenuIds(), updateReqVO.getMenuIds())) {
             List<TenantDO> tenants = tenantService.getTenantListByPackageId(tenantPackage.getId());
             tenants.forEach(tenant -> tenantService.updateTenantRoleMenu(tenant.getId(), updateReqVO.getMenuIds()));
         }
@@ -133,7 +132,7 @@ public class TenantPackageServiceImpl implements TenantPackageService {
 
     @VisibleForTesting
     void validateTenantPackageNameUnique(Long id, String name) {
-        if (StringUtils.isBlank(name)) {
+        if (StrUtil.isBlank(name)) {
             return;
         }
         TenantPackageDO tenantPackage = tenantPackageMapper.selectByName(name);

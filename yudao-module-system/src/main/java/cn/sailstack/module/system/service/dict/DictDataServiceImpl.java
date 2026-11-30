@@ -1,11 +1,12 @@
 package cn.sailstack.module.system.service.dict;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.pojo.PageResult;
 import cn.sailstack.framework.common.util.collection.CollectionUtils;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.dict.vo.data.DictDataPageReqVO;
 import cn.sailstack.module.system.controller.admin.dict.vo.data.DictDataSaveReqVO;
-import cn.sailstack.module.system.convert.dict.DictDataConvert;
 import cn.sailstack.module.system.dal.dataobject.dict.DictDataDO;
 import cn.sailstack.module.system.dal.dataobject.dict.DictTypeDO;
 import cn.sailstack.module.system.dal.mysql.dict.DictDataMapper;
@@ -69,7 +70,7 @@ public class DictDataServiceImpl implements DictDataService {
         validateDictDataValueUnique(null, createReqVO.getDictType(), createReqVO.getValue());
 
         // 插入字典类型
-        DictDataDO dictData = DictDataConvert.INSTANCE.convertToDataDO(createReqVO);
+        DictDataDO dictData = BeanUtils.toBean(createReqVO, DictDataDO.class);
         dictDataMapper.insert(dictData);
         return dictData.getId();
     }
@@ -84,7 +85,7 @@ public class DictDataServiceImpl implements DictDataService {
         validateDictDataValueUnique(updateReqVO.getId(), updateReqVO.getDictType(), updateReqVO.getValue());
 
         // 更新字典类型
-        DictDataDO updateObj = DictDataConvert.INSTANCE.convertToDataDO(updateReqVO);
+        DictDataDO updateObj = BeanUtils.toBean(updateReqVO, DictDataDO.class);
         dictDataMapper.updateById(updateObj);
     }
 
@@ -146,7 +147,7 @@ public class DictDataServiceImpl implements DictDataService {
 
     @Override
     public void validateDictDataList(String dictType, Collection<String> values) {
-        if (values == null || values.isEmpty()) {
+        if (CollUtil.isEmpty(values)) {
             return;
         }
         Map<String, DictDataDO> dictDataMap = CollectionUtils.convertMap(

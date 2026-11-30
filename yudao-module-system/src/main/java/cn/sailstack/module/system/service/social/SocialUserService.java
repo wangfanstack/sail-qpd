@@ -7,8 +7,8 @@ import cn.sailstack.module.system.api.social.dto.SocialUserRespDTO;
 import cn.sailstack.module.system.controller.admin.social.vo.user.SocialUserPageReqVO;
 import cn.sailstack.module.system.dal.dataobject.social.SocialUserDO;
 import cn.sailstack.module.system.enums.social.SocialTypeEnum;
-import jakarta.validation.Valid;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 /**

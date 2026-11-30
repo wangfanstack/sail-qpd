@@ -1,15 +1,15 @@
 package cn.sailstack.module.system.service.dict;
 
+import cn.hutool.core.util.StrUtil;
 import cn.sailstack.framework.common.pojo.PageResult;
 import cn.sailstack.framework.common.util.date.LocalDateTimeUtils;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.dict.vo.type.DictTypePageReqVO;
 import cn.sailstack.module.system.controller.admin.dict.vo.type.DictTypeSaveReqVO;
-import cn.sailstack.module.system.convert.dict.DictDataConvert;
 import cn.sailstack.module.system.dal.dataobject.dict.DictTypeDO;
 import cn.sailstack.module.system.dal.mysql.dict.DictTypeMapper;
 import com.google.common.annotations.VisibleForTesting;
 import jakarta.annotation.Resource;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -21,7 +21,7 @@ import static cn.sailstack.module.system.enums.ErrorCodeConstants.*;
 /**
  * 字典类型 Service 实现类
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Service
 public class DictTypeServiceImpl implements DictTypeService {
@@ -55,7 +55,7 @@ public class DictTypeServiceImpl implements DictTypeService {
         validateDictTypeUnique(null, createReqVO.getType());
 
         // 插入字典类型
-        DictTypeDO dictType = DictDataConvert.INSTANCE.convertToTypeDO(createReqVO);
+        DictTypeDO dictType = BeanUtils.toBean(createReqVO, DictTypeDO.class);
         dictType.setDeletedTime(LocalDateTimeUtils.EMPTY); // 唯一索引，避免 null 值
         dictTypeMapper.insert(dictType);
         return dictType.getId();
@@ -71,7 +71,7 @@ public class DictTypeServiceImpl implements DictTypeService {
         validateDictTypeUnique(updateReqVO.getId(), updateReqVO.getType());
 
         // 更新字典类型
-        DictTypeDO updateObj = DictDataConvert.INSTANCE.convertToTypeDO(updateReqVO);
+        DictTypeDO updateObj = BeanUtils.toBean(updateReqVO, DictTypeDO.class);
         dictTypeMapper.updateById(updateObj);
     }
 
@@ -124,7 +124,7 @@ public class DictTypeServiceImpl implements DictTypeService {
 
     @VisibleForTesting
     void validateDictTypeUnique(Long id, String type) {
-        if (StringUtils.isEmpty(type)) {
+        if (StrUtil.isEmpty(type)) {
             return;
         }
         DictTypeDO dictType = dictTypeMapper.selectByType(type);

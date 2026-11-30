@@ -3,12 +3,12 @@ package cn.sailstack.module.system.controller.admin.social;
 import cn.sailstack.framework.common.enums.UserTypeEnum;
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.api.social.dto.SocialUserBindReqDTO;
 import cn.sailstack.module.system.controller.admin.social.vo.user.SocialUserBindReqVO;
 import cn.sailstack.module.system.controller.admin.social.vo.user.SocialUserPageReqVO;
 import cn.sailstack.module.system.controller.admin.social.vo.user.SocialUserRespVO;
 import cn.sailstack.module.system.controller.admin.social.vo.user.SocialUserUnbindReqVO;
-import cn.sailstack.module.system.convert.social.SocialUserConvert;
 import cn.sailstack.module.system.dal.dataobject.social.SocialUserDO;
 import cn.sailstack.module.system.service.social.SocialUserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -39,8 +39,8 @@ public class SocialUserController {
     @Operation(summary = "社交绑定，使用 code 授权码")
     public CommonResult<Boolean> socialBind(@RequestBody @Valid SocialUserBindReqVO reqVO) {
         socialUserService.bindSocialUser(new SocialUserBindReqDTO().setSocialType(reqVO.getType())
-                .setCode(reqVO.getCode()).setState(reqVO.getState())
-                .setUserId(getLoginUserId()).setUserType(UserTypeEnum.ADMIN.getValue()));
+                        .setCode(reqVO.getCode()).setState(reqVO.getState())
+                        .setUserId(getLoginUserId()).setUserType(UserTypeEnum.ADMIN.getValue()));
         return CommonResult.success(true);
     }
 
@@ -68,7 +68,7 @@ public class SocialUserController {
     @PreAuthorize("@ss.hasPermission('system:social-user:query')")
     public CommonResult<SocialUserRespVO> getSocialUser(@RequestParam("id") Long id) {
         SocialUserDO socialUser = socialUserService.getSocialUser(id);
-        return success(SocialUserConvert.INSTANCE.convertToRespVO(socialUser));
+        return success(BeanUtils.toBean(socialUser, SocialUserRespVO.class));
     }
 
     @GetMapping("/page")
@@ -76,7 +76,7 @@ public class SocialUserController {
     @PreAuthorize("@ss.hasPermission('system:social-user:query')")
     public CommonResult<PageResult<SocialUserRespVO>> getSocialUserPage(@Valid SocialUserPageReqVO pageVO) {
         PageResult<SocialUserDO> pageResult = socialUserService.getSocialUserPage(pageVO);
-        return success(SocialUserConvert.INSTANCE.convertRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, SocialUserRespVO.class));
     }
 
 }

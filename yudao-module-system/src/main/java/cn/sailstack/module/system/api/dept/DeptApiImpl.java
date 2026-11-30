@@ -1,20 +1,19 @@
 package cn.sailstack.module.system.api.dept;
 
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.api.dept.dto.DeptRespDTO;
-import cn.sailstack.module.system.convert.dept.DeptConvert;
 import cn.sailstack.module.system.dal.dataobject.dept.DeptDO;
 import cn.sailstack.module.system.service.dept.DeptService;
 import org.springframework.stereotype.Service;
 
 import jakarta.annotation.Resource;
-
 import java.util.Collection;
 import java.util.List;
 
 /**
  * 部门 API 实现类
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Service
 public class DeptApiImpl implements DeptApi {
@@ -25,13 +24,13 @@ public class DeptApiImpl implements DeptApi {
     @Override
     public DeptRespDTO getDept(Long id) {
         DeptDO dept = deptService.getDept(id);
-        return DeptConvert.INSTANCE.convertToRespDTO(dept);
+        return BeanUtils.toBean(dept, DeptRespDTO.class);
     }
 
     @Override
     public List<DeptRespDTO> getDeptList(Collection<Long> ids) {
         List<DeptDO> depts = deptService.getDeptList(ids);
-        return DeptConvert.INSTANCE.convertRespDTOList(depts);
+        return BeanUtils.toBean(depts, DeptRespDTO.class);
     }
 
     @Override
@@ -42,13 +41,13 @@ public class DeptApiImpl implements DeptApi {
     @Override
     public List<DeptRespDTO> getChildDeptList(Collection<Long> ids) {
         List<DeptDO> childDepts = deptService.getChildDeptList(ids);
-        return DeptConvert.INSTANCE.convertRespDTOList(childDepts);
+        return BeanUtils.toBean(childDepts, DeptRespDTO.class);
     }
 
     @Override
     public List<DeptRespDTO> getParentDeptList(Long id) {
         List<DeptDO> parentDepts = deptService.getParentDeptList(id);
-        return DeptConvert.INSTANCE.convertRespDTOList(parentDepts);
+        return BeanUtils.toBean(parentDepts, DeptRespDTO.class);
     }
 
 }

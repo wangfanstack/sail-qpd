@@ -1,1 +1,1 @@
-cn.sailstack.yudao.module.system.framework.captcha.core.RedisCaptchaServiceImpl
+cn.sailstack.module.system.framework.captcha.core.RedisCaptchaServiceImpl

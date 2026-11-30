@@ -4,10 +4,10 @@ import cn.sailstack.framework.apilog.core.annotation.ApiAccessLog;
 import cn.sailstack.framework.common.enums.UserTypeEnum;
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.notify.vo.message.NotifyMessageMyPageReqVO;
 import cn.sailstack.module.system.controller.admin.notify.vo.message.NotifyMessagePageReqVO;
 import cn.sailstack.module.system.controller.admin.notify.vo.message.NotifyMessageRespVO;
-import cn.sailstack.module.system.convert.notify.NotifyConvert;
 import cn.sailstack.module.system.dal.dataobject.notify.NotifyMessageDO;
 import cn.sailstack.module.system.service.notify.NotifyMessageService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
-
 import java.util.List;
 
 import static cn.sailstack.framework.common.pojo.CommonResult.success;
@@ -42,7 +41,7 @@ public class NotifyMessageController {
     @PreAuthorize("@ss.hasPermission('system:notify-message:query')")
     public CommonResult<NotifyMessageRespVO> getNotifyMessage(@RequestParam("id") Long id) {
         NotifyMessageDO message = notifyMessageService.getNotifyMessage(id);
-        return success(NotifyConvert.INSTANCE.convertToMessageRespVO(message));
+        return success(BeanUtils.toBean(message, NotifyMessageRespVO.class));
     }
 
     @GetMapping("/page")
@@ -50,7 +49,7 @@ public class NotifyMessageController {
     @PreAuthorize("@ss.hasPermission('system:notify-message:query')")
     public CommonResult<PageResult<NotifyMessageRespVO>> getNotifyMessagePage(@Valid NotifyMessagePageReqVO pageVO) {
         PageResult<NotifyMessageDO> pageResult = notifyMessageService.getNotifyMessagePage(pageVO);
-        return success(NotifyConvert.INSTANCE.convertMessageRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, NotifyMessageRespVO.class));
     }
 
     // ========== 查看自己的站内信 ==========
@@ -60,7 +59,7 @@ public class NotifyMessageController {
     public CommonResult<PageResult<NotifyMessageRespVO>> getMyMyNotifyMessagePage(@Valid NotifyMessageMyPageReqVO pageVO) {
         PageResult<NotifyMessageDO> pageResult = notifyMessageService.getMyMyNotifyMessagePage(pageVO,
                 getLoginUserId(), UserTypeEnum.ADMIN.getValue());
-        return success(NotifyConvert.INSTANCE.convertMessageRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, NotifyMessageRespVO.class));
     }
 
     @PutMapping("/update-read")
@@ -85,7 +84,7 @@ public class NotifyMessageController {
             @RequestParam(name = "size", defaultValue = "10") Integer size) {
         List<NotifyMessageDO> list = notifyMessageService.getUnreadNotifyMessageList(
                 getLoginUserId(), UserTypeEnum.ADMIN.getValue(), size);
-        return success(NotifyConvert.INSTANCE.convertMessageRespVOList(list));
+        return success(BeanUtils.toBean(list, NotifyMessageRespVO.class));
     }
 
     @GetMapping("/get-unread-count")

@@ -1,5 +1,6 @@
 package cn.sailstack.module.system.controller.admin.user;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.datapermission.core.annotation.DataPermission;
 import cn.sailstack.module.system.controller.admin.user.vo.profile.UserProfileRespVO;
@@ -57,7 +58,7 @@ public class UserProfileController {
         // 获得部门信息
         DeptDO dept = user.getDeptId() != null ? deptService.getDept(user.getDeptId()) : null;
         // 获得岗位信息
-        List<PostDO> posts = user.getPostIds() != null && !user.getPostIds().isEmpty() ? postService.getPostList(user.getPostIds()) : null;
+        List<PostDO> posts = CollUtil.isNotEmpty(user.getPostIds()) ? postService.getPostList(user.getPostIds()) : null;
         return success(UserConvert.INSTANCE.convert(user, userRoles, dept, posts));
     }
 

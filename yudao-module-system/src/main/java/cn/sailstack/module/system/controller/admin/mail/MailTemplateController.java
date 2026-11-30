@@ -3,8 +3,8 @@ package cn.sailstack.module.system.controller.admin.mail;
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.mail.vo.template.*;
-import cn.sailstack.module.system.convert.mail.MailConvert;
 import cn.sailstack.module.system.dal.dataobject.mail.MailTemplateDO;
 import cn.sailstack.module.system.service.mail.MailSendService;
 import cn.sailstack.module.system.service.mail.MailTemplateService;
@@ -34,14 +34,14 @@ public class MailTemplateController {
     @PostMapping("/create")
     @Operation(summary = "创建邮件模版")
     @PreAuthorize("@ss.hasPermission('system:mail-template:create')")
-    public CommonResult<Long> createMailTemplate(@Valid @RequestBody MailTemplateSaveReqVO createReqVO) {
+    public CommonResult<Long> createMailTemplate(@Valid @RequestBody MailTemplateSaveReqVO createReqVO){
         return success(mailTempleService.createMailTemplate(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "修改邮件模版")
     @PreAuthorize("@ss.hasPermission('system:mail-template:update')")
-    public CommonResult<Boolean> updateMailTemplate(@Valid @RequestBody MailTemplateSaveReqVO updateReqVO) {
+    public CommonResult<Boolean> updateMailTemplate(@Valid @RequestBody MailTemplateSaveReqVO updateReqVO){
         mailTempleService.updateMailTemplate(updateReqVO);
         return success(true);
     }
@@ -70,7 +70,7 @@ public class MailTemplateController {
     @PreAuthorize("@ss.hasPermission('system:mail-template:query')")
     public CommonResult<MailTemplateRespVO> getMailTemplate(@RequestParam("id") Long id) {
         MailTemplateDO template = mailTempleService.getMailTemplate(id);
-        return success(MailConvert.INSTANCE.convertToTemplateRespVO(template));
+        return success(BeanUtils.toBean(template, MailTemplateRespVO.class));
     }
 
     @GetMapping("/page")
@@ -78,7 +78,7 @@ public class MailTemplateController {
     @PreAuthorize("@ss.hasPermission('system:mail-template:query')")
     public CommonResult<PageResult<MailTemplateRespVO>> getMailTemplatePage(@Valid MailTemplatePageReqVO pageReqVO) {
         PageResult<MailTemplateDO> pageResult = mailTempleService.getMailTemplatePage(pageReqVO);
-        return success(MailConvert.INSTANCE.convertTemplateRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, MailTemplateRespVO.class));
     }
 
     @GetMapping({"/list-all-simple", "/simple-list"})
@@ -86,7 +86,7 @@ public class MailTemplateController {
     public CommonResult<List<MailTemplateSimpleRespVO>> getSimpleMailTemplateList() {
         List<MailTemplateDO> list = mailTempleService.getMailTemplateListByStatus(
                 CommonStatusEnum.ENABLE.getStatus());
-        return success(MailConvert.INSTANCE.convertTemplateSimpleRespVOList(list));
+        return success(BeanUtils.toBean(list, MailTemplateSimpleRespVO.class));
     }
 
     @PostMapping("/send-mail")

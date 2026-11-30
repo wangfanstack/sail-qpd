@@ -1,12 +1,13 @@
 package cn.sailstack.module.system.enums.oauth2;
 
+import cn.hutool.core.util.ArrayUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
  * OAuth2 授权类型（模式）的枚举
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @AllArgsConstructor
 @Getter
@@ -22,12 +23,7 @@ public enum OAuth2GrantTypeEnum {
     private final String grantType;
 
     public static OAuth2GrantTypeEnum getByGrantType(String grantType) {
-        for (OAuth2GrantTypeEnum value : values()) {
-            if (value.getGrantType().equals(grantType)) {
-                return value;
-            }
-        }
-        return null;
+        return ArrayUtil.firstMatch(o -> o.getGrantType().equals(grantType), values());
     }
 
 }

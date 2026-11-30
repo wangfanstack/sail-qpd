@@ -2,12 +2,12 @@ package cn.sailstack.module.system.controller.admin.social;
 
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.api.social.SocialClientApi;
 import cn.sailstack.module.system.api.social.dto.SocialWxaSubscribeMessageSendReqDTO;
 import cn.sailstack.module.system.controller.admin.social.vo.client.SocialClientPageReqVO;
 import cn.sailstack.module.system.controller.admin.social.vo.client.SocialClientRespVO;
 import cn.sailstack.module.system.controller.admin.social.vo.client.SocialClientSaveReqVO;
-import cn.sailstack.module.system.convert.social.SocialClientConvert;
 import cn.sailstack.module.system.dal.dataobject.social.SocialClientDO;
 import cn.sailstack.module.system.service.social.SocialClientService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -73,7 +73,7 @@ public class SocialClientController {
     @PreAuthorize("@ss.hasPermission('system:social-client:query')")
     public CommonResult<SocialClientRespVO> getSocialClient(@RequestParam("id") Long id) {
         SocialClientDO client = socialClientService.getSocialClient(id);
-        return success(SocialClientConvert.INSTANCE.convertToRespVO(client));
+        return success(BeanUtils.toBean(client, SocialClientRespVO.class));
     }
 
     @GetMapping("/page")
@@ -81,7 +81,7 @@ public class SocialClientController {
     @PreAuthorize("@ss.hasPermission('system:social-client:query')")
     public CommonResult<PageResult<SocialClientRespVO>> getSocialClientPage(@Valid SocialClientPageReqVO pageVO) {
         PageResult<SocialClientDO> pageResult = socialClientService.getSocialClientPage(pageVO);
-        return success(SocialClientConvert.INSTANCE.convertRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, SocialClientRespVO.class));
     }
 
     @PostMapping("/send-subscribe-message")

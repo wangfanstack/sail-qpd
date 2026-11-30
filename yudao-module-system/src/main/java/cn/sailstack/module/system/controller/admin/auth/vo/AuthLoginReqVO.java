@@ -1,5 +1,6 @@
 package cn.sailstack.module.system.controller.admin.auth.vo;
 
+import cn.hutool.core.util.StrUtil;
 import cn.sailstack.framework.common.validation.InEnum;
 import cn.sailstack.module.system.enums.social.SocialTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -8,7 +9,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.Length;
-import org.apache.commons.lang3.StringUtils;
 
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotEmpty;
@@ -46,12 +46,12 @@ public class AuthLoginReqVO extends CaptchaVerificationReqVO {
 
     @AssertTrue(message = "授权码不能为空")
     public boolean isSocialCodeValid() {
-        return socialType == null || StringUtils.isNotEmpty(socialCode);
+        return socialType == null || StrUtil.isNotEmpty(socialCode);
     }
 
     @AssertTrue(message = "授权 state 不能为空")
     public boolean isSocialState() {
-        return socialType == null || StringUtils.isNotEmpty(socialState);
+        return socialType == null || StrUtil.isNotEmpty(socialState);
     }
 
 }

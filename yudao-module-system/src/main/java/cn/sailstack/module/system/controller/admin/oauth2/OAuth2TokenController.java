@@ -2,9 +2,9 @@ package cn.sailstack.module.system.controller.admin.oauth2;
 
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.oauth2.vo.token.OAuth2AccessTokenPageReqVO;
 import cn.sailstack.module.system.controller.admin.oauth2.vo.token.OAuth2AccessTokenRespVO;
-import cn.sailstack.module.system.convert.oauth2.OAuth2ClientConvert;
 import cn.sailstack.module.system.dal.dataobject.oauth2.OAuth2AccessTokenDO;
 import cn.sailstack.module.system.enums.logger.LoginLogTypeEnum;
 import cn.sailstack.module.system.service.auth.AdminAuthService;
@@ -36,7 +36,7 @@ public class OAuth2TokenController {
     @PreAuthorize("@ss.hasPermission('system:oauth2-token:page')")
     public CommonResult<PageResult<OAuth2AccessTokenRespVO>> getAccessTokenPage(@Valid OAuth2AccessTokenPageReqVO reqVO) {
         PageResult<OAuth2AccessTokenDO> pageResult = oauth2TokenService.getAccessTokenPage(reqVO);
-        return success(OAuth2ClientConvert.INSTANCE.convertAccessTokenRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, OAuth2AccessTokenRespVO.class));
     }
 
     @DeleteMapping("/delete")

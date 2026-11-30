@@ -1,5 +1,7 @@
 package cn.sailstack.module.system.service.oauth2;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Assert;
 import cn.sailstack.framework.common.util.date.DateUtils;
 import cn.sailstack.module.system.dal.dataobject.oauth2.OAuth2ApproveDO;
 import cn.sailstack.module.system.dal.dataobject.oauth2.OAuth2ClientDO;
@@ -10,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import jakarta.annotation.Resource;
-
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -19,7 +20,7 @@ import static cn.sailstack.framework.common.util.collection.CollectionUtils.conv
 /**
  * OAuth2 批准 Service 实现类
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Service
 @Validated
@@ -41,10 +42,8 @@ public class OAuth2ApproveServiceImpl implements OAuth2ApproveService {
     public boolean checkForPreApproval(Long userId, Integer userType, String clientId, Collection<String> requestedScopes) {
         // 第一步，基于 Client 的自动授权计算，如果 scopes 都在自动授权中，则返回 true 通过
         OAuth2ClientDO clientDO = oauth2ClientService.validOAuthClientFromCache(clientId);
-        if (clientDO == null) {
-            throw new IllegalArgumentException("客户端不能为空"); // 防御性编程
-        }
-        if (clientDO.getAutoApproveScopes() != null && clientDO.getAutoApproveScopes().containsAll(requestedScopes)) {
+        Assert.notNull(clientDO, "客户端不能为空"); // 防御性编程
+        if (CollUtil.containsAll(clientDO.getAutoApproveScopes(), requestedScopes)) {
             // gh-877 - if all scopes are auto approved, approvals still need to be added to the approval store.
             LocalDateTime expireTime = LocalDateTime.now().plusSeconds(TIMEOUT);
             for (String scope : requestedScopes) {
@@ -57,14 +56,14 @@ public class OAuth2ApproveServiceImpl implements OAuth2ApproveService {
         List<OAuth2ApproveDO> approveDOs = getApproveList(userId, userType, clientId);
         Set<String> scopes = convertSet(approveDOs, OAuth2ApproveDO::getScope,
                 OAuth2ApproveDO::getApproved); // 只保留未过期的 + 同意的
-        return scopes.containsAll(requestedScopes);
+        return CollUtil.containsAll(scopes, requestedScopes);
     }
 
     @Override
     @Transactional
     public boolean updateAfterApproval(Long userId, Integer userType, String clientId, Map<String, Boolean> requestedScopes) {
         // 如果 requestedScopes 为空，说明没有要求，则返回 true 通过
-        if (requestedScopes == null || requestedScopes.isEmpty()) {
+        if (CollUtil.isEmpty(requestedScopes)) {
             return true;
         }
 

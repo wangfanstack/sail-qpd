@@ -3,10 +3,11 @@ package cn.sailstack.module.system.api.social.dto;
 import cn.sailstack.framework.common.enums.UserTypeEnum;
 import cn.sailstack.framework.common.validation.InEnum;
 import cn.sailstack.module.system.enums.social.SocialTypeEnum;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.NoArgsConstructor;
 
 /**

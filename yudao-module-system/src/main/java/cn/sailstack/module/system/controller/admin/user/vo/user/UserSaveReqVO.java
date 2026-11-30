@@ -1,5 +1,6 @@
 package cn.sailstack.module.system.controller.admin.user.vo.user;
 
+import cn.hutool.core.util.ObjectUtil;
 import cn.sailstack.framework.common.validation.Mobile;
 import cn.sailstack.module.system.framework.operatelog.core.DeptParseFunction;
 import cn.sailstack.module.system.framework.operatelog.core.PostParseFunction;
@@ -9,7 +10,6 @@ import com.mzt.logapi.starter.annotation.DiffLogField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 import lombok.Data;
-import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.Length;
 
 import java.util.Set;
@@ -74,7 +74,7 @@ public class UserSaveReqVO {
     @JsonIgnore
     public boolean isPasswordValid() {
         return id != null // 修改时，不需要传递
-                || (StringUtils.isNotEmpty(password)); // 新增时，必须都传递 password
+                || (ObjectUtil.isAllNotEmpty(password)); // 新增时，必须都传递 password
     }
 
 }

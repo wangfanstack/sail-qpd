@@ -1,2 +1,2 @@
 org.springframework.boot.env.EnvironmentPostProcessor=\
-  cn.sailstack.yudao.framework.mybatis.config.IdTypeEnvironmentPostProcessor
+  cn.sailstack.framework.mybatis.config.IdTypeEnvironmentPostProcessor

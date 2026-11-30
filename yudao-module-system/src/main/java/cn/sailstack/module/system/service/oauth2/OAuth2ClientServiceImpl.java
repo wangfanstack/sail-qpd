@@ -1,19 +1,20 @@
 package cn.sailstack.module.system.service.oauth2;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.pojo.PageResult;
-import cn.sailstack.framework.common.util.spring.SpringUtils;
-import cn.sailstack.framework.common.util.string.StrUtils;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.oauth2.vo.client.OAuth2ClientPageReqVO;
 import cn.sailstack.module.system.controller.admin.oauth2.vo.client.OAuth2ClientSaveReqVO;
-import cn.sailstack.module.system.convert.oauth2.OAuth2ClientConvert;
 import cn.sailstack.module.system.dal.dataobject.oauth2.OAuth2ClientDO;
 import cn.sailstack.module.system.dal.mysql.oauth2.OAuth2ClientMapper;
 import cn.sailstack.module.system.dal.redis.RedisKeyConstants;
 import com.google.common.annotations.VisibleForTesting;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -21,7 +22,6 @@ import org.springframework.validation.annotation.Validated;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Objects;
 
 import static cn.sailstack.framework.common.exception.util.ServiceExceptionUtils.exception;
 import static cn.sailstack.module.system.enums.ErrorCodeConstants.*;
@@ -29,7 +29,7 @@ import static cn.sailstack.module.system.enums.ErrorCodeConstants.*;
 /**
  * OAuth2.0 Client Service 实现类
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Service
 @Validated
@@ -43,7 +43,7 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
     public Long createOAuth2Client(OAuth2ClientSaveReqVO createReqVO) {
         validateClientIdExists(null, createReqVO.getClientId());
         // 插入
-        OAuth2ClientDO client = OAuth2ClientConvert.INSTANCE.convertToDO(createReqVO);
+        OAuth2ClientDO client = BeanUtils.toBean(createReqVO, OAuth2ClientDO.class);
         oauth2ClientMapper.insert(client);
         return client.getId();
     }
@@ -58,7 +58,7 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
         validateClientIdExists(updateReqVO.getId(), updateReqVO.getClientId());
 
         // 更新
-        OAuth2ClientDO updateObj = OAuth2ClientConvert.INSTANCE.convertToDO(updateReqVO);
+        OAuth2ClientDO updateObj = BeanUtils.toBean(updateReqVO, OAuth2ClientDO.class);
         oauth2ClientMapper.updateById(updateObj);
     }
 
@@ -130,19 +130,20 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
         }
 
         // 校验客户端密钥
-        if (StringUtils.isNotEmpty(clientSecret) && !Objects.equals(client.getSecret(), clientSecret)) {
+        if (StrUtil.isNotEmpty(clientSecret) && ObjectUtil.notEqual(client.getSecret(), clientSecret)) {
             throw exception(OAUTH2_CLIENT_CLIENT_SECRET_ERROR);
         }
         // 校验授权方式
-        if (StringUtils.isNotEmpty(authorizedGrantType) && !client.getAuthorizedGrantTypes().contains(authorizedGrantType)) {
+        if (StrUtil.isNotEmpty(authorizedGrantType) && !CollUtil.contains(client.getAuthorizedGrantTypes(), authorizedGrantType)) {
             throw exception(OAUTH2_CLIENT_AUTHORIZED_GRANT_TYPE_NOT_EXISTS);
         }
         // 校验授权范围
-        if (scopes != null && !scopes.isEmpty() && !client.getScopes().containsAll(scopes)) {
+        if (CollUtil.isNotEmpty(scopes) && !CollUtil.containsAll(client.getScopes(), scopes)) {
             throw exception(OAUTH2_CLIENT_SCOPE_OVER);
         }
-        // 校验回调地址
-        if (StringUtils.isNotEmpty(redirectUri) && !StrUtils.startWithAny(redirectUri, client.getRedirectUris())) {
+        // 校验回调地址：必须与注册的回调地址完全一致，不使用前缀匹配，避免 host、userinfo、路径、参数被拼接绕过
+        // 参考 RFC 9700 4.1.3 小节：https://www.rfc-editor.org/rfc/rfc9700.html#section-4.1.3
+        if (StrUtil.isNotEmpty(redirectUri) && !CollUtil.contains(client.getRedirectUris(), redirectUri)) {
             throw exception(OAUTH2_CLIENT_REDIRECT_URI_NOT_MATCH, redirectUri);
         }
         return client;
@@ -154,7 +155,7 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
      * @return 自己
      */
     private OAuth2ClientServiceImpl getSelf() {
-        return SpringUtils.getBean(getClass());
+        return SpringUtil.getBean(getClass());
     }
 
 }

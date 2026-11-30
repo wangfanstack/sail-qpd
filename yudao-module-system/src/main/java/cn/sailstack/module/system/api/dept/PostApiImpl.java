@@ -1,20 +1,19 @@
 package cn.sailstack.module.system.api.dept;
 
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.api.dept.dto.PostRespDTO;
-import cn.sailstack.module.system.convert.dept.DeptConvert;
 import cn.sailstack.module.system.dal.dataobject.dept.PostDO;
 import cn.sailstack.module.system.service.dept.PostService;
 import org.springframework.stereotype.Service;
 
 import jakarta.annotation.Resource;
-
 import java.util.Collection;
 import java.util.List;
 
 /**
  * 岗位 API 实现类
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Service
 public class PostApiImpl implements PostApi {
@@ -30,7 +29,7 @@ public class PostApiImpl implements PostApi {
     @Override
     public List<PostRespDTO> getPostList(Collection<Long> ids) {
         List<PostDO> list = postService.getPostList(ids);
-        return DeptConvert.INSTANCE.convertPostRespDTOList(list);
+        return BeanUtils.toBean(list, PostRespDTO.class);
     }
 
 }

@@ -2,9 +2,9 @@ package cn.sailstack.module.system.controller.admin.logger.vo.operatelog;
 
 import cn.sailstack.framework.excel.core.annotations.DictFormat;
 import cn.sailstack.module.system.dal.dataobject.user.AdminUserDO;
+import cn.sailstack.module.system.enums.DictTypeConstants;
 import org.apache.fesod.sheet.annotation.ExcelIgnoreUnannotated;
 import org.apache.fesod.sheet.annotation.ExcelProperty;
-import cn.sailstack.module.system.enums.DictTypeConstants;
 import org.dromara.core.trans.anno.Trans;
 import org.dromara.core.trans.constant.TransType;
 import org.dromara.core.trans.vo.VO;
@@ -50,7 +50,7 @@ public class OperateLogRespVO implements VO {
     @ExcelProperty("操作模块业务编号")
     private Long bizId;
 
-    @Schema(description = "操作明细", example = "修改编号为 1 的用户信息，将性别从男改成女，将姓名从帆改成源码。")
+    @Schema(description = "操作明细", example = "修改编号为 1 的用户信息，将性别从男改成女，将姓名从芋道改成源码。")
     private String action;
 
     @Schema(description = "拓展字段", example = "{'orderId': 1}")

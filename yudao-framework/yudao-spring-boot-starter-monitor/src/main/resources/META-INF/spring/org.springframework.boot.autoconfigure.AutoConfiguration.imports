@@ -1,2 +1,2 @@
-cn.sailstack.yudao.framework.tracer.config.YudaoTracerAutoConfiguration
-cn.sailstack.yudao.framework.tracer.config.YudaoMetricsAutoConfiguration
+cn.sailstack.framework.tracer.config.YudaoTracerAutoConfiguration
+cn.sailstack.framework.tracer.config.YudaoMetricsAutoConfiguration

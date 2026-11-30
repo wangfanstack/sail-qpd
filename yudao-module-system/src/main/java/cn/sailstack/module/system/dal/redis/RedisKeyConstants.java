@@ -137,12 +137,4 @@ public interface RedisKeyConstants {
      */
     String WXA_SUBSCRIBE_TEMPLATE = "wxa_subscribe_template";
 
-    /**
-     * 移动端全局账号登录凭证（Ticket）：两段式登录第一段
-     * <p>
-     * KEY 格式：auth_ticket:{ticket 值}
-     * VALUE 数据格式：String 全局账号编号
-     */
-    String AUTH_TICKET = "auth_ticket:%s";
-
 }

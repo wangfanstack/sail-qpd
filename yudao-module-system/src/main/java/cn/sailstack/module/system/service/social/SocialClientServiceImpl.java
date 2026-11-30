@@ -11,6 +11,7 @@ import cn.binarywang.wx.miniapp.config.impl.WxMaRedisBetterConfigImpl;
 import cn.binarywang.wx.miniapp.constant.WxMaConstants;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.thread.ThreadUtil;
 import cn.hutool.core.util.DesensitizedUtil;
 import cn.hutool.core.util.ObjUtil;
@@ -65,13 +66,18 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.ZonedDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 import static cn.sailstack.framework.common.exception.util.ServiceExceptionUtils.exception;
 import static cn.sailstack.framework.common.util.collection.CollectionUtils.convertMap;
 import static cn.sailstack.framework.common.util.collection.MapUtils.findAndThen;
 import static cn.sailstack.framework.common.util.date.LocalDateTimeUtils.UTC_MS_WITH_XXX_OFFSET_FORMATTER;
 import static cn.sailstack.framework.common.util.date.LocalDateTimeUtils.toEpochSecond;
+import static cn.sailstack.framework.common.util.json.JsonUtils.toJsonString;
 import static cn.sailstack.module.system.enums.ErrorCodeConstants.*;
 import static java.util.Collections.singletonList;
 

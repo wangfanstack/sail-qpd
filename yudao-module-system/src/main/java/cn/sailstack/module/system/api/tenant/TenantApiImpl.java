@@ -5,13 +5,12 @@ import cn.sailstack.module.system.service.tenant.TenantService;
 import org.springframework.stereotype.Service;
 
 import jakarta.annotation.Resource;
-
 import java.util.List;
 
 /**
  * 多租户的 API 实现类
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Service
 public class TenantApiImpl implements TenantCommonApi {

@@ -1,5 +1,6 @@
 package cn.sailstack.module.system.framework.sms.core.enums;
 
+import cn.hutool.core.util.ArrayUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -30,12 +31,7 @@ public enum SmsChannelEnum {
     private final String name;
 
     public static SmsChannelEnum getByCode(String code) {
-        for (SmsChannelEnum value : values()) {
-            if (value.getCode().equals(code)) {
-                return value;
-            }
-        }
-        return null;
+        return ArrayUtil.firstMatch(o -> o.getCode().equals(code), values());
     }
 
 }

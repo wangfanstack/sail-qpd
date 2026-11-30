@@ -1,5 +1,6 @@
 package cn.sailstack.module.system.framework.operatelog.core;
 
+import cn.hutool.core.util.StrUtil;
 import cn.sailstack.framework.dict.core.DictFrameworkUtils;
 import cn.sailstack.module.system.enums.DictTypeConstants;
 import com.mzt.logapi.service.IParseFunction;
@@ -29,7 +30,7 @@ public class SexParseFunction implements IParseFunction {
 
     @Override
     public String apply(Object value) {
-        if (AdminUserParseFunction.isEmptyIfStr(value)) {
+        if (StrUtil.isEmptyIfStr(value)) {
             return "";
         }
         return DictFrameworkUtils.parseDictDataLabel(DictTypeConstants.USER_SEX, value.toString());

@@ -1,5 +1,6 @@
 package cn.sailstack.module.system.api.user;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.sailstack.framework.common.util.collection.CollectionUtils;
 import cn.sailstack.module.system.api.user.dto.AdminUserRespDTO;
 
@@ -11,7 +12,7 @@ import java.util.Map;
 /**
  * Admin 用户 API 接口
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 public interface AdminUserApi {
 
@@ -86,7 +87,7 @@ public interface AdminUserApi {
      * @return 用户 Map
      */
     default Map<Long, AdminUserRespDTO> getUserMap(Collection<Long> ids) {
-        if (ids == null || ids.isEmpty()) {
+        if (CollUtil.isEmpty(ids)) {
             return Collections.emptyMap();
         }
         List<AdminUserRespDTO> users = getUserList(ids);

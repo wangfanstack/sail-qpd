@@ -1,2 +1,2 @@
-cn.sailstack.yudao.framework.datapermission.config.YudaoDataPermissionAutoConfiguration
-cn.sailstack.yudao.framework.datapermission.config.YudaoDeptDataPermissionAutoConfiguration
+cn.sailstack.framework.datapermission.config.YudaoDataPermissionAutoConfiguration
+cn.sailstack.framework.datapermission.config.YudaoDeptDataPermissionAutoConfiguration

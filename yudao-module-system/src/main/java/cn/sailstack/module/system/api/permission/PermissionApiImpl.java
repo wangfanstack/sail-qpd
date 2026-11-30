@@ -5,14 +5,13 @@ import cn.sailstack.module.system.service.permission.PermissionService;
 import org.springframework.stereotype.Service;
 
 import jakarta.annotation.Resource;
-
 import java.util.Collection;
 import java.util.Set;
 
 /**
  * 权限 API 实现类
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Service
 public class PermissionApiImpl implements PermissionApi {

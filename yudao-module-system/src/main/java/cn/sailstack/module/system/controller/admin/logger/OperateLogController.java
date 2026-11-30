@@ -4,11 +4,11 @@ import cn.sailstack.framework.apilog.core.annotation.ApiAccessLog;
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageParam;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.framework.excel.core.util.ExcelUtils;
 import cn.sailstack.framework.translate.core.TranslateUtils;
 import cn.sailstack.module.system.controller.admin.logger.vo.operatelog.OperateLogPageReqVO;
 import cn.sailstack.module.system.controller.admin.logger.vo.operatelog.OperateLogRespVO;
-import cn.sailstack.module.system.convert.logger.OperateLogConvert;
 import cn.sailstack.module.system.dal.dataobject.logger.OperateLogDO;
 import cn.sailstack.module.system.service.logger.OperateLogService;
 import org.dromara.core.trans.anno.TransMethodResult;
@@ -46,7 +46,7 @@ public class OperateLogController {
     @PreAuthorize("@ss.hasPermission('system:operate-log:query')")
     public CommonResult<OperateLogRespVO> getOperateLog(@RequestParam("id") Long id) {
         OperateLogDO operateLog = operateLogService.getOperateLog(id);
-        return success(OperateLogConvert.INSTANCE.convertToRespVO(operateLog));
+        return success(BeanUtils.toBean(operateLog, OperateLogRespVO.class));
     }
 
     @GetMapping("/page")
@@ -55,7 +55,7 @@ public class OperateLogController {
     @TransMethodResult
     public CommonResult<PageResult<OperateLogRespVO>> pageOperateLog(@Valid OperateLogPageReqVO pageReqVO) {
         PageResult<OperateLogDO> pageResult = operateLogService.getOperateLogPage(pageReqVO);
-        return success(OperateLogConvert.INSTANCE.convertRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, OperateLogRespVO.class));
     }
 
     @Operation(summary = "导出操作日志")
@@ -67,7 +67,7 @@ public class OperateLogController {
         exportReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<OperateLogDO> list = operateLogService.getOperateLogPage(exportReqVO).getList();
         ExcelUtils.write(response, "操作日志.xls", "数据列表", OperateLogRespVO.class,
-                TranslateUtils.translate(OperateLogConvert.INSTANCE.convertRespVOList(list)));
+                TranslateUtils.translate(BeanUtils.toBean(list, OperateLogRespVO.class)));
     }
 
 }

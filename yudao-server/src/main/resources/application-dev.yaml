@@ -9,7 +9,7 @@ spring:
       - org.springframework.boot.autoconfigure.quartz.QuartzAutoConfiguration # 本地开发环境，不开启 Quartz 的自动配置
   # 数据源配置项（HikariCP 单体数据源，MySQL 驱动版本由 Spring Boot BOM 管理）
   datasource:
-    url: jdbc:mysql://127.0.0.1:3306/yudao?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true
+    url: jdbc:mysql://127.0.0.1:3306/qdp-pro?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true
     username: root
     password: sailstack
     hikari:
@@ -66,12 +66,12 @@ logging:
     path: ./logs # 日志目录
   level:
     root: info
-    cn.sailstack.yudao.module.infra.dal.mysql: debug # 配置自己写的 MyBatis Mapper 打印日志
-    cn.sailstack.yudao.module.system.dal.mysql: debug
-    cn.sailstack.yudao.module.infra.dal.mysql.logger.ApiErrorLogMapper: INFO # 避免 ApiErrorLog 日志重复打印
-    cn.sailstack.yudao.module.infra.dal.mysql.job.JobLogMapper: INFO
-    cn.sailstack.yudao.module.infra.dal.mysql.file.FileConfigMapper: INFO
-    cn.sailstack.yudao.module.system.dal.mysql.sms.SmsChannelMapper: INFO
+    cn.sailstack.module.infra.dal.mysql: debug # 配置自己写的 MyBatis Mapper 打印日志
+    cn.sailstack.module.system.dal.mysql: debug
+    cn.sailstack.module.infra.dal.mysql.logger.ApiErrorLogMapper: INFO # 避免 ApiErrorLog 日志重复打印
+    cn.sailstack.module.infra.dal.mysql.job.JobLogMapper: INFO
+    cn.sailstack.module.infra.dal.mysql.file.FileConfigMapper: INFO
+    cn.sailstack.module.system.dal.mysql.sms.SmsChannelMapper: INFO
 
 --- #################### 微信公众号、小程序相关配置 ####################
 wx:

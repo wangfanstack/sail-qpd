@@ -2,11 +2,11 @@ package cn.sailstack.module.system.controller.admin.permission;
 
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.pojo.CommonResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.permission.vo.menu.MenuListReqVO;
 import cn.sailstack.module.system.controller.admin.permission.vo.menu.MenuRespVO;
 import cn.sailstack.module.system.controller.admin.permission.vo.menu.MenuSaveVO;
 import cn.sailstack.module.system.controller.admin.permission.vo.menu.MenuSimpleRespVO;
-import cn.sailstack.module.system.convert.permission.MenuConvert;
 import cn.sailstack.module.system.dal.dataobject.permission.MenuDO;
 import cn.sailstack.module.system.service.permission.MenuService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -50,7 +50,7 @@ public class MenuController {
 
     @DeleteMapping("/delete")
     @Operation(summary = "删除菜单")
-    @Parameter(name = "id", description = "菜单编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "菜单编号", required= true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:menu:delete')")
     public CommonResult<Boolean> deleteMenu(@RequestParam("id") Long id) {
         menuService.deleteMenu(id);
@@ -67,23 +67,23 @@ public class MenuController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获取菜单列表", description = "用于【菜单管理】界面")
+    @Operation(summary = "获取菜单列表", description = "用于【菜单管理】界面。超级管理员的查询范围不受租户套餐限制")
     @PreAuthorize("@ss.hasPermission('system:menu:query')")
     public CommonResult<List<MenuRespVO>> getMenuList(MenuListReqVO reqVO) {
-        List<MenuDO> list = menuService.getMenuList(reqVO);
+        List<MenuDO> list = menuService.getMenuListByTenant(reqVO);
         list.sort(Comparator.comparing(MenuDO::getSort));
-        return success(MenuConvert.INSTANCE.convertRespVOList(list));
+        return success(BeanUtils.toBean(list, MenuRespVO.class));
     }
 
     @GetMapping({"/list-all-simple", "simple-list"})
     @Operation(summary = "获取菜单精简信息列表",
-            description = "只包含被开启的菜单，用于【角色分配菜单】功能的选项。在多租户的场景下，会只返回租户所在套餐有的菜单")
+            description = "只包含被开启的菜单，用于【角色分配菜单】等功能的选项。超级管理员的查询范围不受租户套餐限制")
     public CommonResult<List<MenuSimpleRespVO>> getSimpleMenuList() {
         List<MenuDO> list = menuService.getMenuListByTenant(
                 new MenuListReqVO().setStatus(CommonStatusEnum.ENABLE.getStatus()));
         list = menuService.filterDisableMenus(list);
         list.sort(Comparator.comparing(MenuDO::getSort));
-        return success(MenuConvert.INSTANCE.convertSimpleRespVOList(list));
+        return success(BeanUtils.toBean(list, MenuSimpleRespVO.class));
     }
 
     @GetMapping("/get")
@@ -91,7 +91,7 @@ public class MenuController {
     @PreAuthorize("@ss.hasPermission('system:menu:query')")
     public CommonResult<MenuRespVO> getMenu(@RequestParam("id") Long id) {
         MenuDO menu = menuService.getMenu(id);
-        return success(MenuConvert.INSTANCE.convertToRespVO(menu));
+        return success(BeanUtils.toBean(menu, MenuRespVO.class));
     }
 
 }

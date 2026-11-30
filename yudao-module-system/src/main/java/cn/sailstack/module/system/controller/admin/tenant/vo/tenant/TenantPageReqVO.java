@@ -17,7 +17,7 @@ import static cn.sailstack.framework.common.util.date.DateUtils.FORMAT_YEAR_MONT
 @ToString(callSuper = true)
 public class TenantPageReqVO extends PageParam {
 
-    @Schema(description = "租户名", example = "帆")
+    @Schema(description = "租户名", example = "芋道")
     private String name;
 
     @Schema(description = "联系人", example = "芋艿")

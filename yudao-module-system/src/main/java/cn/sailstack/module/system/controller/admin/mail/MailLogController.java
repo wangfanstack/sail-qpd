@@ -2,9 +2,9 @@ package cn.sailstack.module.system.controller.admin.mail;
 
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.mail.vo.log.MailLogPageReqVO;
 import cn.sailstack.module.system.controller.admin.mail.vo.log.MailLogRespVO;
-import cn.sailstack.module.system.convert.mail.MailConvert;
 import cn.sailstack.module.system.dal.dataobject.mail.MailLogDO;
 import cn.sailstack.module.system.service.mail.MailLogService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,7 +34,7 @@ public class MailLogController {
     @PreAuthorize("@ss.hasPermission('system:mail-log:query')")
     public CommonResult<PageResult<MailLogRespVO>> getMailLogPage(@Valid MailLogPageReqVO pageVO) {
         PageResult<MailLogDO> pageResult = mailLogService.getMailLogPage(pageVO);
-        return success(MailConvert.INSTANCE.convertLogRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, MailLogRespVO.class));
     }
 
     @GetMapping("/get")
@@ -43,7 +43,7 @@ public class MailLogController {
     @PreAuthorize("@ss.hasPermission('system:mail-log:query')")
     public CommonResult<MailLogRespVO> getMailTemplate(@RequestParam("id") Long id) {
         MailLogDO log = mailLogService.getMailLog(id);
-        return success(MailConvert.INSTANCE.convertToLogRespVO(log));
+        return success(BeanUtils.toBean(log, MailLogRespVO.class));
     }
 
 }

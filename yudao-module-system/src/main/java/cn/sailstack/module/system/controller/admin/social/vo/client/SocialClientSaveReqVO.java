@@ -1,5 +1,6 @@
 package cn.sailstack.module.system.controller.admin.social.vo.client;
 
+import cn.hutool.core.util.StrUtil;
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.enums.UserTypeEnum;
 import cn.sailstack.framework.common.validation.InEnum;
@@ -7,11 +8,9 @@ import cn.sailstack.module.system.enums.social.SocialTypeEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import org.apache.commons.lang3.StringUtils;
 
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
-
 import java.util.Objects;
 
 @Schema(description = "管理后台 - 社交客户端创建/修改 Request VO")
@@ -59,7 +58,7 @@ public class SocialClientSaveReqVO {
     public boolean isAgentIdValid() {
         // 如果是企业微信，必须填写 agentId 属性
         return !Objects.equals(socialType, SocialTypeEnum.WECHAT_ENTERPRISE.getType())
-                || !StringUtils.isEmpty(agentId);
+                || !StrUtil.isEmpty(agentId);
     }
 
     @AssertTrue(message = "publicKey 不能为空")
@@ -67,7 +66,7 @@ public class SocialClientSaveReqVO {
     public boolean isPublicKeyValid() {
         // 如果是支付宝，必须填写 publicKey 属性
         return !Objects.equals(socialType, SocialTypeEnum.ALIPAY_MINI_PROGRAM.getType())
-                || !StringUtils.isEmpty(publicKey);
+                || !StrUtil.isEmpty(publicKey);
     }
 
 }

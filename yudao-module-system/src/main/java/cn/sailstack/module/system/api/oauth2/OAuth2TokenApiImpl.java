@@ -1,10 +1,10 @@
 package cn.sailstack.module.system.api.oauth2;
 
 import cn.sailstack.framework.common.biz.system.oauth2.OAuth2TokenCommonApi;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.framework.common.biz.system.oauth2.dto.OAuth2AccessTokenCheckRespDTO;
 import cn.sailstack.framework.common.biz.system.oauth2.dto.OAuth2AccessTokenCreateReqDTO;
 import cn.sailstack.framework.common.biz.system.oauth2.dto.OAuth2AccessTokenRespDTO;
-import cn.sailstack.module.system.convert.oauth2.OAuth2TokenConvert;
 import cn.sailstack.module.system.dal.dataobject.oauth2.OAuth2AccessTokenDO;
 import cn.sailstack.module.system.service.oauth2.OAuth2TokenService;
 import org.springframework.stereotype.Service;
@@ -14,7 +14,7 @@ import jakarta.annotation.Resource;
 /**
  * OAuth2.0 Token API 实现类
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Service
 public class OAuth2TokenApiImpl implements OAuth2TokenCommonApi {
@@ -26,19 +26,19 @@ public class OAuth2TokenApiImpl implements OAuth2TokenCommonApi {
     public OAuth2AccessTokenRespDTO createAccessToken(OAuth2AccessTokenCreateReqDTO reqDTO) {
         OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.createAccessToken(
                 reqDTO.getUserId(), reqDTO.getUserType(), reqDTO.getClientId(), reqDTO.getScopes());
-        return OAuth2TokenConvert.INSTANCE.convertToRespDTO(accessTokenDO);
+        return BeanUtils.toBean(accessTokenDO, OAuth2AccessTokenRespDTO.class);
     }
 
     @Override
     public OAuth2AccessTokenCheckRespDTO checkAccessToken(String accessToken) {
         OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.checkAccessToken(accessToken);
-        return OAuth2TokenConvert.INSTANCE.convertToCheckRespDTO(accessTokenDO);
+        return BeanUtils.toBean(accessTokenDO, OAuth2AccessTokenCheckRespDTO.class);
     }
 
     @Override
     public OAuth2AccessTokenRespDTO removeAccessToken(String accessToken) {
         OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.removeAccessToken(accessToken);
-        return OAuth2TokenConvert.INSTANCE.convertToRespDTO(accessTokenDO);
+        return BeanUtils.toBean(accessTokenDO, OAuth2AccessTokenRespDTO.class);
     }
 
     @Override
@@ -49,7 +49,7 @@ public class OAuth2TokenApiImpl implements OAuth2TokenCommonApi {
     @Override
     public OAuth2AccessTokenRespDTO refreshAccessToken(String refreshToken, String clientId) {
         OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.refreshAccessToken(refreshToken, clientId);
-        return OAuth2TokenConvert.INSTANCE.convertToRespDTO(accessTokenDO);
+        return BeanUtils.toBean(accessTokenDO, OAuth2AccessTokenRespDTO.class);
     }
 
 }

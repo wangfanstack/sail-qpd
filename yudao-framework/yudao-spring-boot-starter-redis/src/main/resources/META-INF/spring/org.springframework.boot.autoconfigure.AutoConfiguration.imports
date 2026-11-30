@@ -1,2 +1,2 @@
-cn.sailstack.yudao.framework.redis.config.YudaoRedisAutoConfiguration
-cn.sailstack.yudao.framework.redis.config.YudaoCacheAutoConfiguration
+cn.sailstack.framework.redis.config.YudaoRedisAutoConfiguration
+cn.sailstack.framework.redis.config.YudaoCacheAutoConfiguration

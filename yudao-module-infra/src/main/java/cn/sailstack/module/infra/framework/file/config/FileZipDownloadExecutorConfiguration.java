@@ -36,7 +36,7 @@ public class FileZipDownloadExecutorConfiguration {
     private DownloadTaskProperties downloadTaskProperties;
 
     /**
-     * 打包执行线程池：参数由 hft.download.executor.* 配置（默认 2/2/20），
+     * 打包执行线程池：参数由 yudao.download.executor.* 配置（默认 2/2/20），
      * 池满即拒绝并回退任务排队态，等待补偿重投
      */
     @Bean

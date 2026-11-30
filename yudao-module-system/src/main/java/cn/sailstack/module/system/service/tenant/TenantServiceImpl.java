@@ -1,9 +1,13 @@
 package cn.sailstack.module.system.service.tenant;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.ObjectUtil;
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.pojo.PageResult;
 import cn.sailstack.framework.common.util.collection.CollectionUtils;
 import cn.sailstack.framework.common.util.date.DateUtils;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.framework.datapermission.core.annotation.DataPermission;
 import cn.sailstack.framework.tenant.config.TenantProperties;
 import cn.sailstack.framework.tenant.core.context.TenantContextHolder;
@@ -25,18 +29,17 @@ import cn.sailstack.module.system.service.permission.RoleService;
 import cn.sailstack.module.system.service.tenant.handler.TenantInfoHandler;
 import cn.sailstack.module.system.service.tenant.handler.TenantMenuHandler;
 import cn.sailstack.module.system.service.user.AdminUserService;
+
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import static cn.sailstack.framework.common.exception.util.ServiceExceptionUtils.exception;
 import static cn.sailstack.module.system.enums.ErrorCodeConstants.*;
@@ -45,7 +48,7 @@ import static java.util.Collections.singleton;
 /**
  * 租户 Service 实现类
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Service
 @Validated
@@ -92,7 +95,7 @@ public class TenantServiceImpl implements TenantService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class) // 保证本地事务
+     // 多数据源，使用  保证本地事务，以及数据源的切换
     @DataPermission(enable = false) // 参见 https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1154 说明
     public Long createTenant(TenantSaveReqVO createReqVO) {
         // 校验租户名称是否重复
@@ -103,7 +106,7 @@ public class TenantServiceImpl implements TenantService {
         TenantPackageDO tenantPackage = tenantPackageService.validTenantPackage(createReqVO.getPackageId());
 
         // 创建租户
-        TenantDO tenant = TenantConvert.INSTANCE.convertToDO(createReqVO);
+        TenantDO tenant = BeanUtils.toBean(createReqVO, TenantDO.class);
         tenantMapper.insert(tenant);
         // 创建租户的管理员
         TenantUtils.execute(tenant.getId(), () -> {
@@ -137,7 +140,7 @@ public class TenantServiceImpl implements TenantService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class) // 保证本地事务
+     // 多数据源，使用  保证本地事务，以及数据源的切换
     public void updateTenant(TenantSaveReqVO updateReqVO) {
         // 校验存在
         TenantDO tenant = validateUpdateTenant(updateReqVO.getId());
@@ -149,10 +152,10 @@ public class TenantServiceImpl implements TenantService {
         TenantPackageDO tenantPackage = tenantPackageService.validTenantPackage(updateReqVO.getPackageId());
 
         // 更新租户
-        TenantDO updateObj = TenantConvert.INSTANCE.convertToDO(updateReqVO);
+        TenantDO updateObj = BeanUtils.toBean(updateReqVO, TenantDO.class);
         tenantMapper.updateById(updateObj);
         // 如果套餐发生变化，则修改其角色的权限
-        if (!Objects.equals(tenant.getPackageId(), updateReqVO.getPackageId())) {
+        if (ObjectUtil.notEqual(tenant.getPackageId(), updateReqVO.getPackageId())) {
             updateTenantRoleMenu(tenant.getId(), tenantPackage.getMenuIds());
         }
     }
@@ -172,7 +175,7 @@ public class TenantServiceImpl implements TenantService {
     }
 
     private void validTenantWebsiteDuplicate(List<String> websites, Long excludeId) {
-        if (websites == null || websites.isEmpty()) {
+        if (CollUtil.isEmpty(websites)) {
             return;
         }
         websites.forEach(website -> {
@@ -180,24 +183,20 @@ public class TenantServiceImpl implements TenantService {
             if (excludeId != null) {
                 tenants.removeIf(tenant -> tenant.getId().equals(excludeId));
             }
-            if (tenants != null && !tenants.isEmpty()) {
+            if (CollUtil.isNotEmpty(tenants)) {
                 throw exception(TENANT_WEBSITE_DUPLICATE, website);
             }
         });
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
+    
     public void updateTenantRoleMenu(Long tenantId, Set<Long> menuIds) {
         TenantUtils.execute(tenantId, () -> {
             // 获得所有角色
             List<RoleDO> roles = roleService.getRoleList();
-            roles.forEach(role -> {
-                if (!tenantId.equals(role.getTenantId())) {
-                    throw new IllegalArgumentException(String.format("角色(%s/%s) 租户不匹配",
-                            role.getId(), role.getTenantId()));
-                }
-            }); // 兜底校验
+            roles.forEach(role -> Assert.isTrue(tenantId.equals(role.getTenantId()), "角色({}/{}) 租户不匹配",
+                    role.getId(), role.getTenantId(), tenantId)); // 兜底校验
             // 重新分配每个角色的权限
             roles.forEach(role -> {
                 // 如果是租户管理员，重新分配其权限为租户套餐的权限
@@ -208,7 +207,7 @@ public class TenantServiceImpl implements TenantService {
                 }
                 // 如果是其他角色，则去掉超过套餐的权限
                 Set<Long> roleMenuIds = permissionService.getRoleMenuListByRoleId(role.getId());
-                roleMenuIds = roleMenuIds.stream().filter(menuIds::contains).collect(Collectors.toSet());
+                roleMenuIds = CollUtil.intersectionDistinct(roleMenuIds, menuIds);
                 permissionService.assignRoleMenu(role.getId(), roleMenuIds);
                 log.info("[updateTenantRoleMenu][角色({}/{}) 的权限修改为({})]", role.getId(), role.getTenantId(), roleMenuIds);
             });
@@ -261,7 +260,8 @@ public class TenantServiceImpl implements TenantService {
 
     @Override
     public TenantDO getTenantByWebsite(String website) {
-        return tenantMapper.selectListByWebsite(website).stream().findFirst().orElse(null);
+        List<TenantDO> tenants = tenantMapper.selectListByWebsite(website);
+        return CollUtil.getFirst(tenants);
     }
 
     @Override

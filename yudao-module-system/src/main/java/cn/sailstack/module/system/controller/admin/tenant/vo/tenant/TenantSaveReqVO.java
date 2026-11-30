@@ -1,5 +1,6 @@
 package cn.sailstack.module.system.controller.admin.tenant.vo.tenant;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.AssertTrue;
@@ -7,7 +8,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
-import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.Length;
 
 import java.time.LocalDateTime;
@@ -20,7 +20,7 @@ public class TenantSaveReqVO {
     @Schema(description = "租户编号", example = "1024")
     private Long id;
 
-    @Schema(description = "租户名", requiredMode = Schema.RequiredMode.REQUIRED, example = "帆")
+    @Schema(description = "租户名", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋道")
     @NotNull(message = "租户名不能为空")
     private String name;
 
@@ -65,7 +65,7 @@ public class TenantSaveReqVO {
     @JsonIgnore
     public boolean isUsernameValid() {
         return id != null // 修改时，不需要传递
-                || (StringUtils.isNotEmpty(username) && StringUtils.isNotEmpty(password)); // 新增时，必须都传递 username、password
+                || (ObjectUtil.isAllNotEmpty(username, password)); // 新增时，必须都传递 username、password
     }
 
 }

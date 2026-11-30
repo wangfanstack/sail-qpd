@@ -41,6 +41,7 @@
         <commons-lang3.version>3.20.0</commons-lang3.version>
         <guava.version>33.7.1-jre</guava.version>
         <hutool.version>5.8.48</hutool.version>
+        <hutool-6.version>6.0.0-M22</hutool-6.version>
         <anji-plus-captcha.version>1.4.0</anji-plus-captcha.version>
         <jsoup.version>1.23.2</jsoup.version>
         <sensitive-word.version>0.29.5</sensitive-word.version>
@@ -412,6 +413,12 @@
             </dependency>
 
             <dependency>
+                <groupId>org.dromara.hutool</groupId>
+                <artifactId>hutool-extra</artifactId> <!-- 邮件 -->
+                <version>${hutool-6.version}</version>
+            </dependency>
+
+            <dependency>
                 <groupId>org.apache.fesod</groupId>
                 <artifactId>fesod-sheet</artifactId>
                 <version>${fesod.version}</version>
@@ -524,8 +531,14 @@
             </dependency>
             <dependency>
                 <groupId>com.xkcoding.justauth</groupId>
-                <artifactId>justauth-spring-boot-starter</artifactId>
+                <artifactId>justauth-spring-boot-starter</artifactId> <!-- 排除其自带的旧版 hutool-core，全工程统一使用 hutool-all -->
                 <version>${justauth-starter.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>cn.hutool</groupId>
+                        <artifactId>hutool-core</artifactId>
+                    </exclusion>
+                </exclusions>
             </dependency>
 
             <!-- 锁定 weixin-java 传递依赖，避免 Maven 版本范围自动升级到 1.80.2 后 Fat Jar 启动失败。

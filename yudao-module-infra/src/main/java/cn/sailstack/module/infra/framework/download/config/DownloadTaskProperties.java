@@ -16,7 +16,7 @@ import java.util.Set;
  * @author Sail
  */
 @Component
-@ConfigurationProperties("hft.download")
+@ConfigurationProperties("yudao.download")
 @Data
 public class DownloadTaskProperties {
 

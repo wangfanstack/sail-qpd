@@ -17,6 +17,10 @@
 
 package cn.sailstack.module.system.framework.justauth.core;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.EnumUtil;
+import cn.hutool.core.util.ReflectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.xkcoding.http.config.HttpConfig;
 import com.xkcoding.justauth.autoconfigure.ExtendProperties;
 import com.xkcoding.justauth.autoconfigure.JustAuthProperties;
@@ -29,10 +33,8 @@ import me.zhyd.oauth.config.AuthSource;
 import me.zhyd.oauth.enums.AuthResponseStatus;
 import me.zhyd.oauth.exception.AuthException;
 import me.zhyd.oauth.request.*;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.util.CollectionUtils;
 
-import java.lang.reflect.Constructor;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.util.ArrayList;
@@ -42,7 +44,6 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 // TODO @芋艿：等官方发布 1.4.1！！！
-
 /**
  * <p>
  * AuthRequest工厂类
@@ -71,10 +72,7 @@ public class AuthRequestFactory {
         ExtendProperties extend = properties.getExtend();
         if (null != extend) {
             Class enumClass = extend.getEnumClass();
-            List<String> names = new ArrayList<>();
-            for (Object enumConstant : enumClass.getEnumConstants()) {
-                names.add(((Enum<?>) enumConstant).name());
-            }
+            List<String> names = EnumUtil.getNames(enumClass);
             // 扩展列表
             extendList = extend.getConfig()
                     .keySet()
@@ -84,8 +82,7 @@ public class AuthRequestFactory {
         }
 
         // 合并
-        defaultList.addAll(extendList);
-        return defaultList;
+        return (List<String>) CollUtil.addAll(defaultList, extendList);
     }
 
     /**
@@ -95,7 +92,7 @@ public class AuthRequestFactory {
      * @return {@link AuthRequest}
      */
     public AuthRequest get(String source) {
-        if (StringUtils.isBlank(source)) {
+        if (StrUtil.isBlank(source)) {
             throw new AuthException(AuthResponseStatus.NO_AUTH_SOURCE);
         }
 
@@ -125,7 +122,7 @@ public class AuthRequestFactory {
     private AuthRequest getExtendRequest(Class clazz, String source) {
         String upperSource = source.toUpperCase();
         try {
-            Enum.valueOf(clazz, upperSource);
+            EnumUtil.fromString(clazz, upperSource);
         } catch (IllegalArgumentException e) {
             // 无自定义匹配
             return null;
@@ -147,13 +144,7 @@ public class AuthRequestFactory {
 
             if (requestClass != null) {
                 // 反射获取 Request 对象，所以必须实现 2 个参数的构造方法
-                try {
-                    Constructor<? extends AuthRequest> constructor = requestClass.getConstructor(AuthConfig.class, AuthStateCache.class);
-                    return constructor.newInstance(extendRequestConfig, authStateCache);
-                } catch (ReflectiveOperationException e) {
-                    log.error("[getExtendRequest][反射创建 AuthRequest({}) 失败]", requestClass.getName(), e);
-                    throw new AuthException(AuthResponseStatus.UNSUPPORTED);
-                }
+                return ReflectUtil.newInstance(requestClass, (AuthConfig) extendRequestConfig, authStateCache);
             }
         }
 
@@ -171,7 +162,7 @@ public class AuthRequestFactory {
         AuthDefaultSource authDefaultSource;
 
         try {
-            authDefaultSource = AuthDefaultSource.valueOf(source.toUpperCase());
+            authDefaultSource = EnumUtil.fromString(AuthDefaultSource.class, source.toUpperCase());
         } catch (IllegalArgumentException e) {
             // 无自定义匹配
             return null;
@@ -281,13 +272,13 @@ public class AuthRequestFactory {
             case OKTA:
                 return new AuthOktaRequest(config, authStateCache);
             case PROGINN:
-                return new AuthProginnRequest(config, authStateCache);
+                return new AuthProginnRequest(config,authStateCache);
             case AFDIAN:
-                return new AuthAfDianRequest(config, authStateCache);
+                return new AuthAfDianRequest(config,authStateCache);
             case APPLE:
-                return new AuthAppleRequest(config, authStateCache);
+                return new AuthAppleRequest(config,authStateCache);
             case FIGMA:
-                return new AuthFigmaRequest(config, authStateCache);
+                return new AuthFigmaRequest(config,authStateCache);
             case WECHAT_MINI_PROGRAM:
                 config.setIgnoreCheckRedirectUri(true);
                 config.setIgnoreCheckState(true);

@@ -5,13 +5,13 @@ import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageParam;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.framework.excel.core.util.ExcelUtils;
 import cn.sailstack.module.system.controller.admin.sms.vo.template.SmsTemplatePageReqVO;
 import cn.sailstack.module.system.controller.admin.sms.vo.template.SmsTemplateRespVO;
 import cn.sailstack.module.system.controller.admin.sms.vo.template.SmsTemplateSaveReqVO;
 import cn.sailstack.module.system.controller.admin.sms.vo.template.SmsTemplateSendReqVO;
 import cn.sailstack.module.system.controller.admin.sms.vo.template.SmsTemplateSimpleRespVO;
-import cn.sailstack.module.system.convert.sms.SmsConvert;
 import cn.sailstack.module.system.dal.dataobject.sms.SmsTemplateDO;
 import cn.sailstack.module.system.service.sms.SmsSendService;
 import cn.sailstack.module.system.service.sms.SmsTemplateService;
@@ -79,7 +79,7 @@ public class SmsTemplateController {
     @PreAuthorize("@ss.hasPermission('system:sms-template:query')")
     public CommonResult<SmsTemplateRespVO> getSmsTemplate(@RequestParam("id") Long id) {
         SmsTemplateDO template = smsTemplateService.getSmsTemplate(id);
-        return success(SmsConvert.INSTANCE.convertToTemplateRespVO(template));
+        return success(BeanUtils.toBean(template, SmsTemplateRespVO.class));
     }
 
     @GetMapping("/page")
@@ -87,7 +87,7 @@ public class SmsTemplateController {
     @PreAuthorize("@ss.hasPermission('system:sms-template:query')")
     public CommonResult<PageResult<SmsTemplateRespVO>> getSmsTemplatePage(@Valid SmsTemplatePageReqVO pageVO) {
         PageResult<SmsTemplateDO> pageResult = smsTemplateService.getSmsTemplatePage(pageVO);
-        return success(SmsConvert.INSTANCE.convertTemplateRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, SmsTemplateRespVO.class));
     }
 
     @GetMapping({"/list-all-simple", "/simple-list"})
@@ -95,7 +95,7 @@ public class SmsTemplateController {
     public CommonResult<List<SmsTemplateSimpleRespVO>> getSimpleSmsTemplateList() {
         List<SmsTemplateDO> list = smsTemplateService.getSmsTemplateListByStatus(
                 CommonStatusEnum.ENABLE.getStatus());
-        return success(SmsConvert.INSTANCE.convertTemplateSimpleRespVOList(list));
+        return success(BeanUtils.toBean(list, SmsTemplateSimpleRespVO.class));
     }
 
     @GetMapping("/export-excel")
@@ -108,7 +108,7 @@ public class SmsTemplateController {
         List<SmsTemplateDO> list = smsTemplateService.getSmsTemplatePage(exportReqVO).getList();
         // 导出 Excel
         ExcelUtils.write(response, "短信模板.xls", "数据", SmsTemplateRespVO.class,
-                SmsConvert.INSTANCE.convertTemplateRespVOList(list));
+                BeanUtils.toBean(list, SmsTemplateRespVO.class));
     }
 
     @PostMapping("/send-sms")

@@ -8,7 +8,6 @@ import cn.sailstack.module.system.dal.mysql.user.AdminUserMapper;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.Resource;
-
 import java.util.List;
 
 @Component

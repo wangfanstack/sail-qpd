@@ -1,9 +1,9 @@
 package cn.sailstack.module.system.service.mail;
 
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.mail.vo.account.MailAccountPageReqVO;
 import cn.sailstack.module.system.controller.admin.mail.vo.account.MailAccountSaveReqVO;
-import cn.sailstack.module.system.convert.mail.MailConvert;
 import cn.sailstack.module.system.dal.dataobject.mail.MailAccountDO;
 import cn.sailstack.module.system.dal.mysql.mail.MailAccountMapper;
 import cn.sailstack.module.system.dal.redis.RedisKeyConstants;
@@ -39,7 +39,7 @@ public class MailAccountServiceImpl implements MailAccountService {
 
     @Override
     public Long createMailAccount(MailAccountSaveReqVO createReqVO) {
-        MailAccountDO account = MailConvert.INSTANCE.convertToAccountDO(createReqVO);
+        MailAccountDO account = BeanUtils.toBean(createReqVO, MailAccountDO.class);
         mailAccountMapper.insert(account);
         return account.getId();
     }
@@ -51,7 +51,7 @@ public class MailAccountServiceImpl implements MailAccountService {
         validateMailAccountExists(updateReqVO.getId());
 
         // 更新
-        MailAccountDO updateObj = MailConvert.INSTANCE.convertToAccountDO(updateReqVO);
+        MailAccountDO updateObj = BeanUtils.toBean(updateReqVO, MailAccountDO.class);
         mailAccountMapper.updateById(updateObj);
     }
 

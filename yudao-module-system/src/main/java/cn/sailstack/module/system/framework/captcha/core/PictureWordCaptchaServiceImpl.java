@@ -8,13 +8,13 @@ import com.anji.captcha.service.impl.CaptchaServiceFactory;
 import com.anji.captcha.util.AESUtil;
 import com.anji.captcha.util.ImageUtils;
 import com.anji.captcha.util.RandomUtils;
+import cn.hutool.core.util.RandomUtil;
 import org.apache.commons.lang3.Strings;
 
 import java.awt.*;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.util.Properties;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * 图片文字验证码
@@ -135,10 +135,10 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
         // 绘制干扰线
         for (int i = 0; i < LINES; i++) {
             g.setColor(getRandomColor(100, 200));
-            int x1 = ThreadLocalRandom.current().nextInt(WIDTH);
-            int y1 = ThreadLocalRandom.current().nextInt(HEIGHT);
-            int x2 = ThreadLocalRandom.current().nextInt(WIDTH);
-            int y2 = ThreadLocalRandom.current().nextInt(HEIGHT);
+            int x1 = RandomUtil.randomInt(WIDTH);
+            int y1 = RandomUtil.randomInt(HEIGHT);
+            int x2 = RandomUtil.randomInt(WIDTH);
+            int y2 = RandomUtil.randomInt(HEIGHT);
             g.drawLine(x1, y1, x2, y2);
         }
         // 设置字体
@@ -149,16 +149,16 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
             // 文字旋转
             AffineTransform affineTransform = new AffineTransform();
             int x = 20 + i * 20;
-            int y = 24 + ThreadLocalRandom.current().nextInt(8);
+            int y = 24 + RandomUtil.randomInt(8);
             // 旋转范围 -45 ~ 45
-            affineTransform.setToRotation(Math.toRadians(ThreadLocalRandom.current().nextInt(-45, 45)), x, y);
+            affineTransform.setToRotation(Math.toRadians(RandomUtil.randomInt(-45, 45)), x, y);
             g.setTransform(affineTransform);
             g.drawString(text.charAt(i) + "", x, y);
         }
         // 添加噪点
         for (int i = 0; i < 100; i++) {
-            int x = ThreadLocalRandom.current().nextInt(WIDTH);
-            int y = ThreadLocalRandom.current().nextInt(HEIGHT);
+            int x = RandomUtil.randomInt(WIDTH);
+            int y = RandomUtil.randomInt(HEIGHT);
             image.setRGB(x, y, getRandomColor(0, 255).getRGB());
         }
         g.dispose();
@@ -193,9 +193,9 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
     private Color getRandomColor(int min, int max) {
         int minVal = Math.min(min, max);
         int maxVal = Math.max(min, max);
-        int r = ThreadLocalRandom.current().nextInt(minVal, maxVal);
-        int g = ThreadLocalRandom.current().nextInt(minVal, maxVal);
-        int b = ThreadLocalRandom.current().nextInt(minVal, maxVal);
+        int r = RandomUtil.randomInt(minVal, maxVal);
+        int g = RandomUtil.randomInt(minVal, maxVal);
+        int b = RandomUtil.randomInt(minVal, maxVal);
         return new Color(r, g, b);
     }
 
@@ -206,12 +206,7 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
      * @return {@link String}
      */
     public static String generateRandomText(int length) {
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        StringBuilder sb = new StringBuilder(length);
-        for (int i = 0; i < length; i++) {
-            sb.append(CHARACTERS.charAt(random.nextInt(CHARACTERS.length())));
-        }
-        return sb.toString();
+        return RandomUtil.randomString(CHARACTERS, length);
     }
 
 }

@@ -2,9 +2,9 @@ package cn.sailstack.module.system.controller.app.tenant;
 
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.pojo.CommonResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.framework.tenant.core.aop.TenantIgnore;
 import cn.sailstack.module.system.controller.app.tenant.vo.AppTenantRespVO;
-import cn.sailstack.module.system.convert.tenant.TenantConvert;
 import cn.sailstack.module.system.dal.dataobject.tenant.TenantDO;
 import cn.sailstack.module.system.service.tenant.TenantService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,12 +35,13 @@ public class AppTenantController {
     @TenantIgnore
     @Operation(summary = "使用域名，获得租户信息", description = "根据用户的域名，获得租户信息")
     @Parameter(name = "website", description = "域名", required = true, example = "www.iocoder.cn")
-    public CommonResult<AppTenantRespVO> getTenantByWebsite(@RequestParam("website") @Pattern(regexp = "^[a-zA-Z0-9.-]+(:\\d{1,5})?$", message = "网站域名格式不正确") String website) {
+    public CommonResult<AppTenantRespVO> getTenantByWebsite(
+            @RequestParam("website") @Pattern(regexp = "^[a-zA-Z0-9.-]+(:\\d{1,5})?$", message = "网站域名格式不正确") String website) {
         TenantDO tenant = tenantService.getTenantByWebsite(website);
         if (tenant == null || CommonStatusEnum.isDisable(tenant.getStatus())) {
             return success(null);
         }
-        return success(TenantConvert.INSTANCE.convertToAppRespVO(tenant));
+        return success(BeanUtils.toBean(tenant, AppTenantRespVO.class));
     }
 
 }

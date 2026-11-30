@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * OAuth2 授权码 DO
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @TableName(value = "system_oauth2_code", autoResultMap = true)
 @KeySequence("system_oauth2_code_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
@@ -37,13 +37,13 @@ public class OAuth2CodeDO extends BaseDO {
     private Long userId;
     /**
      * 用户类型
-     * <p>
+     *
      * 枚举 {@link UserTypeEnum}
      */
     private Integer userType;
     /**
      * 客户端编号
-     * <p>
+     *
      * 关联 {@link OAuth2ClientDO#getClientId()}
      */
     private String clientId;

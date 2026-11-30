@@ -3,11 +3,11 @@ package cn.sailstack.module.system.controller.admin.tenant;
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.tenant.vo.packages.TenantPackagePageReqVO;
 import cn.sailstack.module.system.controller.admin.tenant.vo.packages.TenantPackageRespVO;
 import cn.sailstack.module.system.controller.admin.tenant.vo.packages.TenantPackageSaveReqVO;
 import cn.sailstack.module.system.controller.admin.tenant.vo.packages.TenantPackageSimpleRespVO;
-import cn.sailstack.module.system.convert.tenant.TenantConvert;
 import cn.sailstack.module.system.dal.dataobject.tenant.TenantPackageDO;
 import cn.sailstack.module.system.service.tenant.TenantPackageService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -71,7 +71,7 @@ public class TenantPackageController {
     @PreAuthorize("@ss.hasPermission('system:tenant-package:query')")
     public CommonResult<TenantPackageRespVO> getTenantPackage(@RequestParam("id") Long id) {
         TenantPackageDO tenantPackage = tenantPackageService.getTenantPackage(id);
-        return success(TenantConvert.INSTANCE.convertToPackageRespVO(tenantPackage));
+        return success(BeanUtils.toBean(tenantPackage, TenantPackageRespVO.class));
     }
 
     @GetMapping("/page")
@@ -79,14 +79,14 @@ public class TenantPackageController {
     @PreAuthorize("@ss.hasPermission('system:tenant-package:query')")
     public CommonResult<PageResult<TenantPackageRespVO>> getTenantPackagePage(@Valid TenantPackagePageReqVO pageVO) {
         PageResult<TenantPackageDO> pageResult = tenantPackageService.getTenantPackagePage(pageVO);
-        return success(TenantConvert.INSTANCE.convertPackageRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, TenantPackageRespVO.class));
     }
 
     @GetMapping({"/get-simple-list", "simple-list"})
     @Operation(summary = "获取租户套餐精简信息列表", description = "只包含被开启的租户套餐，主要用于前端的下拉选项")
     public CommonResult<List<TenantPackageSimpleRespVO>> getTenantPackageList() {
         List<TenantPackageDO> list = tenantPackageService.getTenantPackageListByStatus(CommonStatusEnum.ENABLE.getStatus());
-        return success(TenantConvert.INSTANCE.convertPackageSimpleRespVOList(list));
+        return success(BeanUtils.toBean(list, TenantPackageSimpleRespVO.class));
     }
 
 }

@@ -7,7 +7,7 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
-@ConfigurationProperties(prefix = "hft.codegen")
+@ConfigurationProperties(prefix = "yudao.codegen")
 @Validated
 @Data
 public class CodegenProperties {

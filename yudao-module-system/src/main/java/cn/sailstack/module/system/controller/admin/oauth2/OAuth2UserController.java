@@ -1,9 +1,11 @@
 package cn.sailstack.module.system.controller.admin.oauth2;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.sailstack.framework.common.pojo.CommonResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.oauth2.vo.user.OAuth2UserInfoRespVO;
 import cn.sailstack.module.system.controller.admin.oauth2.vo.user.OAuth2UserUpdateReqVO;
-import cn.sailstack.module.system.convert.user.UserConvert;
+import cn.sailstack.module.system.controller.admin.user.vo.profile.UserProfileUpdateReqVO;
 import cn.sailstack.module.system.dal.dataobject.dept.DeptDO;
 import cn.sailstack.module.system.dal.dataobject.dept.PostDO;
 import cn.sailstack.module.system.dal.dataobject.user.AdminUserDO;
@@ -19,7 +21,6 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
-
 import java.util.List;
 
 import static cn.sailstack.framework.common.pojo.CommonResult.success;
@@ -27,11 +28,11 @@ import static cn.sailstack.framework.security.core.util.SecurityFrameworkUtils.g
 
 /**
  * 提供给外部应用调用为主
- * <p>
+ *
  * 1. 在 getUserInfo 方法上，添加 @PreAuthorize("@ss.hasScope('user.read')") 注解，声明需要满足 scope = user.read
  * 2. 在 updateUserInfo 方法上，添加 @PreAuthorize("@ss.hasScope('user.write')") 注解，声明需要满足 scope = user.write
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Tag(name = "管理后台 - OAuth2.0 用户")
 @RestController
@@ -53,16 +54,16 @@ public class OAuth2UserController {
     public CommonResult<OAuth2UserInfoRespVO> getUserInfo() {
         // 获得用户基本信息
         AdminUserDO user = userService.getUser(getLoginUserId());
-        OAuth2UserInfoRespVO resp = UserConvert.INSTANCE.convertToOAuth2UserInfo(user);
+        OAuth2UserInfoRespVO resp = BeanUtils.toBean(user, OAuth2UserInfoRespVO.class);
         // 获得部门信息
         if (user.getDeptId() != null) {
             DeptDO dept = deptService.getDept(user.getDeptId());
-            resp.setDept(UserConvert.INSTANCE.convertToOAuth2Dept(dept));
+            resp.setDept(BeanUtils.toBean(dept, OAuth2UserInfoRespVO.Dept.class));
         }
         // 获得岗位信息
-        if (user.getPostIds() != null && !user.getPostIds().isEmpty()) {
+        if (CollUtil.isNotEmpty(user.getPostIds())) {
             List<PostDO> posts = postService.getPostList(user.getPostIds());
-            resp.setPosts(UserConvert.INSTANCE.convertToOAuth2PostList(posts));
+            resp.setPosts(BeanUtils.toBean(posts, OAuth2UserInfoRespVO.Post.class));
         }
         return success(resp);
     }
@@ -73,7 +74,7 @@ public class OAuth2UserController {
     public CommonResult<Boolean> updateUserInfo(@Valid @RequestBody OAuth2UserUpdateReqVO reqVO) {
         // 这里将 UserProfileUpdateReqVO =》UserProfileUpdateReqVO 对象，实现接口的复用。
         // 主要是，AdminUserService 没有自己的 BO 对象，所以复用只能这么做
-        userService.updateUserProfile(getLoginUserId(), UserConvert.INSTANCE.convertToProfileUpdateReqVO(reqVO));
+        userService.updateUserProfile(getLoginUserId(), BeanUtils.toBean(reqVO, UserProfileUpdateReqVO.class));
         return success(true);
     }
 

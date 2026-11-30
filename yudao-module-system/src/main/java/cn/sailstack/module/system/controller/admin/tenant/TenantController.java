@@ -5,12 +5,12 @@ import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageParam;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.framework.excel.core.util.ExcelUtils;
 import cn.sailstack.framework.tenant.core.aop.TenantIgnore;
 import cn.sailstack.module.system.controller.admin.tenant.vo.tenant.TenantPageReqVO;
 import cn.sailstack.module.system.controller.admin.tenant.vo.tenant.TenantRespVO;
 import cn.sailstack.module.system.controller.admin.tenant.vo.tenant.TenantSaveReqVO;
-import cn.sailstack.module.system.convert.tenant.TenantConvert;
 import cn.sailstack.module.system.dal.dataobject.tenant.TenantDO;
 import cn.sailstack.module.system.service.tenant.TenantService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -51,13 +51,14 @@ public class TenantController {
         return success(tenant != null ? tenant.getId() : null);
     }
 
-    @GetMapping({"simple-list"})
+    @GetMapping({ "simple-list" })
     @PermitAll
     @TenantIgnore
     @Operation(summary = "获取租户精简信息列表", description = "只包含被开启的租户，用于【首页】功能的选择租户选项")
     public CommonResult<List<TenantRespVO>> getTenantSimpleList() {
         List<TenantDO> list = tenantService.getTenantListByStatus(CommonStatusEnum.ENABLE.getStatus());
-        return success(convertList(list, tenantDO -> new TenantRespVO().setId(tenantDO.getId()).setName(tenantDO.getName())));
+        return success(convertList(list, tenantDO ->
+                new TenantRespVO().setId(tenantDO.getId()).setName(tenantDO.getName())));
     }
 
     @GetMapping("/get-by-website")
@@ -113,7 +114,7 @@ public class TenantController {
     @PreAuthorize("@ss.hasPermission('system:tenant:query')")
     public CommonResult<TenantRespVO> getTenant(@RequestParam("id") Long id) {
         TenantDO tenant = tenantService.getTenant(id);
-        return success(TenantConvert.INSTANCE.convertToRespVO(tenant));
+        return success(BeanUtils.toBean(tenant, TenantRespVO.class));
     }
 
     @GetMapping("/page")
@@ -121,7 +122,7 @@ public class TenantController {
     @PreAuthorize("@ss.hasPermission('system:tenant:query')")
     public CommonResult<PageResult<TenantRespVO>> getTenantPage(@Valid TenantPageReqVO pageVO) {
         PageResult<TenantDO> pageResult = tenantService.getTenantPage(pageVO);
-        return success(TenantConvert.INSTANCE.convertRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, TenantRespVO.class));
     }
 
     @GetMapping("/export-excel")
@@ -133,7 +134,7 @@ public class TenantController {
         List<TenantDO> list = tenantService.getTenantPage(exportReqVO).getList();
         // 导出 Excel
         ExcelUtils.write(response, "租户.xls", "数据", TenantRespVO.class,
-                TenantConvert.INSTANCE.convertRespVOList(list));
+                BeanUtils.toBean(list, TenantRespVO.class));
     }
 
 }

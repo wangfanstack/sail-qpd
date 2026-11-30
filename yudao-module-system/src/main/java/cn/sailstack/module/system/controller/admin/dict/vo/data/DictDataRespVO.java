@@ -3,10 +3,10 @@ package cn.sailstack.module.system.controller.admin.dict.vo.data;
 import cn.sailstack.framework.excel.core.annotations.DictFormat;
 import cn.sailstack.framework.excel.core.convert.DictConvert;
 import cn.sailstack.module.system.enums.DictTypeConstants;
-import org.apache.fesod.sheet.annotation.ExcelIgnoreUnannotated;
-import org.apache.fesod.sheet.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import org.apache.fesod.sheet.annotation.ExcelIgnoreUnannotated;
+import org.apache.fesod.sheet.annotation.ExcelProperty;
 
 import java.time.LocalDateTime;
 
@@ -23,7 +23,7 @@ public class DictDataRespVO {
     @ExcelProperty("字典排序")
     private Integer sort;
 
-    @Schema(description = "字典标签", requiredMode = Schema.RequiredMode.REQUIRED, example = "帆")
+    @Schema(description = "字典标签", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋道")
     @ExcelProperty("字典标签")
     private String label;
 

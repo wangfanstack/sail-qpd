@@ -4,10 +4,10 @@ import cn.sailstack.framework.apilog.core.annotation.ApiAccessLog;
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageParam;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.framework.excel.core.util.ExcelUtils;
 import cn.sailstack.module.system.controller.admin.logger.vo.loginlog.LoginLogPageReqVO;
 import cn.sailstack.module.system.controller.admin.logger.vo.loginlog.LoginLogRespVO;
-import cn.sailstack.module.system.convert.logger.OperateLogConvert;
 import cn.sailstack.module.system.dal.dataobject.logger.LoginLogDO;
 import cn.sailstack.module.system.service.logger.LoginLogService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -42,7 +42,7 @@ public class LoginLogController {
     @PreAuthorize("@ss.hasPermission('system:login-log:query')")
     public CommonResult<LoginLogRespVO> getLoginLog(@RequestParam("id") Long id) {
         LoginLogDO loginLog = loginLogService.getLoginLog(id);
-        return success(OperateLogConvert.INSTANCE.convertToLoginLogRespVO(loginLog));
+        return success(BeanUtils.toBean(loginLog, LoginLogRespVO.class));
     }
 
     @GetMapping("/page")
@@ -50,7 +50,7 @@ public class LoginLogController {
     @PreAuthorize("@ss.hasPermission('system:login-log:query')")
     public CommonResult<PageResult<LoginLogRespVO>> getLoginLogPage(@Valid LoginLogPageReqVO pageReqVO) {
         PageResult<LoginLogDO> pageResult = loginLogService.getLoginLogPage(pageReqVO);
-        return success(OperateLogConvert.INSTANCE.convertLoginLogRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, LoginLogRespVO.class));
     }
 
     @GetMapping("/export-excel")
@@ -62,7 +62,7 @@ public class LoginLogController {
         List<LoginLogDO> list = loginLogService.getLoginLogPage(exportReqVO).getList();
         // 输出
         ExcelUtils.write(response, "登录日志.xls", "数据列表", LoginLogRespVO.class,
-                OperateLogConvert.INSTANCE.convertLoginLogRespVOList(list));
+                BeanUtils.toBean(list, LoginLogRespVO.class));
     }
 
 }

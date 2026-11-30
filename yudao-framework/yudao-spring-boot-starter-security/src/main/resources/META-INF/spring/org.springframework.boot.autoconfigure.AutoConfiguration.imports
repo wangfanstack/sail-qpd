@@ -1,3 +1,3 @@
-cn.sailstack.yudao.framework.security.config.YudaoSecurityAutoConfiguration
-cn.sailstack.yudao.framework.security.config.YudaoWebSecurityConfigurerAdapter
-cn.sailstack.yudao.framework.operatelog.config.YudaoOperateLogConfiguration
+cn.sailstack.framework.security.config.YudaoSecurityAutoConfiguration
+cn.sailstack.framework.security.config.YudaoWebSecurityConfigurerAdapter
+cn.sailstack.framework.operatelog.config.YudaoOperateLogConfiguration

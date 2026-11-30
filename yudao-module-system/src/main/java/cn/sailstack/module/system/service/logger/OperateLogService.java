@@ -9,7 +9,7 @@ import cn.sailstack.module.system.dal.dataobject.logger.OperateLogDO;
 /**
  * 操作日志 Service 接口
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 public interface OperateLogService {
 

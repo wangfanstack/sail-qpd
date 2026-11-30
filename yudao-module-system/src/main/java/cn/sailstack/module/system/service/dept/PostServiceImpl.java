@@ -1,10 +1,11 @@
 package cn.sailstack.module.system.service.dept;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.dept.vo.post.PostPageReqVO;
 import cn.sailstack.module.system.controller.admin.dept.vo.post.PostSaveReqVO;
-import cn.sailstack.module.system.convert.dept.DeptConvert;
 import cn.sailstack.module.system.dal.dataobject.dept.PostDO;
 import cn.sailstack.module.system.dal.mysql.dept.PostMapper;
 import jakarta.annotation.Resource;
@@ -23,7 +24,7 @@ import static cn.sailstack.module.system.enums.ErrorCodeConstants.*;
 /**
  * 岗位 Service 实现类
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Service
 @Validated
@@ -38,7 +39,7 @@ public class PostServiceImpl implements PostService {
         validatePostForCreateOrUpdate(null, createReqVO.getName(), createReqVO.getCode());
 
         // 插入岗位
-        PostDO post = DeptConvert.INSTANCE.convertToPostDO(createReqVO);
+        PostDO post = BeanUtils.toBean(createReqVO, PostDO.class);
         postMapper.insert(post);
         return post.getId();
     }
@@ -49,7 +50,7 @@ public class PostServiceImpl implements PostService {
         validatePostForCreateOrUpdate(updateReqVO.getId(), updateReqVO.getName(), updateReqVO.getCode());
 
         // 更新岗位
-        PostDO updateObj = DeptConvert.INSTANCE.convertToPostDO(updateReqVO);
+        PostDO updateObj = BeanUtils.toBean(updateReqVO, PostDO.class);
         postMapper.updateById(updateObj);
     }
 
@@ -114,7 +115,7 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public List<PostDO> getPostList(Collection<Long> ids) {
-        if (ids == null || ids.isEmpty()) {
+        if (CollUtil.isEmpty(ids)) {
             return Collections.emptyList();
         }
         return postMapper.selectByIds(ids);
@@ -137,7 +138,7 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public void validatePostList(Collection<Long> ids) {
-        if (ids == null || ids.isEmpty()) {
+        if (CollUtil.isEmpty(ids)) {
             return;
         }
         // 获得岗位信息

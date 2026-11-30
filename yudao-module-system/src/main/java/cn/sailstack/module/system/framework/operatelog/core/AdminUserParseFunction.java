@@ -1,11 +1,12 @@
 package cn.sailstack.module.system.framework.operatelog.core;
 
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.StrUtil;
 import cn.sailstack.module.system.dal.dataobject.user.AdminUserDO;
 import cn.sailstack.module.system.service.user.AdminUserService;
 import com.mzt.logapi.service.IParseFunction;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 /**
@@ -29,26 +30,22 @@ public class AdminUserParseFunction implements IParseFunction {
 
     @Override
     public String apply(Object value) {
-        if (isEmptyIfStr(value)) {
+        if (StrUtil.isEmptyIfStr(value)) {
             return "";
         }
 
         // 获取用户信息
-        AdminUserDO user = adminUserService.getUser(Long.valueOf(value.toString()));
+        AdminUserDO user = adminUserService.getUser(Convert.toLong(value));
         if (user == null) {
             log.warn("[apply][获取用户{{}}为空", value);
             return "";
         }
-        // 返回格式 帆源码(13888888888)
+        // 返回格式 芋道源码(13888888888)
         String nickname = user.getNickname();
-        if (StringUtils.isEmpty(user.getMobile())) {
+        if (StrUtil.isEmpty(user.getMobile())) {
             return nickname;
         }
-        return String.format("%s(%s)", nickname, user.getMobile());
-    }
-
-    static boolean isEmptyIfStr(Object value) {
-        return value == null || (value instanceof CharSequence cs && cs.length() == 0);
+        return StrUtil.format("{}({})", nickname, user.getMobile());
     }
 
 }

@@ -1,9 +1,9 @@
 package cn.sailstack.module.system.service.logger;
 
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.api.logger.dto.LoginLogCreateReqDTO;
 import cn.sailstack.module.system.controller.admin.logger.vo.loginlog.LoginLogPageReqVO;
-import cn.sailstack.module.system.convert.logger.OperateLogConvert;
 import cn.sailstack.module.system.dal.dataobject.logger.LoginLogDO;
 import cn.sailstack.module.system.dal.mysql.logger.LoginLogMapper;
 import org.springframework.stereotype.Service;
@@ -33,7 +33,7 @@ public class LoginLogServiceImpl implements LoginLogService {
 
     @Override
     public void createLoginLog(LoginLogCreateReqDTO reqDTO) {
-        LoginLogDO loginLog = OperateLogConvert.INSTANCE.convertToLoginLogDO(reqDTO);
+        LoginLogDO loginLog = BeanUtils.toBean(reqDTO, LoginLogDO.class);
         loginLogMapper.insert(loginLog);
     }
 

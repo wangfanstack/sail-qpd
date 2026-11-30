@@ -5,12 +5,12 @@ import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageParam;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.framework.excel.core.util.ExcelUtils;
 import cn.sailstack.module.system.controller.admin.dept.vo.post.PostPageReqVO;
 import cn.sailstack.module.system.controller.admin.dept.vo.post.PostRespVO;
 import cn.sailstack.module.system.controller.admin.dept.vo.post.PostSaveReqVO;
 import cn.sailstack.module.system.controller.admin.dept.vo.post.PostSimpleRespVO;
-import cn.sailstack.module.system.convert.dept.DeptConvert;
 import cn.sailstack.module.system.dal.dataobject.dept.PostDO;
 import cn.sailstack.module.system.service.dept.PostService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -78,7 +78,7 @@ public class PostController {
     @PreAuthorize("@ss.hasPermission('system:post:query')")
     public CommonResult<PostRespVO> getPost(@RequestParam("id") Long id) {
         PostDO post = postService.getPost(id);
-        return success(DeptConvert.INSTANCE.convertToPostRespVO(post));
+        return success(BeanUtils.toBean(post, PostRespVO.class));
     }
 
     @GetMapping(value = {"/list-all-simple", "simple-list"})
@@ -88,7 +88,7 @@ public class PostController {
         List<PostDO> list = postService.getPostList(null, Collections.singleton(CommonStatusEnum.ENABLE.getStatus()));
         // 排序后，返回给前端
         list.sort(Comparator.comparing(PostDO::getSort));
-        return success(DeptConvert.INSTANCE.convertPostSimpleRespVOList(list));
+        return success(BeanUtils.toBean(list, PostSimpleRespVO.class));
     }
 
     @GetMapping("/page")
@@ -96,7 +96,7 @@ public class PostController {
     @PreAuthorize("@ss.hasPermission('system:post:query')")
     public CommonResult<PageResult<PostRespVO>> getPostPage(@Validated PostPageReqVO pageReqVO) {
         PageResult<PostDO> pageResult = postService.getPostPage(pageReqVO);
-        return success(DeptConvert.INSTANCE.convertPostRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, PostRespVO.class));
     }
 
     @GetMapping("/export-excel")
@@ -108,7 +108,7 @@ public class PostController {
         List<PostDO> list = postService.getPostPage(reqVO).getList();
         // 输出
         ExcelUtils.write(response, "岗位数据.xls", "岗位列表", PostRespVO.class,
-                DeptConvert.INSTANCE.convertPostRespVOList(list));
+                BeanUtils.toBean(list, PostRespVO.class));
     }
 
 }

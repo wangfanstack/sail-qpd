@@ -1,32 +1,38 @@
 package cn.sailstack.module.system.service.dept;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.sailstack.framework.common.biz.system.permission.dto.DeptDataPermissionRespDTO;
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.framework.datapermission.core.annotation.DataPermission;
+import cn.sailstack.framework.datapermission.core.aop.DataPermissionContextHolder;
 import cn.sailstack.module.system.controller.admin.dept.vo.dept.DeptListReqVO;
 import cn.sailstack.module.system.controller.admin.dept.vo.dept.DeptSaveReqVO;
-import cn.sailstack.module.system.convert.dept.DeptConvert;
 import cn.sailstack.module.system.dal.dataobject.dept.DeptDO;
 import cn.sailstack.module.system.dal.mysql.dept.DeptMapper;
 import cn.sailstack.module.system.dal.redis.RedisKeyConstants;
+import cn.sailstack.module.system.service.permission.PermissionService;
 import com.google.common.annotations.VisibleForTesting;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import jakarta.annotation.Resource;
-
 import java.util.*;
 
 import static cn.sailstack.framework.common.exception.util.ServiceExceptionUtils.exception;
 import static cn.sailstack.framework.common.util.collection.CollectionUtils.convertSet;
+import static cn.sailstack.framework.security.core.util.SecurityFrameworkUtils.skipPermissionCheck;
 import static cn.sailstack.module.system.enums.ErrorCodeConstants.*;
 
 /**
  * 部门 Service 实现类
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Service
 @Validated
@@ -35,6 +41,10 @@ public class DeptServiceImpl implements DeptService {
 
     @Resource
     private DeptMapper deptMapper;
+
+    @Resource
+    @Lazy // 延迟，避免循环依赖报错
+    private PermissionService permissionService;
 
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.DEPT_CHILDREN_ID_LIST,
@@ -49,7 +59,7 @@ public class DeptServiceImpl implements DeptService {
         validateDeptNameUnique(null, createReqVO.getParentId(), createReqVO.getName());
 
         // 插入部门
-        DeptDO dept = DeptConvert.INSTANCE.convertToDO(createReqVO);
+        DeptDO dept = BeanUtils.toBean(createReqVO, DeptDO.class);
         deptMapper.insert(dept);
         return dept.getId();
     }
@@ -69,7 +79,7 @@ public class DeptServiceImpl implements DeptService {
         validateDeptNameUnique(updateReqVO.getId(), updateReqVO.getParentId(), updateReqVO.getName());
 
         // 更新部门
-        DeptDO updateObj = DeptConvert.INSTANCE.convertToDO(updateReqVO);
+        DeptDO updateObj = BeanUtils.toBean(updateReqVO, DeptDO.class);
         deptMapper.updateById(updateObj);
     }
 
@@ -90,7 +100,9 @@ public class DeptServiceImpl implements DeptService {
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.DEPT_CHILDREN_ID_LIST,
             allEntries = true) // allEntries 清空所有缓存，因为操作一个部门，涉及到多个缓存
-    public void deleteDeptList(List<Long> ids) {
+    public void deleteDeptList(List<Long> ids, Long userId) {
+        // 校验数据权限
+        validateDeptListDataScope(ids, userId);
         // 校验是否有子部门
         for (Long id : ids) {
             if (deptMapper.selectCountByParentId(id) > 0) {
@@ -100,6 +112,41 @@ public class DeptServiceImpl implements DeptService {
 
         // 批量删除部门
         deptMapper.deleteByIds(ids);
+    }
+
+    /**
+     * 校验部门们是否都在用户的数据权限范围内，任一不在则整体拒绝
+     *
+     * 原因：数据权限插件只会删除范围内的部门，导致批量删除时“部分成功”
+     * 相关 PR：https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1582
+     *
+     * @param ids 部门编号数组
+     * @param userId 用户编号
+     */
+    @VisibleForTesting
+    void validateDeptListDataScope(Collection<Long> ids, Long userId) {
+        if (CollUtil.isEmpty(ids)) {
+            return;
+        }
+        // 特殊：跨租户访问、忽略数据权限时，与数据权限插件保持一致，无需校验
+        if (skipPermissionCheck()) {
+            return;
+        }
+        DataPermission dataPermission = DataPermissionContextHolder.get();
+        if (dataPermission != null && !dataPermission.enable()) {
+            return;
+        }
+
+        // 校验每个部门：与 DeptDataPermissionRule 对部门表的过滤保持一致
+        DeptDataPermissionRespDTO deptDataPermission = permissionService.getDeptDataPermission(userId);
+        if (Boolean.TRUE.equals(deptDataPermission.getAll())) {
+            return;
+        }
+        for (Long id : ids) {
+            if (!CollUtil.contains(deptDataPermission.getDeptIds(), id)) {
+                throw exception(DEPT_NOT_IN_SCOPE, id);
+            }
+        }
     }
 
     @VisibleForTesting
@@ -158,7 +205,7 @@ public class DeptServiceImpl implements DeptService {
         if (id == null) {
             throw exception(DEPT_NAME_DUPLICATE);
         }
-        if (!Objects.equals(dept.getId(), id)) {
+        if (ObjectUtil.notEqual(dept.getId(), id)) {
             throw exception(DEPT_NAME_DUPLICATE);
         }
     }
@@ -170,7 +217,7 @@ public class DeptServiceImpl implements DeptService {
 
     @Override
     public List<DeptDO> getDeptList(Collection<Long> ids) {
-        if (ids == null || ids.isEmpty()) {
+        if (CollUtil.isEmpty(ids)) {
             return Collections.emptyList();
         }
         return deptMapper.selectByIds(ids);
@@ -192,7 +239,7 @@ public class DeptServiceImpl implements DeptService {
             // 查询当前层，所有的子部门
             List<DeptDO> depts = deptMapper.selectListByParentId(parentIds);
             // 1. 如果没有子部门，则结束遍历
-            if (depts == null || depts.isEmpty()) {
+            if (CollUtil.isEmpty(depts)) {
                 break;
             }
             // 2. 如果有子部门，继续遍历
@@ -211,7 +258,7 @@ public class DeptServiceImpl implements DeptService {
         // TODO DONE @AI：使用 Short.MAX_VALUE 限制父链遍历次数，并通过已访问集合提前结束脏数据环路。
         for (int i = 0; i < Short.MAX_VALUE; i++) {
             if (dept == null || dept.getParentId() == null
-                    || Objects.equals(dept.getParentId(), DeptDO.PARENT_ID_ROOT)
+                    || ObjectUtil.equal(dept.getParentId(), DeptDO.PARENT_ID_ROOT)
                     || visitedDeptIds.contains(dept.getParentId())) {
                 break;
             }
@@ -240,7 +287,7 @@ public class DeptServiceImpl implements DeptService {
 
     @Override
     public void validateDeptList(Collection<Long> ids) {
-        if (ids == null || ids.isEmpty()) {
+        if (CollUtil.isEmpty(ids)) {
             return;
         }
         // 获得科室信息

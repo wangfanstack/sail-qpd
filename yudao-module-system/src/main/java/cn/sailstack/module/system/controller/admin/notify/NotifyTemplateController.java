@@ -4,12 +4,12 @@ import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.enums.UserTypeEnum;
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.notify.vo.template.NotifyTemplatePageReqVO;
 import cn.sailstack.module.system.controller.admin.notify.vo.template.NotifyTemplateRespVO;
 import cn.sailstack.module.system.controller.admin.notify.vo.template.NotifyTemplateSaveReqVO;
 import cn.sailstack.module.system.controller.admin.notify.vo.template.NotifyTemplateSendReqVO;
 import cn.sailstack.module.system.controller.admin.notify.vo.template.NotifyTemplateSimpleRespVO;
-import cn.sailstack.module.system.convert.notify.NotifyConvert;
 import cn.sailstack.module.system.dal.dataobject.notify.NotifyTemplateDO;
 import cn.sailstack.module.system.service.notify.NotifySendService;
 import cn.sailstack.module.system.service.notify.NotifyTemplateService;
@@ -77,7 +77,7 @@ public class NotifyTemplateController {
     @PreAuthorize("@ss.hasPermission('system:notify-template:query')")
     public CommonResult<NotifyTemplateRespVO> getNotifyTemplate(@RequestParam("id") Long id) {
         NotifyTemplateDO template = notifyTemplateService.getNotifyTemplate(id);
-        return success(NotifyConvert.INSTANCE.convertToTemplateRespVO(template));
+        return success(BeanUtils.toBean(template, NotifyTemplateRespVO.class));
     }
 
     @GetMapping("/page")
@@ -85,7 +85,7 @@ public class NotifyTemplateController {
     @PreAuthorize("@ss.hasPermission('system:notify-template:query')")
     public CommonResult<PageResult<NotifyTemplateRespVO>> getNotifyTemplatePage(@Valid NotifyTemplatePageReqVO pageVO) {
         PageResult<NotifyTemplateDO> pageResult = notifyTemplateService.getNotifyTemplatePage(pageVO);
-        return success(NotifyConvert.INSTANCE.convertTemplateRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, NotifyTemplateRespVO.class));
     }
 
     @GetMapping({"/list-all-simple", "/simple-list"})
@@ -93,7 +93,7 @@ public class NotifyTemplateController {
     public CommonResult<List<NotifyTemplateSimpleRespVO>> getSimpleNotifyTemplateList() {
         List<NotifyTemplateDO> list = notifyTemplateService.getNotifyTemplateListByStatus(
                 CommonStatusEnum.ENABLE.getStatus());
-        return success(NotifyConvert.INSTANCE.convertTemplateSimpleRespVOList(list));
+        return success(BeanUtils.toBean(list, NotifyTemplateSimpleRespVO.class));
     }
 
     @PostMapping("/send-notify")

@@ -3,9 +3,10 @@ package cn.sailstack.module.system.api.sms.dto.code;
 import cn.sailstack.framework.common.validation.InEnum;
 import cn.sailstack.framework.common.validation.Mobile;
 import cn.sailstack.module.system.enums.sms.SmsSceneEnum;
+import lombok.Data;
+
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-import lombok.Data;
 
 /**
  * 短信验证码的使用 Request DTO

@@ -1,5 +1,6 @@
 package cn.sailstack.module.system.api.dept;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.sailstack.framework.common.util.collection.CollectionUtils;
 import cn.sailstack.module.system.api.dept.dto.DeptRespDTO;
 
@@ -11,7 +12,7 @@ import java.util.Map;
 /**
  * 部门 API 接口
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 public interface DeptApi {
 
@@ -47,7 +48,7 @@ public interface DeptApi {
      * @return 部门 Map
      */
     default Map<Long, DeptRespDTO> getDeptMap(Collection<Long> ids) {
-        if (ids == null || ids.isEmpty()) {
+        if (CollUtil.isEmpty(ids)) {
             return Collections.emptyMap();
         }
         List<DeptRespDTO> list = getDeptList(ids);
@@ -74,7 +75,7 @@ public interface DeptApi {
 
     /**
      * 获得指定部门的所有父部门
-     * <p>
+     *
      * 按直属父部门到根部门的顺序返回，不包含指定部门自身。
      *
      * @param id 部门编号

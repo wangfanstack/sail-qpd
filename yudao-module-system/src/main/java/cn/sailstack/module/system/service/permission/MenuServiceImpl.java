@@ -1,19 +1,24 @@
 package cn.sailstack.module.system.service.permission;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
+import cn.sailstack.framework.common.util.object.BeanUtils;
+import cn.sailstack.framework.security.core.LoginUser;
+import cn.sailstack.framework.tenant.core.util.TenantUtils;
 import cn.sailstack.module.system.controller.admin.permission.vo.menu.MenuListReqVO;
 import cn.sailstack.module.system.controller.admin.permission.vo.menu.MenuSaveVO;
-import cn.sailstack.module.system.convert.permission.MenuConvert;
 import cn.sailstack.module.system.dal.dataobject.permission.MenuDO;
 import cn.sailstack.module.system.dal.mysql.permission.MenuMapper;
 import cn.sailstack.module.system.dal.redis.RedisKeyConstants;
 import cn.sailstack.module.system.enums.permission.MenuTypeEnum;
+import cn.sailstack.module.system.enums.permission.RoleCodeEnum;
 import cn.sailstack.module.system.service.tenant.TenantService;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.annotation.Lazy;
@@ -25,13 +30,14 @@ import java.util.*;
 import static cn.sailstack.framework.common.exception.util.ServiceExceptionUtils.exception;
 import static cn.sailstack.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.sailstack.framework.common.util.collection.CollectionUtils.convertMap;
+import static cn.sailstack.framework.security.core.util.SecurityFrameworkUtils.getLoginUser;
 import static cn.sailstack.module.system.dal.dataobject.permission.MenuDO.ID_ROOT;
 import static cn.sailstack.module.system.enums.ErrorCodeConstants.*;
 
 /**
  * 菜单 Service 实现
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Service
 @Slf4j
@@ -56,7 +62,7 @@ public class MenuServiceImpl implements MenuService {
         validateMenuComponentName(createReqVO.getComponentName(), null);
 
         // 插入数据库
-        MenuDO menu = MenuConvert.INSTANCE.convertToDO(createReqVO);
+        MenuDO menu = BeanUtils.toBean(createReqVO, MenuDO.class);
         initMenuProperty(menu);
         menuMapper.insert(menu);
         // 返回
@@ -78,7 +84,7 @@ public class MenuServiceImpl implements MenuService {
         validateMenuComponentName(updateReqVO.getComponentName(), updateReqVO.getId());
 
         // 更新到数据库
-        MenuDO updateObj = MenuConvert.INSTANCE.convertToDO(updateReqVO);
+        MenuDO updateObj = BeanUtils.toBean(updateReqVO, MenuDO.class);
         initMenuProperty(updateObj);
         menuMapper.updateById(updateObj);
     }
@@ -127,16 +133,22 @@ public class MenuServiceImpl implements MenuService {
 
     @Override
     public List<MenuDO> getMenuListByTenant(MenuListReqVO reqVO) {
-        // 查询所有菜单，并过滤掉关闭的节点
         List<MenuDO> menus = getMenuList(reqVO);
+        // 在登录租户校验超管角色，切换租户后也能查看全部菜单
+        LoginUser loginUser = getLoginUser();
+        if (loginUser != null && loginUser.getTenantId() != null
+                && TenantUtils.execute(loginUser.getTenantId(),
+                () -> permissionService.hasAnyRoles(loginUser.getId(), RoleCodeEnum.SUPER_ADMIN.getCode()))) {
+            return menus;
+        }
         // 开启多租户的情况下，需要过滤掉未开通的菜单
-        tenantService.handleTenantMenu(menuIds -> menus.removeIf(menu -> !menuIds.contains(menu.getId())));
+        tenantService.handleTenantMenu(menuIds -> menus.removeIf(menu -> !CollUtil.contains(menuIds, menu.getId())));
         return menus;
     }
 
     @Override
     public List<MenuDO> filterDisableMenus(List<MenuDO> menuList) {
-        if (menuList == null || menuList.isEmpty()) {
+        if (CollUtil.isEmpty(menuList)){
             return Collections.emptyList();
         }
         Map<Long, MenuDO> menuMap = convertMap(menuList, MenuDO::getId);
@@ -167,7 +179,7 @@ public class MenuServiceImpl implements MenuService {
 
         // 2. 遍历到 parentId 为根节点，则无需判断
         Long parentId = node.getParentId();
-        if (Objects.equals(parentId, ID_ROOT)) {
+        if (ObjUtil.equal(parentId, ID_ROOT)) {
             return false;
         }
 
@@ -200,10 +212,14 @@ public class MenuServiceImpl implements MenuService {
     @Override
     public List<MenuDO> getMenuList(Collection<Long> ids) {
         // 当 ids 为空时，返回一个空的实例对象
-        if (ids == null || ids.isEmpty()) {
+        if (CollUtil.isEmpty(ids)) {
             return Lists.newArrayList();
         }
-        return menuMapper.selectByIds(ids);
+        // 分批查询，避免 Oracle 等数据库 IN 超过 1000 个时报错（ORA-01795），例如说超级管理员拥有全部菜单。相关案例：https://t.zsxq.com/tbf3q
+        // 先去重，避免同一编号落在不同批次后被重复返回
+        List<MenuDO> menus = new ArrayList<>(ids.size());
+        CollUtil.split(new LinkedHashSet<>(ids), 1000).forEach(batchIds -> menus.addAll(menuMapper.selectByIds(batchIds)));
+        return menus;
     }
 
     /**
@@ -269,7 +285,7 @@ public class MenuServiceImpl implements MenuService {
      */
     @VisibleForTesting
     void validateMenuComponentName(String componentName, Long id) {
-        if (StringUtils.isBlank(componentName)) {
+        if (StrUtil.isBlank(componentName)) {
             return;
         }
         MenuDO menu = menuMapper.selectByComponentName(componentName);

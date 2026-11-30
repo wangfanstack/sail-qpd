@@ -6,7 +6,7 @@ import lombok.Data;
 /**
  * 角色 Response DTO
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 @Data
 public class RoleRespDTO {
@@ -29,7 +29,7 @@ public class RoleRespDTO {
     private Integer sort;
     /**
      * 角色状态
-     * <p>
+     *
      * 枚举 {@link CommonStatusEnum}
      */
     private Integer status;

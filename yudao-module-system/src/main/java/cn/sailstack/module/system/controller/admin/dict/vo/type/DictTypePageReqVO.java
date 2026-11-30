@@ -7,7 +7,6 @@ import lombok.EqualsAndHashCode;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import jakarta.validation.constraints.Size;
-
 import java.time.LocalDateTime;
 
 import static cn.sailstack.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
@@ -17,7 +16,7 @@ import static cn.sailstack.framework.common.util.date.DateUtils.FORMAT_YEAR_MONT
 @EqualsAndHashCode(callSuper = true)
 public class DictTypePageReqVO extends PageParam {
 
-    @Schema(description = "字典类型名称，模糊匹配", example = "帆")
+    @Schema(description = "字典类型名称，模糊匹配", example = "芋道")
     private String name;
 
     @Schema(description = "字典类型，模糊匹配", example = "sys_common_sex")

@@ -1,5 +1,6 @@
 package cn.sailstack.module.system.service.mail;
 
+import cn.hutool.core.collection.ListUtil;
 import cn.sailstack.framework.common.pojo.PageResult;
 import cn.sailstack.module.system.controller.admin.mail.vo.log.MailLogPageReqVO;
 import cn.sailstack.module.system.dal.dataobject.mail.MailAccountDO;
@@ -11,11 +12,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import jakarta.annotation.Resource;
-
 import java.time.LocalDateTime;
 import java.util.*;
 
-import static cn.sailstack.framework.common.util.exception.ExceptionUtils.getRootCauseMessage;
+import static cn.hutool.core.exceptions.ExceptionUtil.getRootCauseMessage;
 
 /**
  * 邮件日志 Service 实现类
@@ -48,10 +48,10 @@ public class MailLogServiceImpl implements MailLogService {
         MailLogDO.MailLogDOBuilder logDOBuilder = MailLogDO.builder();
         // 根据是否要发送，设置状态
         logDOBuilder.sendStatus(Objects.equals(isSend, true) ? MailSendStatusEnum.INIT.getStatus()
-                        : MailSendStatusEnum.IGNORE.getStatus())
+                : MailSendStatusEnum.IGNORE.getStatus())
                 // 用户信息
                 .userId(userId).userType(userType)
-                .toMails(new ArrayList<>(toMails)).ccMails(new ArrayList<>(ccMails)).bccMails(new ArrayList<>(bccMails))
+                .toMails(ListUtil.toList(toMails)).ccMails(ListUtil.toList(ccMails)).bccMails(ListUtil.toList(bccMails))
                 .accountId(account.getId()).fromMail(account.getMail())
                 // 模板相关字段
                 .templateId(template.getId()).templateCode(template.getCode()).templateNickname(template.getNickname())

@@ -1,5 +1,8 @@
 package cn.sailstack.module.system.service.mail;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Validator;
+import cn.hutool.core.util.StrUtil;
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.enums.UserTypeEnum;
 import cn.sailstack.module.system.dal.dataobject.mail.MailAccountDO;
@@ -11,21 +14,16 @@ import cn.sailstack.module.system.service.member.MemberService;
 import cn.sailstack.module.system.service.user.AdminUserService;
 import com.google.common.annotations.VisibleForTesting;
 import jakarta.annotation.Resource;
-import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.mail.javamail.JavaMailSenderImpl;
-import org.springframework.mail.javamail.MimeMessageHelper;
+import org.dromara.hutool.extra.mail.MailAccount;
+import org.dromara.hutool.extra.mail.MailUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.io.File;
-import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Map;
-import java.util.Properties;
-import java.util.regex.Pattern;
 
 import static cn.sailstack.framework.common.exception.util.ServiceExceptionUtils.exception;
 import static cn.sailstack.module.system.enums.ErrorCodeConstants.*;
@@ -40,11 +38,6 @@ import static cn.sailstack.module.system.enums.ErrorCodeConstants.*;
 @Validated
 @Slf4j
 public class MailSendServiceImpl implements MailSendService {
-
-    /**
-     * 简单的邮箱格式校验，语义等价于 hutool Validator.isEmail
-     */
-    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[\\w.-]+@[\\w.-]+\\.\\w+$");
 
     @Resource
     private AdminUserService adminUserService;
@@ -78,25 +71,25 @@ public class MailSendServiceImpl implements MailSendService {
         Collection<String> toMailSet = new LinkedHashSet<>();
         Collection<String> ccMailSet = new LinkedHashSet<>();
         Collection<String> bccMailSet = new LinkedHashSet<>();
-        if (isEmail(userMail)) {
+        if (Validator.isEmail(userMail)) {
             toMailSet.add(userMail);
         }
-        if (toMails != null && !toMails.isEmpty()) {
-            toMails.stream().filter(this::isEmail).forEach(toMailSet::add);
+        if (CollUtil.isNotEmpty(toMails)) {
+            toMails.stream().filter(Validator::isEmail).forEach(toMailSet::add);
         }
-        if (ccMails != null && !ccMails.isEmpty()) {
-            ccMails.stream().filter(this::isEmail).forEach(ccMailSet::add);
+        if (CollUtil.isNotEmpty(ccMails)) {
+            ccMails.stream().filter(Validator::isEmail).forEach(ccMailSet::add);
         }
-        if (bccMails != null && !bccMails.isEmpty()) {
-            bccMails.stream().filter(this::isEmail).forEach(bccMailSet::add);
+        if (CollUtil.isNotEmpty(bccMails)) {
+            bccMails.stream().filter(Validator::isEmail).forEach(bccMailSet::add);
         }
-        if (toMailSet.isEmpty()) {
+        if (CollUtil.isEmpty(toMailSet)) {
             throw exception(MAIL_SEND_MAIL_NOT_EXISTS);
         }
 
         // 创建发送日志。如果模板被禁用，则不发送短信，只记录日志
         Boolean isSend = CommonStatusEnum.ENABLE.getStatus().equals(template.getStatus());
-        String title = mailTemplateService.formatMailTemplateContent(template.getTitle(), templateParams);
+        String title = formatMailTitle(template.getTitle(), templateParams);
         String content = mailTemplateService.formatMailTemplateContent(template.getContent(), templateParams);
         Long sendLogId = mailLogService.createMailLog(userId, userType, toMailSet, ccMailSet, bccMailSet,
                 account, template, content, templateParams, isSend);
@@ -106,6 +99,30 @@ public class MailSendServiceImpl implements MailSendService {
                     account.getId(), template.getNickname(), title, content, attachments);
         }
         return sendLogId;
+    }
+
+    /**
+     * 格式化邮件标题
+     *
+     * 标题是纯文本，不按 HTML 正文解析（避免 < > 等字符被当作标签）：
+     * 只替换参数，并按原有的替换链反转义 HTML 实体（先替换一次 &amp;amp;，&amp;nbsp; 替换为空格）
+     *
+     * @param title 标题模板
+     * @param params 参数
+     * @return 标题
+     */
+    private static String formatMailTitle(String title, Map<String, Object> params) {
+        String formattedTitle = StrUtil.format(title, params);
+        if (StrUtil.isEmpty(formattedTitle)) {
+            return formattedTitle;
+        }
+        return formattedTitle
+                .replace("&amp;", "&")
+                .replace("&lt;", "<")
+                .replace("&gt;", ">")
+                .replace("&quot;", "\"")
+                .replace("&#39;", "'")
+                .replace("&nbsp;", " ");
     }
 
     private String getUserMail(Long userId, Integer userType) {
@@ -128,10 +145,11 @@ public class MailSendServiceImpl implements MailSendService {
     public void doSendMail(MailSendMessage message) {
         // 1. 创建发送账号
         MailAccountDO account = validateMailAccount(message.getAccountId());
+        MailAccount mailAccount  = buildMailAccount(account, message.getNickname());
         // 2. 发送邮件
         try {
-            String messageId = sendMail(account, message.getNickname(), message.getToMails(), message.getCcMails(),
-                    message.getBccMails(), message.getTitle(), message.getContent(), message.getAttachments());
+            String messageId = MailUtil.send(mailAccount, message.getToMails(), message.getCcMails(), message.getBccMails(),
+                    message.getTitle(), message.getContent(), true, message.getAttachments());
             // 3. 更新结果（成功）
             mailLogService.updateMailSendResult(message.getLogId(), messageId, null);
         } catch (Exception e) {
@@ -140,65 +158,13 @@ public class MailSendServiceImpl implements MailSendService {
         }
     }
 
-    /**
-     * 基于 spring-boot-starter-mail 的 JavaMailSender 发送邮件
-     *
-     * @param account  邮箱账号（DB 配置）
-     * @param nickname 发件人昵称
-     * @return 邮件的 messageId
-     */
-    private String sendMail(MailAccountDO account, String nickname, Collection<String> toMails, Collection<String> ccMails,
-                            Collection<String> bccMails, String title, String content, File[] attachments) throws Exception {
-        JavaMailSenderImpl mailSender = buildMailSender(account);
-        // 2.1 构建邮件（内容为 HTML）
-        MimeMessage mimeMessage = mailSender.createMimeMessage();
-        MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, StandardCharsets.UTF_8.name());
-        helper.setFrom(buildFrom(account, nickname));
-        helper.setTo(toMails.toArray(new String[0]));
-        if (ccMails != null && !ccMails.isEmpty()) {
-            helper.setCc(ccMails.toArray(new String[0]));
-        }
-        if (bccMails != null && !bccMails.isEmpty()) {
-            helper.setBcc(bccMails.toArray(new String[0]));
-        }
-        helper.setSubject(title);
-        helper.setText(content, true);
-        // 2.2 附件
-        if (attachments != null) {
-            for (File file : attachments) {
-                if (file != null) {
-                    helper.addAttachment(file.getName(), file);
-                }
-            }
-        }
-        // 3. 发送
-        mailSender.send(mimeMessage);
-        return mimeMessage.getMessageID();
-    }
-
-    private JavaMailSenderImpl buildMailSender(MailAccountDO account) {
-        // 每次发送基于 DB 配置动态构建 sender，避免修改共享 Bean 的配置
-        JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
-        mailSender.setHost(account.getHost());
-        mailSender.setPort(account.getPort());
-        mailSender.setUsername(account.getUsername());
-        mailSender.setPassword(account.getPassword());
-        mailSender.setProtocol("smtp");
-        mailSender.setDefaultEncoding(StandardCharsets.UTF_8.name());
-        // SSL / STARTTLS 配置
-        Properties javaMailProperties = mailSender.getJavaMailProperties();
-        javaMailProperties.put("mail.smtp.auth", "true");
-        javaMailProperties.put("mail.smtp.ssl.enable", String.valueOf(Boolean.TRUE.equals(account.getSslEnable())));
-        javaMailProperties.put("mail.smtp.starttls.enable", String.valueOf(Boolean.TRUE.equals(account.getStarttlsEnable())));
-        return mailSender;
-    }
-
-    private String buildFrom(MailAccountDO account, String nickname) {
-        return StringUtils.isNotEmpty(nickname) ? nickname + " <" + account.getMail() + ">" : account.getMail();
-    }
-
-    private boolean isEmail(String email) {
-        return email != null && EMAIL_PATTERN.matcher(email).matches();
+    private MailAccount buildMailAccount(MailAccountDO account, String nickname) {
+        String from = StrUtil.isNotEmpty(nickname) ? nickname + " <" + account.getMail() + ">" : account.getMail();
+        return new MailAccount().setFrom(from).setAuth(true)
+                .setUser(account.getUsername()).setPass(account.getPassword().toCharArray())
+                .setHost(account.getHost()).setPort(account.getPort())
+                .setSslEnable(account.getSslEnable()).setStarttlsEnable(account.getStarttlsEnable())
+                .setTimeout(account.getTimeout());
     }
 
     @VisibleForTesting
@@ -226,7 +192,7 @@ public class MailSendServiceImpl implements MailSendService {
     /**
      * 校验邮件参数是否缺失
      *
-     * @param template       邮箱模板
+     * @param template 邮箱模板
      * @param templateParams 参数列表
      */
     @VisibleForTesting

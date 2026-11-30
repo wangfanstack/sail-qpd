@@ -1,9 +1,11 @@
 package cn.sailstack.module.system.service.notify;
 
+import cn.hutool.core.util.ReUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.notify.vo.template.NotifyTemplatePageReqVO;
 import cn.sailstack.module.system.controller.admin.notify.vo.template.NotifyTemplateSaveReqVO;
-import cn.sailstack.module.system.convert.notify.NotifyConvert;
 import cn.sailstack.module.system.dal.dataobject.notify.NotifyTemplateDO;
 import cn.sailstack.module.system.dal.mysql.notify.NotifyTemplateMapper;
 import cn.sailstack.module.system.dal.redis.RedisKeyConstants;
@@ -15,10 +17,8 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static cn.sailstack.framework.common.exception.util.ServiceExceptionUtils.exception;
@@ -49,7 +49,7 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
         validateNotifyTemplateCodeDuplicate(null, createReqVO.getCode());
 
         // 插入
-        NotifyTemplateDO notifyTemplate = NotifyConvert.INSTANCE.convertToTemplateDO(createReqVO);
+        NotifyTemplateDO notifyTemplate = BeanUtils.toBean(createReqVO, NotifyTemplateDO.class);
         notifyTemplate.setParams(parseTemplateContentParams(notifyTemplate.getContent()));
         notifyTemplateMapper.insert(notifyTemplate);
         return notifyTemplate.getId();
@@ -65,22 +65,14 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
         validateNotifyTemplateCodeDuplicate(updateReqVO.getId(), updateReqVO.getCode());
 
         // 更新
-        NotifyTemplateDO updateObj = NotifyConvert.INSTANCE.convertToTemplateDO(updateReqVO);
+        NotifyTemplateDO updateObj = BeanUtils.toBean(updateReqVO, NotifyTemplateDO.class);
         updateObj.setParams(parseTemplateContentParams(updateObj.getContent()));
         notifyTemplateMapper.updateById(updateObj);
     }
 
     @VisibleForTesting
     public List<String> parseTemplateContentParams(String content) {
-        List<String> result = new ArrayList<>();
-        if (content == null) {
-            return result;
-        }
-        Matcher matcher = PATTERN_PARAMS.matcher(content);
-        while (matcher.find()) {
-            result.add(matcher.group(1));
-        }
-        return result;
+        return ReUtil.findAllGroup1(PATTERN_PARAMS, content);
     }
 
     @Override
@@ -152,18 +144,7 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
      */
     @Override
     public String formatNotifyTemplateContent(String content, Map<String, Object> params) {
-        // 使用 {key} 形式的模板变量替换，语义等价于 hutool 的 StrUtil.format(content, Map)
-        if (content == null || params == null || params.isEmpty()) {
-            return content;
-        }
-        Matcher matcher = PATTERN_PARAMS.matcher(content);
-        StringBuilder sb = new StringBuilder();
-        while (matcher.find()) {
-            Object value = params.get(matcher.group(1));
-            matcher.appendReplacement(sb, Matcher.quoteReplacement(value != null ? String.valueOf(value) : matcher.group(0)));
-        }
-        matcher.appendTail(sb);
-        return sb.toString();
+        return StrUtil.format(content, params);
     }
 
 }

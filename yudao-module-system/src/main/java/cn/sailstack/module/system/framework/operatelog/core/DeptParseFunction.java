@@ -1,5 +1,7 @@
 package cn.sailstack.module.system.framework.operatelog.core;
 
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.StrUtil;
 import cn.sailstack.module.system.dal.dataobject.dept.DeptDO;
 import cn.sailstack.module.system.service.dept.DeptService;
 import com.mzt.logapi.service.IParseFunction;
@@ -28,12 +30,12 @@ public class DeptParseFunction implements IParseFunction {
 
     @Override
     public String apply(Object value) {
-        if (AdminUserParseFunction.isEmptyIfStr(value)) {
+        if (StrUtil.isEmptyIfStr(value)) {
             return "";
         }
 
         // 获取部门信息
-        DeptDO dept = deptService.getDept(Long.valueOf(value.toString()));
+        DeptDO dept = deptService.getDept(Convert.toLong(value));
         if (dept == null) {
             log.warn("[apply][获取部门{{}}为空", value);
             return "";

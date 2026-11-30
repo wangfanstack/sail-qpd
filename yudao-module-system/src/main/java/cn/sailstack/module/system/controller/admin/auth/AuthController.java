@@ -1,11 +1,12 @@
 package cn.sailstack.module.system.controller.admin.auth;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.sailstack.framework.apilog.core.annotation.ApiAccessLog;
 import cn.sailstack.framework.common.enums.CommonStatusEnum;
 import cn.sailstack.framework.common.enums.UserTypeEnum;
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.datapermission.core.annotation.DataPermission;
-import cn.sailstack.framework.ratelimiter.core.annotation.RateLimiter;
-import cn.sailstack.framework.ratelimiter.core.keyresolver.impl.ExpressionRateLimiterKeyResolver;
 import cn.sailstack.framework.security.config.SecurityProperties;
 import cn.sailstack.framework.security.core.util.SecurityFrameworkUtils;
 import cn.sailstack.module.system.controller.admin.auth.vo.*;
@@ -14,6 +15,7 @@ import cn.sailstack.module.system.dal.dataobject.permission.MenuDO;
 import cn.sailstack.module.system.dal.dataobject.permission.RoleDO;
 import cn.sailstack.module.system.dal.dataobject.user.AdminUserDO;
 import cn.sailstack.module.system.enums.logger.LoginLogTypeEnum;
+import cn.sailstack.module.system.service.auth.AdminAuthQrcodeService;
 import cn.sailstack.module.system.service.auth.AdminAuthService;
 import cn.sailstack.module.system.service.permission.MenuService;
 import cn.sailstack.module.system.service.permission.PermissionService;
@@ -28,8 +30,6 @@ import jakarta.annotation.Resource;
 import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -45,11 +45,12 @@ import static cn.sailstack.framework.security.core.util.SecurityFrameworkUtils.g
 @RestController
 @RequestMapping("/system/auth")
 @Validated
-@Slf4j
 public class AuthController {
 
     @Resource
     private AdminAuthService authService;
+    @Resource
+    private AdminAuthQrcodeService authQrcodeService;
     @Resource
     private AdminUserService userService;
     @Resource
@@ -75,8 +76,9 @@ public class AuthController {
     @PermitAll
     @Operation(summary = "登出系统")
     public CommonResult<Boolean> logout(HttpServletRequest request) {
-        String token = SecurityFrameworkUtils.obtainAuthorization(request, securityProperties.getTokenHeader(), securityProperties.getTokenParameter());
-        if (StringUtils.isNotBlank(token)) {
+        String token = SecurityFrameworkUtils.obtainAuthorization(request,
+                securityProperties.getTokenHeader(), securityProperties.getTokenParameter());
+        if (StrUtil.isNotBlank(token)) {
             authService.logout(token, LoginLogTypeEnum.LOGOUT_SELF.getType());
         }
         return success(true);
@@ -102,7 +104,7 @@ public class AuthController {
 
         // 1.2 获得角色列表
         Set<Long> roleIds = permissionService.getUserRoleIdListByUserId(getLoginUserId());
-        if (roleIds == null || roleIds.isEmpty()) {
+        if (CollUtil.isEmpty(roleIds)) {
             return success(AuthConvert.INSTANCE.convert(user, Collections.emptyList(), Collections.emptyList()));
         }
         List<RoleDO> roles = roleService.getRoleList(roleIds);
@@ -128,19 +130,11 @@ public class AuthController {
 
     @PostMapping("/sms-login")
     @PermitAll
-    @Operation(summary = "使用短信验证码登录（全局账号级，两段式第一段：消费验证码并颁发 Auth-Ticket，不签发令牌）")
-    @RateLimiter(time = 60, count = 6, keyResolver = ExpressionRateLimiterKeyResolver.class, keyArg = "#reqVO.mobile")
-    public CommonResult<AuthTicketRespVO> smsLogin(@RequestBody @Valid AuthSmsLoginReqVO reqVO) {
+    @Operation(summary = "使用短信验证码登录")
+    // 可按需开启限流：https://github.com/YunaiV/ruoyi-vue-pro/issues/851
+    // @RateLimiter(time = 60, count = 6, keyResolver = ExpressionRateLimiterKeyResolver.class, keyArg = "#reqVO.mobile")
+    public CommonResult<AuthLoginRespVO> smsLogin(@RequestBody @Valid AuthSmsLoginReqVO reqVO) {
         return success(authService.smsLogin(reqVO));
-    }
-
-    @PostMapping("/enter-tenant")
-    @PermitAll
-    @Operation(summary = "进入租户（两段式第二段：凭 Ticket 请求头 + 目标租户，经关联/租户/成员三重校验换取 Web 正式令牌，ticket 一次性消费）")
-    public CommonResult<AuthLoginRespVO> enterTenant(
-            @RequestHeader("Ticket") String ticket,
-            @RequestBody @Valid AuthEnterTenantReqVO reqVO) {
-        return success(authService.enterTenant(ticket, reqVO));
     }
 
     @PostMapping("/send-sms-code")
@@ -149,19 +143,6 @@ public class AuthController {
     public CommonResult<Boolean> sendLoginSmsCode(@RequestBody @Valid AuthSmsSendReqVO reqVO) {
         authService.sendSmsCode(reqVO);
         return success(true);
-    }
-
-    @GetMapping("/accessible-tenants")
-    @Operation(summary = "获得当前账号可访问的租户列表（全局账号关联）")
-    public CommonResult<List<AuthAccessibleTenantRespVO>> getAccessibleTenantList() {
-        return success(AuthConvert.INSTANCE.convertList(authService.getAccessibleTenantList(getLoginUserId())));
-    }
-
-    @PostMapping("/switch-tenant")
-    @Operation(summary = "切换租户（服务端校验关联并重签令牌，旧租户令牌立即失效）")
-    public CommonResult<AuthLoginRespVO> switchTenant(HttpServletRequest request, @RequestBody @Valid AuthSwitchTenantReqVO reqVO) {
-        String token = SecurityFrameworkUtils.obtainAuthorization(request, securityProperties.getTokenHeader(), securityProperties.getTokenParameter());
-        return success(authService.switchTenant(token, reqVO));
     }
 
     @PostMapping("/reset-password")
@@ -192,6 +173,31 @@ public class AuthController {
     @Operation(summary = "社交快捷登录，使用 code 授权码", description = "适合未登录的用户，但是社交账号已绑定用户")
     public CommonResult<AuthLoginRespVO> socialQuickLogin(@RequestBody @Valid AuthSocialLoginReqVO reqVO) {
         return success(authService.socialLogin(reqVO));
+    }
+
+    // ========== 扫码登录相关 ==========
+
+    @PostMapping("/create-qrcode")
+    @PermitAll
+    @ApiAccessLog(requestEnable = false, responseEnable = false)
+    @Operation(summary = "生成扫码登录二维码")
+    public CommonResult<AuthQrcodeCreateRespVO> createAuthQrcode() {
+        return success(authQrcodeService.createAuthQrcode());
+    }
+
+    @PostMapping("/confirm-qrcode")
+    @Operation(summary = "手机确认扫码登录")
+    public CommonResult<Boolean> confirmAuthQrcode(@RequestBody @Valid AuthQrcodeConfirmReqVO reqVO) {
+        authQrcodeService.confirmAuthQrcode(reqVO.getQrcodeId(), getLoginUserId());
+        return success(true);
+    }
+
+    @PostMapping("/qrcode-login")
+    @PermitAll
+    @ApiAccessLog(requestEnable = false, responseEnable = false)
+    @Operation(summary = "电脑轮询领取扫码登录结果")
+    public CommonResult<AuthQrcodePollRespVO> qrcodeLogin(@RequestBody @Valid AuthQrcodePollReqVO reqVO) {
+        return success(authService.qrcodeLogin(reqVO));
     }
 
 }

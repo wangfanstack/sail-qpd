@@ -2,11 +2,11 @@ package cn.sailstack.module.system.controller.admin.sms;
 
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.sms.vo.channel.SmsChannelPageReqVO;
 import cn.sailstack.module.system.controller.admin.sms.vo.channel.SmsChannelRespVO;
 import cn.sailstack.module.system.controller.admin.sms.vo.channel.SmsChannelSaveReqVO;
 import cn.sailstack.module.system.controller.admin.sms.vo.channel.SmsChannelSimpleRespVO;
-import cn.sailstack.module.system.convert.sms.SmsConvert;
 import cn.sailstack.module.system.dal.dataobject.sms.SmsChannelDO;
 import cn.sailstack.module.system.service.sms.SmsChannelService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -69,7 +69,7 @@ public class SmsChannelController {
     @PreAuthorize("@ss.hasPermission('system:sms-channel:query')")
     public CommonResult<SmsChannelRespVO> getSmsChannel(@RequestParam("id") Long id) {
         SmsChannelDO channel = smsChannelService.getSmsChannel(id);
-        return success(SmsConvert.INSTANCE.convertToChannelRespVO(channel));
+        return success(BeanUtils.toBean(channel, SmsChannelRespVO.class));
     }
 
     @GetMapping("/page")
@@ -77,7 +77,7 @@ public class SmsChannelController {
     @PreAuthorize("@ss.hasPermission('system:sms-channel:query')")
     public CommonResult<PageResult<SmsChannelRespVO>> getSmsChannelPage(@Valid SmsChannelPageReqVO pageVO) {
         PageResult<SmsChannelDO> pageResult = smsChannelService.getSmsChannelPage(pageVO);
-        return success(SmsConvert.INSTANCE.convertChannelRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, SmsChannelRespVO.class));
     }
 
     @GetMapping({"/list-all-simple", "/simple-list"})
@@ -85,7 +85,7 @@ public class SmsChannelController {
     public CommonResult<List<SmsChannelSimpleRespVO>> getSimpleSmsChannelList() {
         List<SmsChannelDO> list = smsChannelService.getSmsChannelList();
         list.sort(Comparator.comparing(SmsChannelDO::getId));
-        return success(SmsConvert.INSTANCE.convertChannelSimpleRespVOList(list));
+        return success(BeanUtils.toBean(list, SmsChannelSimpleRespVO.class));
     }
 
 }

@@ -1,5 +1,7 @@
 package cn.sailstack.module.system.framework.operatelog.core;
 
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.StrUtil;
 import cn.sailstack.module.system.dal.dataobject.dept.PostDO;
 import cn.sailstack.module.system.service.dept.PostService;
 import com.mzt.logapi.service.IParseFunction;
@@ -28,12 +30,12 @@ public class PostParseFunction implements IParseFunction {
 
     @Override
     public String apply(Object value) {
-        if (AdminUserParseFunction.isEmptyIfStr(value)) {
+        if (StrUtil.isEmptyIfStr(value)) {
             return "";
         }
 
         // 获取岗位信息
-        PostDO post = postService.getPost(Long.valueOf(value.toString()));
+        PostDO post = postService.getPost(Convert.toLong(value));
         if (post == null) {
             log.warn("[apply][获取岗位{{}}为空", value);
             return "";

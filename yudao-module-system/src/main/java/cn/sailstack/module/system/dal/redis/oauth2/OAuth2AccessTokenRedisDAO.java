@@ -4,10 +4,10 @@ import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.sailstack.framework.common.util.collection.CollectionUtils;
 import cn.sailstack.framework.common.util.json.JsonUtils;
 import cn.sailstack.module.system.dal.dataobject.oauth2.OAuth2AccessTokenDO;
-import jakarta.annotation.Resource;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
+import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;

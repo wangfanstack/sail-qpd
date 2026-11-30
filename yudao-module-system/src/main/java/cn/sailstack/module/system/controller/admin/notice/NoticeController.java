@@ -1,10 +1,11 @@
 package cn.sailstack.module.system.controller.admin.notice;
 
+import cn.hutool.core.lang.Assert;
 import cn.sailstack.framework.common.enums.UserTypeEnum;
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.infra.api.websocket.WebSocketSenderApi;
-import cn.sailstack.module.system.convert.notice.NoticeConvert;
 import cn.sailstack.module.system.controller.admin.notice.vo.NoticePageReqVO;
 import cn.sailstack.module.system.controller.admin.notice.vo.NoticeRespVO;
 import cn.sailstack.module.system.controller.admin.notice.vo.NoticeSaveReqVO;
@@ -74,7 +75,7 @@ public class NoticeController {
     @PreAuthorize("@ss.hasPermission('system:notice:query')")
     public CommonResult<PageResult<NoticeRespVO>> getNoticePage(@Validated NoticePageReqVO pageReqVO) {
         PageResult<NoticeDO> pageResult = noticeService.getNoticePage(pageReqVO);
-        return success(NoticeConvert.INSTANCE.convertRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, NoticeRespVO.class));
     }
 
     @GetMapping("/get")
@@ -83,7 +84,7 @@ public class NoticeController {
     @PreAuthorize("@ss.hasPermission('system:notice:query')")
     public CommonResult<NoticeRespVO> getNotice(@RequestParam("id") Long id) {
         NoticeDO notice = noticeService.getNotice(id);
-        return success(NoticeConvert.INSTANCE.convertToRespVO(notice));
+        return success(BeanUtils.toBean(notice, NoticeRespVO.class));
     }
 
     @PostMapping("/push")
@@ -92,9 +93,7 @@ public class NoticeController {
     @PreAuthorize("@ss.hasPermission('system:notice:update')")
     public CommonResult<Boolean> push(@RequestParam("id") Long id) {
         NoticeDO notice = noticeService.getNotice(id);
-        if (notice == null) {
-            throw new IllegalArgumentException("公告不能为空");
-        }
+        Assert.notNull(notice, "公告不能为空");
         // 通过 websocket 推送给在线的用户
         webSocketSenderApi.sendObject(UserTypeEnum.ADMIN.getValue(), "notice-push", notice);
         return success(true);

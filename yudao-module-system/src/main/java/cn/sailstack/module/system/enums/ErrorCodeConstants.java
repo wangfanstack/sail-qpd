@@ -4,7 +4,7 @@ import cn.sailstack.framework.common.exception.ErrorCode;
 
 /**
  * System 错误码枚举类
- * <p>
+ *
  * system 系统，使用 1-002-000-000 段
  */
 public interface ErrorCodeConstants {
@@ -16,7 +16,8 @@ public interface ErrorCodeConstants {
     ErrorCode AUTH_THIRD_LOGIN_NOT_BIND = new ErrorCode(1_002_000_005, "未绑定账号，需要进行绑定");
     ErrorCode AUTH_MOBILE_NOT_EXISTS = new ErrorCode(1_002_000_007, "手机号不存在");
     ErrorCode AUTH_REGISTER_CAPTCHA_CODE_ERROR = new ErrorCode(1_002_000_008, "验证码不正确，原因：{}");
-    ErrorCode AUTH_TICKET_INVALID = new ErrorCode(1_002_000_009, "登录凭证无效或已过期，请重新登录");
+    ErrorCode AUTH_QRCODE_INVALID = new ErrorCode(1_002_000_009, "二维码已失效或领取凭证不正确，请重新扫码");
+    ErrorCode AUTH_QRCODE_ALREADY_CONFIRMED = new ErrorCode(1_002_000_010, "二维码已被其他用户确认，请重新扫码");
 
     // ========== 菜单模块 1-002-001-000 ==========
     ErrorCode MENU_NAME_DUPLICATE = new ErrorCode(1_002_001_000, "已经存在该名字的菜单");
@@ -52,12 +53,13 @@ public interface ErrorCodeConstants {
 
     // ========== 部门模块 1-002-004-000 ==========
     ErrorCode DEPT_NAME_DUPLICATE = new ErrorCode(1_002_004_000, "已经存在该名字的部门");
-    ErrorCode DEPT_PARENT_NOT_EXITS = new ErrorCode(1_002_004_001, "父级部门不存在");
+    ErrorCode DEPT_PARENT_NOT_EXITS = new ErrorCode(1_002_004_001,"父级部门不存在");
     ErrorCode DEPT_NOT_FOUND = new ErrorCode(1_002_004_002, "当前部门不存在");
     ErrorCode DEPT_EXITS_CHILDREN = new ErrorCode(1_002_004_003, "存在子部门，无法删除");
     ErrorCode DEPT_PARENT_ERROR = new ErrorCode(1_002_004_004, "不能设置自己为父部门");
     ErrorCode DEPT_NOT_ENABLE = new ErrorCode(1_002_004_006, "部门({})不处于开启状态，不允许选择");
     ErrorCode DEPT_PARENT_IS_CHILD = new ErrorCode(1_002_004_007, "不能设置自己的子部门为父部门");
+    ErrorCode DEPT_NOT_IN_SCOPE = new ErrorCode(1_002_004_008, "部门({})不在数据权限范围内，禁止操作");
 
     // ========== 岗位模块 1-002-005-000 ==========
     ErrorCode POST_NOT_FOUND = new ErrorCode(1_002_005_000, "当前岗位不存在");
@@ -107,6 +109,7 @@ public interface ErrorCodeConstants {
     ErrorCode SMS_CODE_EXCEED_VALIDATE_MAXIMUM_QUANTITY = new ErrorCode(1_002_014_006, "验证码错误次数过多，请重新获取");
     ErrorCode SMS_CODE_EXCEED_SEND_MAXIMUM_QUANTITY_PER_IP_PER_DAY = new ErrorCode(1_002_014_007, "超过当前 IP 每日短信发送数量");
     ErrorCode SMS_CODE_EXCEED_SEND_MAXIMUM_QUANTITY_PER_IP_PER_HOUR = new ErrorCode(1_002_014_008, "超过当前 IP 每小时短信发送数量");
+
     // ========== 租户信息 1-002-015-000 ==========
     ErrorCode TENANT_NOT_EXISTS = new ErrorCode(1_002_015_000, "租户不存在");
     ErrorCode TENANT_DISABLE = new ErrorCode(1_002_015_001, "名字为【{}】的租户已被禁用");
@@ -172,13 +175,5 @@ public interface ErrorCodeConstants {
 
     // ========== 站内信发送 1-002-028-000 ==========
     ErrorCode NOTIFY_SEND_TEMPLATE_PARAM_MISS = new ErrorCode(1_002_028_000, "模板参数({})缺失");
-
-    // ========== 全局账号 1-002-029-000 ==========
-    ErrorCode ACCOUNT_DISABLE = new ErrorCode(1_002_029_000, "全局账号已停用");
-    ErrorCode ACCOUNT_TENANT_NOT_REL = new ErrorCode(1_002_029_001, "该账号在当前租户没有有效关联");
-    ErrorCode ACCOUNT_NO_AVAILABLE_TENANT = new ErrorCode(1_002_029_002, "该账号暂无可访问的商户");
-    ErrorCode ACCOUNT_USER_NOT_EXISTS = new ErrorCode(1_002_029_003, "关联的管理用户不存在或已停用");
-    ErrorCode ACCOUNT_USER_TENANT_NOT_MATCH = new ErrorCode(1_002_029_004, "关联的管理用户租户归属不一致");
-    ErrorCode ACCOUNT_NOT_EXISTS = new ErrorCode(1_002_029_005, "全局账号不存在");
 
 }

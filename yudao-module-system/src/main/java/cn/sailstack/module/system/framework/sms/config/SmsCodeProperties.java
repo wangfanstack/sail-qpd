@@ -1,10 +1,10 @@
 package cn.sailstack.module.system.framework.sms.config;
 
-import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
+import jakarta.validation.constraints.NotNull;
 import java.time.Duration;
 
 @ConfigurationProperties(prefix = "yudao.sms-code")
@@ -34,7 +34,7 @@ public class SmsCodeProperties {
     private Integer sendMaximumQuantityPerIpPerDay = 20;
     /**
      * 每个 IP 每小时发送最大数量，跨手机号累计，按自然小时计算
-     * <p>
+     *
      * 默认为每日数量的一半，避免短时间内耗尽当日额度
      */
     @NotNull(message = "每个 IP 每小时发送最大数量不能为空")
@@ -54,9 +54,5 @@ public class SmsCodeProperties {
      */
     @NotNull(message = "验证码最大值不能为空")
     private Integer endCode;
-    /**
-     * 短信验证码的密钥
-     */
-    @NotNull(message = "短信验证码的密钥不能为空")
-    private String hmacKey = "";
+
 }

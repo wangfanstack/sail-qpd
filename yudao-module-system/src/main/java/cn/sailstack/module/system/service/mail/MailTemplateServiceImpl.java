@@ -1,9 +1,12 @@
 package cn.sailstack.module.system.service.mail;
 
+import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.util.ReUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.mail.vo.template.MailTemplatePageReqVO;
 import cn.sailstack.module.system.controller.admin.mail.vo.template.MailTemplateSaveReqVO;
-import cn.sailstack.module.system.convert.mail.MailConvert;
 import cn.sailstack.module.system.dal.dataobject.mail.MailTemplateDO;
 import cn.sailstack.module.system.dal.mysql.mail.MailTemplateMapper;
 import cn.sailstack.module.system.dal.redis.RedisKeyConstants;
@@ -11,7 +14,9 @@ import com.google.common.annotations.VisibleForTesting;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -20,8 +25,6 @@ import org.springframework.validation.annotation.Validated;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static cn.sailstack.framework.common.exception.util.ServiceExceptionUtils.exception;
@@ -44,6 +47,12 @@ public class MailTemplateServiceImpl implements MailTemplateService {
      */
     private static final Pattern PATTERN_PARAMS = Pattern.compile("\\{(.*?)}");
 
+    /**
+     * 正则表达式，判断是否为完整的 HTML 文档（包含 doctype、html、head 或 body 标签）
+     */
+    private static final Pattern PATTERN_HTML_DOCUMENT = Pattern.compile("<(?:!doctype|html|head|body)[\\s/>]",
+            Pattern.CASE_INSENSITIVE);
+
     @Resource
     private MailTemplateMapper mailTemplateMapper;
 
@@ -53,7 +62,7 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         validateCodeUnique(null, createReqVO.getCode());
 
         // 插入
-        MailTemplateDO template = MailConvert.INSTANCE.convertToTemplateDO(createReqVO)
+        MailTemplateDO template = BeanUtils.toBean(createReqVO, MailTemplateDO.class)
                 .setParams(parseTemplateTitleAndContentParams(createReqVO.getTitle(), createReqVO.getContent()));
         mailTemplateMapper.insert(template);
         return template.getId();
@@ -66,10 +75,10 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         // 校验是否存在
         validateMailTemplateExists(updateReqVO.getId());
         // 校验 code 是否唯一
-        validateCodeUnique(updateReqVO.getId(), updateReqVO.getCode());
+        validateCodeUnique(updateReqVO.getId(),updateReqVO.getCode());
 
         // 更新
-        MailTemplateDO updateObj = MailConvert.INSTANCE.convertToTemplateDO(updateReqVO)
+        MailTemplateDO updateObj = BeanUtils.toBean(updateReqVO, MailTemplateDO.class)
                 .setParams(parseTemplateTitleAndContentParams(updateReqVO.getTitle(), updateReqVO.getContent()));
         mailTemplateMapper.updateById(updateObj);
     }
@@ -82,8 +91,8 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         }
         // 存在 template 记录的情况下
         if (id == null // 新增时，说明重复
-                || !Objects.equals(id, template.getId())) { // 更新时，如果 id 不一致，说明重复
-            throw exception(MAIL_TEMPLATE_CODE_EXISTS);
+                || ObjUtil.notEqual(id, template.getId())) { // 更新时，如果 id 不一致，说明重复
+            throw exception(MAIL_TEMPLATE_CODE_EXISTS, code);
         }
     }
 
@@ -140,77 +149,25 @@ public class MailTemplateServiceImpl implements MailTemplateService {
     @Override
     public String formatMailTemplateContent(String content, Map<String, Object> params) {
         // 1. 先替换模板变量
-        String formattedContent = formatTemplateParams(content, params);
+        String formattedContent = StrUtil.format(content, params);
+
+        if (StrUtil.isEmpty(formattedContent)) {
+            return formattedContent;
+        }
 
         // 关联 Pull Request：https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1461 讨论
-        // 2.1 反转义HTML特殊字符
-        formattedContent = unescapeHtml(formattedContent);
-        // 2.2 处理代码块（确保<pre><code>标签格式正确）
-        formattedContent = formatHtmlCodeBlocks(formattedContent);
-        // 2.3 将最外层的 pre 标签替换为 div 标签
-        formattedContent = replaceOuterPreWithDiv(formattedContent);
-        return formattedContent;
-    }
-
-    private String replaceOuterPreWithDiv(String content) {
-        if (StringUtils.isEmpty(content)) {
-            return content;
+        // 2. 按标准 HTML 解析：完整文档保留 doctype、head 等内容，片段只返回片段
+        boolean fullDocument = PATTERN_HTML_DOCUMENT.matcher(formattedContent).find();
+        Document document = fullDocument ? Jsoup.parse(formattedContent) : Jsoup.parseBodyFragment(formattedContent);
+        document.outputSettings().prettyPrint(false);
+        // 3. 将 pre 标签替换为 div 标签；pre 内只有一个 code 子节点时，同时去掉 code 的属性
+        for (Element pre : document.select("pre")) {
+            if (pre.childNodeSize() == 1 && pre.childrenSize() == 1 && "code".equals(pre.child(0).normalName())) {
+                pre.child(0).clearAttributes();
+            }
+            pre.tagName("div").clearAttributes();
         }
-        // 使用正则表达式匹配所有的 <pre> 标签，包括嵌套的 <code> 标签
-        String regex = "(?s)<pre[^>]*>(.*?)</pre>";
-        Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(content);
-        StringBuilder sb = new StringBuilder();
-        while (matcher.find()) {
-            // 提取 <pre> 标签内的内容
-            String innerContent = matcher.group(1);
-            // 返回 div 标签包裹的内容
-            matcher.appendReplacement(sb, Matcher.quoteReplacement("<div>" + innerContent + "</div>"));
-        }
-        matcher.appendTail(sb);
-        return sb.toString();
-    }
-
-    /**
-     * 反转义 HTML 特殊字符
-     *
-     * @param input 输入字符串
-     * @return 反转义后的字符串
-     */
-    private String unescapeHtml(String input) {
-        if (StringUtils.isEmpty(input)) {
-            return input;
-        }
-        return input
-                .replace("&amp;", "&")
-                .replace("&lt;", "<")
-                .replace("&gt;", ">")
-                .replace("&quot;", "\"")
-                .replace("&#39;", "'")
-                .replace("&nbsp;", " ");
-    }
-
-    /**
-     * 格式化 HTML 中的代码块
-     *
-     * @param content 邮件内容
-     * @return 格式化后的邮件内容
-     */
-    private String formatHtmlCodeBlocks(String content) {
-        // 匹配 <pre><code> 标签的代码块
-        Pattern codeBlockPattern = Pattern.compile("<pre\\s*.*?><code\\s*.*?>(.*?)</code></pre>", Pattern.DOTALL);
-        Matcher matcher = codeBlockPattern.matcher(content);
-        StringBuilder sb = new StringBuilder();
-        while (matcher.find()) {
-            // 获取代码块内容
-            String codeBlock = matcher.group(1);
-            // 为代码块添加样式
-            String replacement = "<pre style=\"background-color: #f5f5f5; padding: 10px; border-radius: 5px; overflow-x: auto;\"><code>" + codeBlock + "</code></pre>";
-            // 代码块内容可能包含 $ 或 \\，需要 quoteReplacement，否则会抛 IllegalArgumentException: Illegal group reference
-            matcher.appendReplacement(sb, Matcher.quoteReplacement(replacement));
-        }
-        matcher.appendTail(sb);
-        return sb.toString();
+        return fullDocument ? document.outerHtml() : document.body().html();
     }
 
     @Override
@@ -223,8 +180,8 @@ public class MailTemplateServiceImpl implements MailTemplateService {
      */
     @VisibleForTesting
     public List<String> parseTemplateTitleAndContentParams(String title, String content) {
-        List<String> titleParams = findAllGroup1(PATTERN_PARAMS, title);
-        List<String> contentParams = findAllGroup1(PATTERN_PARAMS, content);
+        List<String> titleParams = ReUtil.findAllGroup1(PATTERN_PARAMS, title);
+        List<String> contentParams = ReUtil.findAllGroup1(PATTERN_PARAMS, content);
         // 合并参数并去重
         List<String> allParams = new ArrayList<>(titleParams);
         for (String param : contentParams) {
@@ -242,40 +199,7 @@ public class MailTemplateServiceImpl implements MailTemplateService {
      * @return 参数列表
      */
     List<String> parseTemplateContentParams(String content) {
-        return findAllGroup1(PATTERN_PARAMS, content);
-    }
-
-    /**
-     * 使用 {key} 形式的模板变量替换，语义等价于 hutool 的 StrUtil.format(content, Map)
-     */
-    private static String formatTemplateParams(String content, Map<String, Object> params) {
-        if (content == null || params == null || params.isEmpty()) {
-            return content;
-        }
-        Matcher matcher = PATTERN_PARAMS.matcher(content);
-        StringBuilder sb = new StringBuilder();
-        while (matcher.find()) {
-            String key = matcher.group(1);
-            Object value = params.get(key);
-            matcher.appendReplacement(sb, Matcher.quoteReplacement(value != null ? String.valueOf(value) : matcher.group(0)));
-        }
-        matcher.appendTail(sb);
-        return sb.toString();
-    }
-
-    /**
-     * 提取正则匹配的第 1 个分组，语义等价于 hutool 的 ReUtil.findAllGroup1
-     */
-    private static List<String> findAllGroup1(Pattern pattern, String text) {
-        List<String> result = new ArrayList<>();
-        if (text == null) {
-            return result;
-        }
-        Matcher matcher = pattern.matcher(text);
-        while (matcher.find()) {
-            result.add(matcher.group(1));
-        }
-        return result;
+        return ReUtil.findAllGroup1(PATTERN_PARAMS, content);
     }
 
 }

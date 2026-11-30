@@ -1,4 +1,4 @@
-cn.sailstack.yudao.framework.idempotent.config.YudaoIdempotentConfiguration
-cn.sailstack.yudao.framework.lock4j.config.YudaoLock4jConfiguration
-cn.sailstack.yudao.framework.ratelimiter.config.YudaoRateLimiterConfiguration
-cn.sailstack.yudao.framework.signature.config.YudaoApiSignatureAutoConfiguration
+cn.sailstack.framework.idempotent.config.YudaoIdempotentConfiguration
+cn.sailstack.framework.lock4j.config.YudaoLock4jConfiguration
+cn.sailstack.framework.ratelimiter.config.YudaoRateLimiterConfiguration
+cn.sailstack.framework.signature.config.YudaoApiSignatureAutoConfiguration

@@ -7,7 +7,7 @@ import java.util.Collection;
 /**
  * 字典数据 API 接口
  *
- * @author 帆源码
+ * @author 芋道源码
  */
 public interface DictDataApi extends DictDataCommonApi {
 
@@ -20,5 +20,12 @@ public interface DictDataApi extends DictDataCommonApi {
      * @param values   字典数据值的数组
      */
     void validateDictDataList(String dictType, Collection<String> values);
+
+    /**
+     * 校验字典类型是否存在
+     *
+     * @param dictType 字典类型
+     */
+    void validateDictTypeExists(String dictType);
 
 }

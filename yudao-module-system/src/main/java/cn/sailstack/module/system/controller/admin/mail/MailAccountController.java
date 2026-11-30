@@ -3,11 +3,11 @@ package cn.sailstack.module.system.controller.admin.mail;
 
 import cn.sailstack.framework.common.pojo.CommonResult;
 import cn.sailstack.framework.common.pojo.PageResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.module.system.controller.admin.mail.vo.account.MailAccountPageReqVO;
 import cn.sailstack.module.system.controller.admin.mail.vo.account.MailAccountRespVO;
 import cn.sailstack.module.system.controller.admin.mail.vo.account.MailAccountSaveReqVO;
 import cn.sailstack.module.system.controller.admin.mail.vo.account.MailAccountSimpleRespVO;
-import cn.sailstack.module.system.convert.mail.MailConvert;
 import cn.sailstack.module.system.dal.dataobject.mail.MailAccountDO;
 import cn.sailstack.module.system.service.mail.MailAccountService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -69,7 +69,7 @@ public class MailAccountController {
     @PreAuthorize("@ss.hasPermission('system:mail-account:query')")
     public CommonResult<MailAccountRespVO> getMailAccount(@RequestParam("id") Long id) {
         MailAccountDO account = mailAccountService.getMailAccount(id);
-        return success(MailConvert.INSTANCE.convertToAccountRespVO(account));
+        return success(BeanUtils.toBean(account, MailAccountRespVO.class));
     }
 
     @GetMapping("/page")
@@ -77,14 +77,14 @@ public class MailAccountController {
     @PreAuthorize("@ss.hasPermission('system:mail-account:query')")
     public CommonResult<PageResult<MailAccountRespVO>> getMailAccountPage(@Valid MailAccountPageReqVO pageReqVO) {
         PageResult<MailAccountDO> pageResult = mailAccountService.getMailAccountPage(pageReqVO);
-        return success(MailConvert.INSTANCE.convertAccountRespVOPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, MailAccountRespVO.class));
     }
 
     @GetMapping({"/list-all-simple", "simple-list"})
     @Operation(summary = "获得邮箱账号精简列表")
     public CommonResult<List<MailAccountSimpleRespVO>> getSimpleMailAccountList() {
         List<MailAccountDO> list = mailAccountService.getMailAccountList();
-        return success(MailConvert.INSTANCE.convertAccountSimpleRespVOList(list));
+        return success(BeanUtils.toBean(list, MailAccountSimpleRespVO.class));
     }
 
 }

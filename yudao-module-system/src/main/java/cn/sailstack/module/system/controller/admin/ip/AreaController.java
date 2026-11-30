@@ -1,10 +1,11 @@
 package cn.sailstack.module.system.controller.admin.ip;
 
+import cn.hutool.core.lang.Assert;
 import cn.sailstack.framework.common.pojo.CommonResult;
+import cn.sailstack.framework.common.util.object.BeanUtils;
 import cn.sailstack.framework.ip.core.Area;
 import cn.sailstack.framework.ip.core.utils.AreaUtils;
 import cn.sailstack.framework.ip.core.utils.IPUtils;
-import cn.sailstack.module.system.convert.ip.AreaConvert;
 import cn.sailstack.module.system.controller.admin.ip.vo.AreaNodeRespVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -29,10 +30,8 @@ public class AreaController {
     @Operation(summary = "获得地区树")
     public CommonResult<List<AreaNodeRespVO>> getAreaTree() {
         Area area = AreaUtils.getArea(Area.ID_CHINA);
-        if (area == null) {
-            throw new IllegalArgumentException("获取不到中国");
-        }
-        return success(AreaConvert.INSTANCE.convertList(area.getChildren()));
+        Assert.notNull(area, "获取不到中国");
+        return success(BeanUtils.toBean(area.getChildren(), AreaNodeRespVO.class));
     }
 
     @GetMapping("/get-by-ip")
