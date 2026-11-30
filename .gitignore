@@ -75,7 +75,7 @@ Thumbs.db
 .mcp.json
 .codex
 .zcodeignore
-AGENTS.md
+.workbuddy/**
 
 ######################################################################
 # Project specific
