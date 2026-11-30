@@ -1,6 +1,0 @@
-framework module KeepAlivePlugin {
-  umbrella header "KeepAlivePlugin.h"
-  export *
-
-  module * { export * }
-}
