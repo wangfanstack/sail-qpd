@@ -4,3 +4,4 @@ DELETE FROM "member_tag";
 DELETE FROM "member_level";
 DELETE FROM "member_group";
 DELETE FROM "member_point_record";
+DELETE FROM "member_referral";

@@ -67,6 +67,13 @@
             <version>${revision}</version>
         </dependency>
 
+        <!-- 会员权益分销奖金：账务域，依赖 member / product；订单事件经 trade-api 传递 -->
+        <dependency>
+            <groupId>cn.sailstack</groupId>
+            <artifactId>yudao-module-bonus</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
         <dependency>
             <groupId>cn.sailstack</groupId>
             <artifactId>yudao-module-ai1-springai</artifactId>

@@ -6,7 +6,7 @@
 ## 1. 项目概况
 
 - 帆快速开发平台后端：基于芋道 ruoyi-vue-pro 裁剪的**单体多模块 Maven 工程**，非微服务、无 Spring Cloud。
-- 基础包名 `cn.sailstack`；版本 `${revision}` = `2026.09-SNAPSHOT`，由 flatten-maven-plugin 统一管理，模块版本不改写。
+- 基础包名 `cn.sailstack`；版本 `${revision}` = `2026.11-SNAPSHOT`，由 flatten-maven-plugin 统一管理，模块版本不改写。
 - 技术栈：Java 17、Spring Boot 3.5.15、MyBatis-Plus、Redis + Redisson、Quartz、MapStruct、springdoc + Scalar（`/scalar`）。
 - 启动模块 `yudao-server`；端口 dev / test 8800、prod 18800。
 
@@ -14,11 +14,12 @@
 
 | 状态 | 模块 |
 | --- | --- |
-| 已引入 `yudao-server` | system、infra、member、pay、mall（product / promotion / trade / statistics）、im、ai1-springai |
+| 已引入 `yudao-server` | system、infra、member、pay、mall（product / promotion / trade / statistics）、bonus、im、ai1-springai |
 | 根 pom 注释停用，仓库无代码 | bpm、report、mp、crm、erp、iot、mes、wms、hrm、fms、pms、oa |
 
 - 模块功能文档在 `docs/modules/{module}/`，索引见 `docs/README.md`。
 - 不要随意启用根 `pom.xml` 中被注释的模块；新增或调整模块时同步本文件、`CLAUDE.md`、`docs/README.md`。
+- `bonus`（会员权益分销奖金）当前依赖 system、member、product，后续阶段按需引入 pay 与 `yudao-module-trade-api`；不依赖 `yudao-module-trade`，订单事件由 trade 经 `yudao-module-trade-api` 中的事件类传递，trade 不依赖 bonus。
 
 ## 3. 分层与目录
 
@@ -63,6 +64,7 @@ cn.sailstack.module.{模块}
 - 日志与异常不输出凭据、完整请求体、敏感业务数据。
 - 不擅自改变业务语义、默认值、状态流转、权限规则、错误码、接口字段或数据保留行为。
 - 编写 DDL / 迁移脚本 ≠ 获准执行；不执行 `DROP`、`TRUNCATE`、批量删除；脚本须可审查、可回滚。
+- 奖金域的版本化脚本在 `script/sql/bonus/`（`.gitignore` 对该目录做了例外；`script/sql/` 其余内容与 `tools/` 未入库）：升级脚本不含 `DROP` / `TRUNCATE`，回滚脚本在 `rollback/` 且文件头写明适用条件；执行前须取得授权。
 - 修改公共模块（`yudao-framework`）或跨模块 `XxxApi`、`XxxRespDTO`、枚举、缓存键、配置项名之前，先查调用方并评估兼容性。
 
 ## 6. 构建与测试
@@ -83,7 +85,7 @@ mvn test -pl yudao-module-system -am       # 单模块测试
 | --- | --- |
 | `skills/design/` | 设计规范：db-designer、entity-designer、api-designer、crud-designer、coding-standards；`patterns/` 为设计模式 |
 | `skills/usage/` | 场景指南：entity-implementation、new-module、extend-module、refactor-module、menu-permission、pattern-usage、quick-start |
-| `docs/modules/` | 7 个模块的功能文档：API、数据模型、代码模式、踩坑点 |
+| `docs/modules/` | 8 个模块的功能文档：API、数据模型、代码模式、踩坑点 |
 
 - 指定模块时，优先读 `docs/modules/{module}/code-patterns.md`，再按场景读 `skills/usage/*`。
 - `skills/usage/*.md` 头部的 YAML front matter 是 Claude Code 的自动加载配置；其他工具忽略该机制，按其中的 `references.design` 路径与 `module_guide.mapping` 手动读取。

@@ -55,10 +55,11 @@
 | pay | [docs/modules/pay/](docs/modules/pay/README.md) | 订单、退款、钱包、转账、渠道、通知、APP 端支付 | 已引入 |
 | member | [docs/modules/member/](docs/modules/member/README.md) | 用户、等级、积分、签到、地址、标签、APP 端接口 | 已引入 |
 | mall | [docs/modules/mall/](docs/modules/mall/README.md) | 商品(SPU/SKU)、订单、促销、客服、装修、统计 | 已引入 |
+| bonus | [docs/modules/bonus/](docs/modules/bonus/README.md) | 会员权益分销奖金：支付快照、直推/增量/平级/帮扶奖金、只追加账本、配置版本（业务周、结算、风控按阶段建设） | 已引入 |
 | im | [docs/modules/im/](docs/modules/im/README.md) | 单聊、群聊、消息收发、撤回、已读、RTC 通话、表情、频道 | 已引入 |
 | ai1 | [docs/modules/ai1/](docs/modules/ai1/README.md) | Agent 编排、模型供应商、知识库 RAG、MCP、SKILL、长期记忆、AI 创作（图像/视频/音乐/写作/PPT/语音/漫剧） | 已引入 |
 
-> 以上 7 个模块均由 `yudao-server/pom.xml` 依赖；原 `yudao-module-ai` 已并入 `yudao-module-ai1-springai`。
+> 以上 8 个模块均由 `yudao-server/pom.xml` 依赖；原 `yudao-module-ai` 已并入 `yudao-module-ai1-springai`。
 
 ---
 

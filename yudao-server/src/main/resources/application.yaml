@@ -404,6 +404,17 @@ yudao:
         key: pLXUGAwK5305
         customer: E77DF18BE109F454A5CD319E44BF5177
 
+  bonus: # 会员权益分销奖金（docs/AI可执行研发计划.md）。除影子模式外默认全部关闭：验收通过并取得授权前不真实入账
+    enabled: false # 总开关
+    shadow-mode: true # 影子模式：只计算不入账，计算记录标记为影子状态，不写账本、不动余额
+    direct-bonus-enabled: false # 尊享礼包直推佣金（30% / 55%）生成
+    incremental-bonus-enabled: false # 老板增量佣金（25%）生成
+    unfreeze-enabled: false # 奖金解冻
+    settlement-enabled: false # 周结算
+    rotation-enabled: false # 市场周随机轮换
+    legacy-brokerage-enabled: false # 旧分销（trade_brokerage_*）；新旧两套不得同时计奖
+    business-time-zone: Asia/Shanghai # 业务时区；业务周为 [周一 00:10, 下周一 00:10)
+
 logging:
   level:
     # Spring 自动代理器会在 BPP 注册阶段强制提前实例化所有 Advisor Bean（mzt 操作日志、数据权限切面等），

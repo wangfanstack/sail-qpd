@@ -1,0 +1,11 @@
+DELETE FROM "bonus_operation_log";
+DELETE FROM "bonus_account";
+DELETE FROM "bonus_ledger_entry";
+DELETE FROM "bonus_calculation_record";
+DELETE FROM "bonus_order_item_snapshot";
+DELETE FROM "bonus_order_snapshot";
+DELETE FROM "bonus_rule_version";
+DELETE FROM "bonus_exchange_rate_version";
+DELETE FROM "bonus_product_rule_version";
+DELETE FROM "bonus_identity_event";
+DELETE FROM "bonus_member_identity";

@@ -18,6 +18,7 @@
         <module>yudao-module-member</module>
         <module>yudao-module-pay</module>
         <module>yudao-module-mall</module>
+        <module>yudao-module-bonus</module>
         <module>yudao-module-im</module>
         <module>yudao-module-ai1-springai</module>
         <!--        <module>yudao-module-crm</module>-->

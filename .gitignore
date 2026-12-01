@@ -80,8 +80,9 @@ Thumbs.db
 ######################################################################
 # Project specific
 
-# script/（部署脚本、数据库脚本）与 docs/（项目文档）纳入版本库
-# 生产环境敏感配置仍由各自的规则忽略：script/docker-compose/.env 见该目录 .gitignore
+# script/docker-compose（部署配置）与 docs/（项目文档）纳入版本库；script/shell/deploy.sh 已在库中
+# script/sql/** 与 tools/** 历史上未入库（含 3MB 级库导出与本地生成物），保持忽略；
+# 例外：script/sql/bonus/ 为奖金系统的版本化迁移脚本，必须可评审、可回滚，故纳入版本库
 tools/**
 script/sql/**
 logs/**
