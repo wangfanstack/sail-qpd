@@ -1,0 +1,562 @@
+﻿序号,目标表,目标字段,目标类型,目标可空,来源表,来源字段,来源类型,映射方式,转换器 / 规则,默认值 / 常量,NULL 处理,精度 / 时区 / 字符集,枚举 / 取值,校验,状态,关联问题,证据,备注
+1,member_user,id,bigint,否,users,id,int unsigned,直接,保留来源主键,,非空,,,在目标表中不存在；写入后抬高游标（当前不需要）,已定稿,Q-013,C04 §4,
+2,member_user,mobile,varchar(11),否,users,mobile,varchar(32),直接,去首尾空白,,非空,utf8mb4,,11 位数字；同租户内唯一；异常的 7 个用户先处理,待确认,Q-008,C07 §5,登录名
+3,member_user,email,varchar(50),是,users,email,varchar(100),转换,空串 → NULL,,NULL,≤ 50 字符,,同租户内非空值唯一,已定稿,,B05 §4.1,
+4,member_user,password,varchar(100),否,users,password,varchar(60),直接,bcrypt 哈希原样写入,,非空,≤ 100 字符,$2y$,以 $2y$ 开头,已定稿,,B05 §1；QB3 §4.2,无需重置密码
+5,member_user,status,int,否,users,status,tinyint(1),转换,枚举反转：1 → 0，0 → 1,,非空,,0 开启 / 1 关闭,"∈ {0, 1}",已定稿,,C05 §7,A 为 0 禁用 / 1 正常
+6,member_user,register_ip,varchar(32),否,users,reg_ip,varchar(16),转换,空 → 空串,'',非空,≤ 32 字符,,,已定稿,,C06 §4,A 的 reg_ip 全部为空
+7,member_user,register_terminal,int,是,,,,常量,固定值,0,非空,,,∈ TerminalEnum,已定稿,,B05 §4；C06 §4,A 不记录注册端；0 = 未知
+8,member_user,login_ip,varchar(50),是,users,login_ip,varchar(20),直接,,,NULL,≤ 50 字符,,,已定稿,,B02,
+9,member_user,login_date,datetime,是,users,login_time,bigint,转换,毫秒时间戳 → datetime（Asia/Shanghai）,,NULL（0 或空）,秒级,,,已定稿,,C06 §2.2,
+10,member_user,nickname,varchar(30),否,users,nick_name,varchar(50),直接,去首尾空白,,非空,≤ 30 字符,,A 最长 15 字符,已定稿,,C01 F-03,
+11,member_user,introduction,varchar(500),是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 没有个人简介
+12,member_user,avatar,varchar(255),否,users,head_img,varchar(255),转换,相对对象路径 → 绝对 URL（按文件方案改写）,'',非空：无头像写空串,≤ 255 字符,,改写后以 http 开头,已定稿,Q-011,B08 §5；C06 §2.5,
+13,member_user,name,varchar(30),是,users,true_name,varchar(32),直接,去首尾空白,,NULL,≤ 30 字符,,,待确认,Q-010,C03 §3.1,真实姓名；敏感信息
+14,member_user,sex,int,是,,,,常量,固定值,0,非空,,,∈ SexEnum,已定稿,,B05 §4；C06 §4,A 的 sex 全部为 0（未知）
+15,member_user,birthday,datetime,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 的 birthday 全部为空
+16,member_user,area_id,int,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 的用户没有所在地
+17,member_user,mark,varchar(255),是,users,username,varchar(50),转换,'A商城用户名:' + username,,NULL,≤ 255 字符,,,已定稿,,C04 §7,B 没有用户名列，写入备注备查
+18,member_user,point,int,是,user_account,amount（coin_id = 2）,"decimal(20,6)",转换,积分取整；冻结积分是否扣除见 Q-018,,0,,,≥ 0,待确认,Q-018,C06 §6.2,积分是会员表的列
+19,member_user,tag_ids,varchar(255),是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 没有会员标签
+20,member_user,level_id,bigint,是,,,,常量,迁移时读取 B 中 level 最小且启用的等级,1001（当前）,,,,> 0,已定稿,,B04 §2.1；C07,A 的用户级别是分销级别，不对应 B 的经验等级
+21,member_user,experience,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,A 没有经验值
+22,member_user,group_id,bigint,是,,,,留空,不写入,,NULL,,,,待确认,,B02,A 没有会员分组；是否给默认分组在阶段 5 测试确认
+23,member_user,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+24,member_user,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+25,member_user,create_time,datetime,否,users,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+26,member_user,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+27,member_user,update_time,datetime,否,users,update_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+28,member_user,deleted,bit(1),否,users,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+29,member_address,id,bigint,否,user_address,id,int,直接,保留来源主键,,非空,,,在目标表中不存在,已定稿,,C04 §4,
+30,member_address,user_id,bigint,否,user_address,uid,int,转换,会员 id（保留来源值）,,非空,,,会员必须存在,已定稿,,B04 §2.1,
+31,member_address,name,varchar(10),否,user_address,shipping_name,varchar(32),转换,去首尾空白；超过 10 字符截断并记异常清单,,非空,≤ 10 字符,,A 最长 17 字符（1 行超长）,已定稿,,C06 §3,
+32,member_address,mobile,varchar(20),否,user_address,shipping_tel,varchar(20),直接,,,非空,≤ 20 字符,,,已定稿,,B02,
+33,member_address,area_id,bigint,否,user_address,shipping_area,varchar(10),直接,6 位行政区划码,,非空,,,在 B 的地区数据中存在,已定稿,,B09 TB-07,
+34,member_address,detail_address,varchar(250),否,user_address,shipping_address + shipping_house,varchar(255),合并,去首尾空白后以空格连接,,非空,≤ 250 字符,,,已定稿,,C06 §3,A 的门牌号单独一列且 122 行全部有值
+35,member_address,default_status,bit(1),否,user_address,is_default,tinyint(1),转换,0 / 1 → false / true,,非空,,,每用户最多一条默认,已定稿,,B05 §4.1,
+36,member_address,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+37,member_address,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+38,member_address,create_time,datetime,否,user_address,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+39,member_address,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+40,member_address,update_time,datetime,否,user_address,update_time,bigint unsigned,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+41,member_address,deleted,bit(1),否,user_address,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+42,pay_wallet,id,bigint,否,user_account,id（coin_id = 1）,int,生成,由 B 分配；映射键 user_account.id:1,,非空,,,,待确认,Q-018,C04 §4,
+43,pay_wallet,user_id,bigint,否,user_account,uid,int,转换,会员 id（保留来源值）,,非空,,,会员必须存在；每会员一个钱包,待确认,Q-018,B04 §2.4,
+44,pay_wallet,user_type,int,否,,,,常量,固定值,1,非空,,,∈ UserTypeEnum,待确认,Q-018,B05 §4；C06 §4,会员
+45,pay_wallet,balance,int,否,user_account,amount,"decimal(20,6)",转换,元 → 分：ROUND_HALF_UP(值 × 100),,非空,分,,≥ 0,待确认,Q-018,C06 §2.1,
+46,pay_wallet,freeze_price,int,否,user_account,d_amount,"decimal(20,6)",转换,元 → 分：ROUND_HALF_UP(值 × 100),,非空,分,,A 全部为 0,待确认,Q-018,A07 §8.1,
+47,pay_wallet,total_expense,int,否,user_account,out_amount,"decimal(20,6)",转换,元 → 分：ROUND_HALF_UP(值 × 100),,非空,分,,≥ 0,待确认,Q-018,C06 §2.1,
+48,pay_wallet,total_recharge,int,否,user_account,in_amount,"decimal(20,6)",转换,元 → 分：ROUND_HALF_UP(值 × 100),,非空,分,,≥ 0,待确认,Q-018,C06 §2.1,
+49,pay_wallet,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+50,pay_wallet,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+51,pay_wallet,create_time,datetime,否,user_account,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+52,pay_wallet,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+53,pay_wallet,update_time,datetime,否,user_account,update_time,,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+54,pay_wallet,deleted,bit(1),否,user_account,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+55,pay_wallet_transaction,id,bigint,否,finance_water_cash,id,int,转换,期初方案：由 B 分配；全量方案：保留来源主键,,非空,,,,待确认,Q-018,C04 §4,两种方案的取舍见 Q-018
+56,pay_wallet_transaction,no,varchar(64),否,,,,生成,'MIG-WLT-' + 用户 id（期初）或 'MIG-WLT-' + 流水 id（全量）,,非空,≤ 64 字符,,同租户内唯一,待确认,Q-018,C04 §4,
+57,pay_wallet_transaction,wallet_id,bigint,否,finance_water_cash,uid（经映射表取钱包 id）,int,转换,按 uid 找到该会员的钱包,,非空,,,钱包必须存在,待确认,Q-018,B04 §2.4,
+58,pay_wallet_transaction,biz_type,int,否,finance_water_cash,type_code,varchar(50),转换,期初：常量 5；全量：orderPay → 3 支付，其余 → 5 更新余额,5,非空,,PayWalletBizTypeEnum,必须在枚举内,待确认,Q-018,C06 §6.1,893 条中只有 105 条能对应 B 的业务单据
+59,pay_wallet_transaction,biz_id,varchar(64),否,finance_water_cash,from_id / uid,varchar(36),生成,期初：'opening:' + 用户 id；全量：orderPay 取对应支付单 id，其余取 'A-WLT-' + 流水 id,,非空,≤ 64 字符,,"同租户内 (biz_type, biz_id) 唯一",待确认,Q-018,C06 §6.1,
+60,pay_wallet_transaction,title,varchar(128),是,finance_water_cash,type_code → system_water_type.name,varchar(50),转换,期初：'历史迁移期初余额'；全量：'A ' + 原类型名,,NULL,≤ 128 字符,,,待确认,Q-018,C06 §6.1,用户端账单直接读此列
+61,pay_wallet_transaction,price,int,是,finance_water_cash,amount,"decimal(24,10)",转换,元 → 分：ROUND_HALF_UP(值 × 100)（带符号）,,NULL,分；带符号,,,待确认,Q-018,C06 §2.1,期初方案取账户余额，恒为正
+62,pay_wallet_transaction,balance,int,否,finance_water_cash,balance,"decimal(24,10)",转换,元 → 分：ROUND_HALF_UP(值 × 100),,非空,分,,,待确认,Q-018,C06 §2.1,期初方案取账户余额
+63,pay_wallet_transaction,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+64,pay_wallet_transaction,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+65,pay_wallet_transaction,create_time,datetime,否,finance_water_cash,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+66,pay_wallet_transaction,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+67,pay_wallet_transaction,update_time,datetime,否,finance_water_cash,update_time,,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+68,pay_wallet_transaction,deleted,bit(1),否,finance_water_cash,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+69,member_point_record,id,bigint,否,finance_water_integral,id,int,转换,期初方案：由 B 分配；全量方案：保留来源主键,,非空,,,,待确认,Q-018,C04 §4,两种方案的取舍见 Q-018
+70,member_point_record,user_id,bigint,否,finance_water_integral,uid,int,转换,会员 id（保留来源值）,,非空,,,会员必须存在,待确认,Q-018,B05 §4.1,
+71,member_point_record,biz_id,varchar(255),否,finance_water_integral,uid / from_id,int,生成,期初：'opening:' + 用户 id；全量：'A-PT-' + 流水 id,,非空,≤ 255 字符,,,待确认,Q-018,C04 §4,
+72,member_point_record,biz_type,int,否,,,,常量,固定值,2,非空,,,∈ MemberPointBizTypeEnum,待确认,Q-018,B05 §4；C06 §4,管理员修改（两种方案相同）
+73,member_point_record,title,varchar(255),否,finance_water_integral,type_code → system_water_type.name,varchar(50),转换,期初：'历史迁移期初积分'；全量：'A ' + 原类型名,,NULL,≤ 255 字符,,,待确认,Q-018,C06 §6.2,
+74,member_point_record,description,varchar(5000),是,,,,常量,期初：固定说明；全量：取 about,来自 A 商城的积分账户期初余额,,≤ 5000 字符,,,待确认,Q-018,C06 §6.2,
+75,member_point_record,point,int,否,finance_water_integral,amount,"decimal(24,10)",转换,积分取整（带符号）,,非空,整数,,,待确认,Q-018,C06 §6.2,期初方案取账户余额
+76,member_point_record,total_point,int,否,finance_water_integral,balance,"decimal(24,10)",转换,积分取整,,非空,整数,,,待确认,Q-018,C06 §6.2,期初方案取账户余额
+77,member_point_record,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+78,member_point_record,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+79,member_point_record,create_time,datetime,否,finance_water_integral,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+80,member_point_record,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+81,member_point_record,update_time,datetime,否,finance_water_integral,update_time,,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+82,member_point_record,deleted,bit(1),否,finance_water_integral,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+83,trade_brokerage_user,id,bigint,否,user_relation,uid,int unsigned,直接,保留来源主键（B 约定主键即会员 id）,,非空,,,在目标表中不存在；写入后抬高游标,待确认,Q-004、Q-013,C04 §4,分销域是否迁移取决于 Q-004
+84,trade_brokerage_user,bind_user_id,bigint,是,user_relation,referral_id,int,转换,直接推荐人；28 个用户无推荐人 → NULL,,NULL,,,推荐人必须已迁入,待确认,Q-004,C01 §5.1,B 只有单级推荐关系
+85,trade_brokerage_user,bind_user_time,datetime,是,user_relation,network_time,bigint,转换,毫秒时间戳 → datetime（Asia/Shanghai）,,NULL（0）,秒级,,,待确认,Q-004,A02,A 的排网时间作为绑定时间（近似）
+86,trade_brokerage_user,brokerage_enabled,bit(1),否,users / user_distributor,is_distributor 或 user_distributor.status = 5,,转换,任一成立 → true,,非空,,,不可为 NULL,待确认,Q-004,A08 E-12,两处标记不一致，建议以 user_distributor 为准
+87,trade_brokerage_user,brokerage_time,datetime,是,user_distributor,register_time,int unsigned,转换,秒时间戳 → datetime（Asia/Shanghai）；仅已注册分销员,,NULL,秒级,,,待确认,Q-004,A06 §2,
+88,trade_brokerage_user,brokerage_price,int,是,,,,常量,固定值,0,非空,,,,待确认,Q-004,B05 §4；C06 §4,A 的佣金余额在余额账户中，不单独迁入
+89,trade_brokerage_user,frozen_price,int,否,,,,常量,固定值,0,非空,,,,待确认,Q-004,B05 §4；C06 §4,"未结算佣金 215 条（168,679.56）须先在 A 结清"
+90,trade_brokerage_user,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+91,trade_brokerage_user,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+92,trade_brokerage_user,create_time,datetime,否,user_relation,create_time,,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+93,trade_brokerage_user,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+94,trade_brokerage_user,update_time,datetime,否,user_relation,update_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+95,trade_brokerage_user,deleted,bit(1),否,user_relation,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+96,trade_brokerage_record,id,bigint,否,finance_earnings,id,int,直接,保留来源主键；写入后抬高游标,,非空,,,在目标表中不存在,待确认,Q-004,C04 §4,
+97,trade_brokerage_record,user_id,bigint,否,finance_earnings,uid,int,转换,会员 id,,非空,,,会员必须存在,待确认,Q-004,B04 §2.3,
+98,trade_brokerage_record,biz_id,varchar(64),否,finance_earnings,from_id,varchar(36),转换,为空（197 行）时取 'A-ERN-' + 来源 id,,非空,≤ 64 字符,,,待确认,Q-004,A07 §8.3,
+99,trade_brokerage_record,biz_type,int,否,,,,常量,固定值,1,非空,,,∈ BrokerageRecordBizTypeEnum,待确认,Q-004,B05 §4；C06 §4,获得推广佣金（B 唯一的入账类型）
+100,trade_brokerage_record,title,varchar(64),否,finance_earnings,class → 奖金类别名,tinyint(1),转换,'A ' + 类别名（推广 / 增量 / 老板 / 帮扶佣金）,,非空,≤ 64 字符,,,待确认,Q-004,A06 §5,类别名的取值在配置字典 bonus_type 中
+101,trade_brokerage_record,description,varchar(500),否,finance_earnings,about + other,varchar(200),合并,拼接并截断到 500 字符,,非空,≤ 500 字符,,,待确认,Q-004,A02,
+102,trade_brokerage_record,price,int,否,finance_earnings,finish,"decimal(20,6)",转换,元 → 分：ROUND_HALF_UP(值 × 100),,非空,分,,,待确认,Q-004,C06 §2.1,实际入账数额
+103,trade_brokerage_record,total_price,int,否,,,,常量,B 的「当前总佣金」没有可对应的来源,0,非空,分,,,待确认,Q-004,B02,
+104,trade_brokerage_record,status,int,否,finance_earnings,settle_status,tinyint(1),转换,建议全部按已结算迁入；未结算的先在 A 结清,1,非空,,0 待结算 / 1 已结算,待结算记录会被解冻任务划转,待确认,Q-004,C05 §8,
+105,trade_brokerage_record,frozen_days,int,否,,,,常量,固定值,0,非空,,,,待确认,Q-004,B05 §4；C06 §4,
+106,trade_brokerage_record,unfreeze_time,datetime,是,,,,留空,不写入,,NULL,,,,待确认,Q-004,B02,
+107,trade_brokerage_record,source_user_level,int,是,,,,常量,固定值,1,非空,,,,待确认,Q-004,B05 §4；C06 §4,B 只有单级，统一为一级
+108,trade_brokerage_record,source_user_id,bigint,是,finance_earnings,from_uid,int,转换,来源用户（下单会员）,,NULL,,,,待确认,Q-004,A02,
+109,trade_brokerage_record,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+110,trade_brokerage_record,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+111,trade_brokerage_record,create_time,datetime,否,finance_earnings,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+112,trade_brokerage_record,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+113,trade_brokerage_record,update_time,datetime,否,finance_earnings,update_time,,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+114,trade_brokerage_record,deleted,bit(1),否,finance_earnings,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+115,trade_brokerage_withdraw,id,bigint,否,finance_withdraw,id,int,直接,保留来源主键；写入后抬高游标,,非空,,,在目标表中不存在,待确认,Q-004,C04 §4,
+116,trade_brokerage_withdraw,user_id,bigint,否,finance_withdraw,uid,int,转换,会员 id,,非空,,,会员必须存在,待确认,Q-004,B04 §2.3,
+117,trade_brokerage_withdraw,price,int,否,finance_withdraw,amount,"decimal(14,4)",转换,元 → 分：ROUND_HALF_UP(值 × 100),,非空,分,,> 0,待确认,Q-004,C06 §2.1,提现数额
+118,trade_brokerage_withdraw,fee_price,int,否,finance_withdraw,fee,"decimal(14,4)",转换,元 → 分：ROUND_HALF_UP(值 × 100),,非空,分,,≥ 0,待确认,Q-004,C06 §2.1,
+119,trade_brokerage_withdraw,total_price,int,否,,,,常量,B 的「当前总佣金」没有可对应的来源,0,非空,分,,,待确认,Q-004,B02,
+120,trade_brokerage_withdraw,type,int,否,finance_withdraw,type,tinyint(1),转换,3 银行卡 → 2；6 汇付快速到账 → 6 支付宝余额（近似）,,非空,,BrokerageWithdrawTypeEnum,必须在枚举内,待确认,Q-004,A06 §5,
+121,trade_brokerage_withdraw,user_name,varchar(64),是,finance_withdraw,bank_user,varchar(20),直接,,,NULL,≤ 64 字符,,,待确认,Q-004、Q-010,A08 E-16,收款人姓名；敏感信息
+122,trade_brokerage_withdraw,user_account,varchar(256),是,finance_withdraw,bank_card,varchar(50),直接,,,NULL,≤ 256 字符,,,待确认,Q-004、Q-010,A08 E-16,明文银行卡号；建议不迁
+123,trade_brokerage_withdraw,qr_code_url,varchar(512),是,finance_withdraw,pay_img,varchar(255),转换,相对对象路径 → 绝对 URL（按文件方案改写）,,NULL,≤ 512 字符,,,待确认,Q-004,A08 E-18,A 全部为空
+124,trade_brokerage_withdraw,bank_name,varchar(100),是,finance_withdraw,bank_name,varchar(30),直接,,,NULL,≤ 100 字符,,,待确认,Q-004,A02,
+125,trade_brokerage_withdraw,bank_address,varchar(200),是,,,,常量,固定值,'',非空,,,,待确认,Q-004,B05 §4；C06 §4,
+126,trade_brokerage_withdraw,status,int,否,finance_withdraw,active + remit_status,tinyint(1),转换,审核成功且已到账 → 11；失败退回 → 20；待重发 → 21；审核成功待打款 67 笔 → 非终态，先在 A 办结,,非空,,BrokerageWithdrawStatusEnum,必须为终态,待确认,Q-004,C05 §8,
+127,trade_brokerage_withdraw,audit_reason,varchar(128),是,,,,常量,固定值,'',非空,,,,待确认,Q-004,B05 §4；C06 §4,
+128,trade_brokerage_withdraw,audit_time,datetime,是,finance_withdraw,pass_time,bigint,转换,毫秒时间戳 → datetime（Asia/Shanghai）,,NULL,秒级,,,待确认,Q-004,A02,
+129,trade_brokerage_withdraw,remark,varchar(500),是,finance_withdraw,about,varchar(200),直接,,,NULL,≤ 500 字符,,,待确认,Q-004,A02,
+130,trade_brokerage_withdraw,pay_transfer_id,bigint,是,,,,留空,不写入,,NULL,,,,待确认,Q-004,B02,历史提现没有 B 的转账单
+131,trade_brokerage_withdraw,transfer_channel_code,varchar(32),是,,,,留空,不写入,,NULL,,,,待确认,Q-004,B02,
+132,trade_brokerage_withdraw,transfer_time,datetime,是,finance_withdraw,end_time,bigint,转换,毫秒时间戳 → datetime（Asia/Shanghai）；仅已到账,,NULL,秒级,,,待确认,Q-004,A02,
+133,trade_brokerage_withdraw,transfer_error_msg,varchar(256),是,finance_withdraw,remit_msg,varchar(255),直接,,,NULL,≤ 256 字符,,,待确认,Q-004,A02,
+134,trade_brokerage_withdraw,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+135,trade_brokerage_withdraw,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+136,trade_brokerage_withdraw,create_time,datetime,否,finance_withdraw,create_time,,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+137,trade_brokerage_withdraw,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+138,trade_brokerage_withdraw,update_time,datetime,否,finance_withdraw,update_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+139,trade_brokerage_withdraw,deleted,bit(1),否,finance_withdraw,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+140,product_category,id,bigint,否,mall_category,id,int,直接,保留来源主键,,非空,,,在目标表中不存在,已定稿,,C04 §4,只迁一、二级（31 行）
+141,product_category,parent_id,bigint,是,mall_category,pid,int,直接,一级为 0,,NULL,,,父类目必须已迁入,已定稿,,B04 §2.2,
+142,product_category,name,varchar(255),是,mall_category,name,varchar(50),直接,,,NULL,≤ 255 字符,,,已定稿,,B02,
+143,product_category,pic_url,varchar(255),是,mall_category,image,varchar(255),转换,相对对象路径 → 绝对 URL（按文件方案改写）,,NULL,≤ 255 字符,,改写后以 http 开头,待确认,Q-011,C06 §2.5,
+144,product_category,sort,int,是,mall_category,sort,int unsigned,直接,,,NULL,,,,已定稿,,B02,
+145,product_category,status,int,是,mall_category,hide,tinyint(1),转换,0 → 0，1 → 1,,NULL,,0 开启 / 1 关闭,"∈ {0, 1}",已定稿,,C05 §7,A 的 hide 0 显示 / 1 不显示
+146,product_category,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+147,product_category,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+148,product_category,create_time,datetime,否,mall_category,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+149,product_category,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+150,product_category,update_time,datetime,否,mall_category,update_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+151,product_category,deleted,bit(1),否,mall_category,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+152,product_brand,id,bigint,否,mall_brand,id,int,直接,保留来源主键,,非空,,,在目标表中不存在,已定稿,,C04 §4,
+153,product_brand,name,varchar(255),是,mall_brand,name,varchar(100),直接,,,NULL,≤ 255 字符,,同租户内唯一,已定稿,,B04 §3,
+154,product_brand,pic_url,varchar(255),是,mall_brand,image,varchar(255),转换,相对对象路径 → 绝对 URL（按文件方案改写）,,NULL,≤ 255 字符,,改写后以 http 开头,待确认,Q-011,C06 §2.5,
+155,product_brand,sort,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,A 没有品牌排序
+156,product_brand,description,varchar(1024),是,mall_brand,about,text,直接,,,NULL,≤ 1024 字符,,,已定稿,,B02,A 全部为空
+157,product_brand,status,int,是,mall_brand,status,tinyint(1),转换,枚举反转：1 → 0，0 → 1,,NULL,,0 开启 / 1 关闭,"∈ {0, 1}",已定稿,,C05 §7,A 19 个品牌全部为停用 → B 全部关闭
+158,product_brand,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+159,product_brand,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+160,product_brand,create_time,datetime,否,mall_brand,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+161,product_brand,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+162,product_brand,update_time,datetime,否,mall_brand,update_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+163,product_brand,deleted,bit(1),否,mall_brand,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+164,product_spu,id,bigint,否,mall_goods,id,int,直接,保留来源主键,,非空,,,在目标表中不存在,已定稿,,C04 §4,
+165,product_spu,name,varchar(128),是,mall_goods,name,varchar(255),直接,,,NULL,≤ 128 字符,,A 最长 36 字符,已定稿,,C01 F-03,
+166,product_spu,keyword,varchar(256),是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 的标签列全部为空
+167,product_spu,introduction,varchar(256),是,mall_goods_description,subtitle,varchar(255),转换,空 → NULL,,NULL,≤ 256 字符,,A 最长 13 字符（4 行有值）,已定稿,,C01 §2,
+168,product_spu,description,mediumtext,是,mall_goods_description,details,text,转换,富文本：<img src> 按域名映射改写,,NULL,mediumtext,,改写后无旧域名,待确认,Q-011,C03 §4.5；C06 §2.5,"最长 16,847 字符"
+169,product_spu,category_id,bigint,是,mall_category_goods,category_id,int,合并,取该商品未删除的类目绑定（当前每商品恰好 1 个）,,NULL,,,类目必须存在且为二级,已定稿,,C01 F-01,
+170,product_spu,brand_id,bigint,是,mall_goods,brand_id,int,直接,,,NULL,,,品牌必须存在,已定稿,,B04 §2.2,
+171,product_spu,pic_url,varchar(256),是,mall_goods,image,varchar(255),转换,相对对象路径 → 绝对 URL（按文件方案改写）,,NULL,≤ 256 字符,,改写后以 http 开头,待确认,Q-011,C06 §2.5,2 个商品为空
+172,product_spu,slider_pic_urls,varchar(2000),是,file,url（from_area = gds，未删除，按 sort）,varchar(255),合并,相对对象路径 → 绝对 URL（按文件方案改写）；逗号拼接,,NULL,≤ 2000 字符,,A 每商品最多 8 张,待确认,Q-011,C06 §2.5,不是 JSON
+173,product_spu,sort,int,否,mall_goods,sort,int,直接,,,非空,,,,已定稿,,B02,
+174,product_spu,status,int,是,mall_goods,status,tinyint(1),直接,0 下架 / 1 上架（含义相同）,,NULL,,-1 / 0 / 1,"∈ {0, 1}",待确认,Q-015,C05 §7,礼包商品的上架状态待确认
+175,product_spu,spec_type,bit(1),是,,,,常量,固定值,false,非空,,,BIT(1),已定稿,,B05 §4；C06 §4,单规格
+176,product_spu,price,int,否,mall_goods_sku,price,"decimal(10,2)",转换,元 → 分：ROUND_HALF_UP(值 × 100),,非空,分,,'= SKU 价格,已定稿,,B05 §4.3,
+177,product_spu,market_price,int,是,mall_goods_sku,market_price,"decimal(10,2) unsigned",转换,元 → 分：ROUND_HALF_UP(值 × 100),,NULL,分,,,已定稿,,B05 §4.3,
+178,product_spu,cost_price,int,否,mall_goods_sku,cost_price,"decimal(10,2) unsigned",转换,元 → 分：ROUND_HALF_UP(值 × 100),,非空,分,,,已定稿,,B05 §4.3,
+179,product_spu,stock,int,否,mall_goods_sku,store,int unsigned,直接,,,非空,,,'= SKU 库存合计,已定稿,,C06 §7,
+180,product_spu,delivery_types,varchar(255),是,,,,常量,固定值,1,非空,,,∈ DeliveryTypeEnum,已定稿,,B05 §4；C06 §4,快递发货
+181,product_spu,delivery_template_id,bigint,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 没有运费模板（运费表 0 行）
+182,product_spu,give_integral,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,
+183,product_spu,sub_commission_type,bit(1),是,,,,常量,固定值,false,非空,,,,已定稿,,B05 §4；C06 §4,
+184,product_spu,sales_count,int,是,mall_goods_sku,sale（SUM）,int,转换,取该商品 SKU 的销量（A 的展示口径 = SKU 销量 + 虚拟销量，与 B 相同）,,NULL,,,,待确认,Q-007,C03 §3.2；A07 §4,`mall_goods.sale` 与 SKU 销量有 15 个商品不一致（A08 E-07）
+185,product_spu,virtual_sales_count,int,是,mall_goods,vir_sale,int,直接,,,非空,,,,待确认,Q-007,C06 §7,
+186,product_spu,browse_count,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,A 没有浏览量
+187,product_spu,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+188,product_spu,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+189,product_spu,create_time,datetime,否,mall_goods,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+190,product_spu,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+191,product_spu,update_time,datetime,否,mall_goods,update_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+192,product_spu,deleted,bit(1),否,mall_goods,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+193,product_sku,id,bigint,否,mall_goods_sku,id,int,直接,保留来源主键,,非空,,,在目标表中不存在,已定稿,,C04 §4,
+194,product_sku,spu_id,bigint,是,mall_goods_sku,goods_id,int,直接,,,NULL,,,SPU 必须存在,已定稿,,B04 §2.2,
+195,product_sku,properties,varchar(512),是,,,,常量,固定值,"[{""propertyId"":0,""propertyName"":""默认"",""valueId"":0,""valueName"":""默认""}]",非空,,,JSON 数组,已定稿,,B05 §4；C06 §4,单规格默认属性
+196,product_sku,price,int,否,mall_goods_sku,price,"decimal(10,2)",转换,元 → 分：ROUND_HALF_UP(值 × 100),,非空,分,,> 0,已定稿,,C06 §2.1,
+197,product_sku,market_price,int,是,mall_goods_sku,market_price,"decimal(10,2) unsigned",转换,元 → 分：ROUND_HALF_UP(值 × 100),,NULL,分,,,已定稿,,C06 §2.1,
+198,product_sku,cost_price,int,否,mall_goods_sku,cost_price,"decimal(10,2) unsigned",转换,元 → 分：ROUND_HALF_UP(值 × 100),,非空,分,,,已定稿,,C06 §2.1,
+199,product_sku,bar_code,varchar(64),是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 没有条码
+200,product_sku,pic_url,varchar(256),是,mall_goods_sku,image,varchar(255),转换,相对对象路径 → 绝对 URL（按文件方案改写）,,NULL,≤ 256 字符,,改写后以 http 开头,待确认,Q-011,C06 §2.5,
+201,product_sku,stock,int,是,mall_goods_sku,store,int unsigned,直接,,,NULL,,,≥ 0,已定稿,,C06 §7,
+202,product_sku,weight,double,是,mall_goods_sku,weight,"decimal(20,2)",转换,克 → 千克（÷ 1000）,,NULL,double,,,已定稿,,C02,
+203,product_sku,volume,double,是,mall_goods_sku,bulk,"decimal(20,2)",转换,"立方厘米 → 立方米（÷ 1,000,000）",,NULL,double,,,已定稿,,C02,
+204,product_sku,first_brokerage_price,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,
+205,product_sku,second_brokerage_price,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,
+206,product_sku,sales_count,int,是,mall_goods_sku,sale,int,直接,,,NULL,,,,待确认,Q-007,C06 §7,
+207,product_sku,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+208,product_sku,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+209,product_sku,create_time,datetime,否,mall_goods_sku,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+210,product_sku,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+211,product_sku,update_time,datetime,否,mall_goods_sku,update_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+212,product_sku,deleted,bit(1),否,mall_goods_sku,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+213,product_favorite,id,bigint,否,,,,生成,由 B 分配；映射键 uid:goods_id,,非空,,,,可选,,C04 §4,来源表无主键
+214,product_favorite,user_id,bigint,是,mall_goods_collect,uid,int unsigned,转换,会员 id,,NULL,,,会员必须存在,可选,,B04 §2.2,
+215,product_favorite,spu_id,bigint,是,mall_goods_collect,goods_id,int unsigned,转换,商品 id,,NULL,,,"商品必须存在；(user_id, spu_id) 唯一",可选,,B04 §3,只迁未删除的 8 行
+216,product_favorite,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+217,product_favorite,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+218,product_favorite,create_time,datetime,否,mall_goods_collect,create_time,bigint unsigned,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+219,product_favorite,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+220,product_favorite,update_time,datetime,否,mall_goods_collect,update_time,,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+221,product_favorite,deleted,bit(1),否,mall_goods_collect,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+222,product_browse_history,id,bigint,否,mall_goods_history,id,int,直接,保留来源主键,,非空,,,在目标表中不存在,待确认,Q-004,C04 §4,
+223,product_browse_history,spu_id,bigint,是,mall_goods_history,goods_id,int,直接,,,NULL,,,商品必须存在,待确认,Q-004,B04 §2.2,
+224,product_browse_history,user_id,bigint,是,mall_goods_history,uid,int,直接,,,NULL,,,会员必须存在,待确认,Q-004,B04 §2.2,
+225,product_browse_history,user_deleted,bit(1),是,,,,常量,固定值,false,非空,,,,待确认,Q-004,B05 §4；C06 §4,必须显式写
+226,product_browse_history,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+227,product_browse_history,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+228,product_browse_history,create_time,datetime,否,mall_goods_history,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+229,product_browse_history,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+230,product_browse_history,update_time,datetime,否,mall_goods_history,update_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+231,product_browse_history,deleted,bit(1),否,mall_goods_history,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+232,product_comment,id,bigint,否,mall_goods_comment,id,int,直接,保留来源主键,,非空,,,在目标表中不存在,已定稿,,C04 §4,仅 1 行
+233,product_comment,user_id,bigint,是,mall_goods_comment,uid,int unsigned,直接,,,NULL,,,会员必须存在,已定稿,,B04 §2.2,
+234,product_comment,user_nickname,varchar(255),是,users,nick_name,varchar(50),转换,评价人昵称快照,,NULL,≤ 255 字符,,,已定稿,,B02,
+235,product_comment,user_avatar,varchar(1024),是,users,head_img,varchar(255),转换,相对对象路径 → 绝对 URL（按文件方案改写）,,NULL,≤ 1024 字符,,,待确认,Q-011,B02,
+236,product_comment,anonymous,bit(1),是,mall_goods_comment,is_anony,tinyint(1),转换,0 / 1 → false / true,,非空,,,不可为 NULL,已定稿,,B05 §4.3,
+237,product_comment,order_id,bigint,是,mall_goods_comment,order_id,int,直接,,,NULL,,,订单必须存在,已定稿,,B04 §2.2,
+238,product_comment,order_item_id,bigint,是,mall_order_goods,id（按 order_id + goods_id + combo_id = 0 定位）,int,转换,定位到父行订单项,,NULL,,,"(user_id, order_item_id) 唯一",已定稿,,C03 §3.5,
+239,product_comment,spu_id,bigint,是,mall_goods_comment,goods_id,int,直接,,,NULL,,,,已定稿,,B04 §2.2,
+240,product_comment,spu_name,varchar(255),是,mall_goods,name,varchar(255),转换,商品名快照,,NULL,≤ 255 字符,,,已定稿,,B02,
+241,product_comment,sku_id,bigint,是,mall_goods_sku,id（goods_id 唯一对应的 SKU）,int,转换,,,NULL,,,,已定稿,,C02,
+242,product_comment,sku_pic_url,varchar(256),是,mall_goods_sku,image,varchar(255),转换,相对对象路径 → 绝对 URL（按文件方案改写）,,NULL,≤ 256 字符,,,待确认,Q-011,B02,
+243,product_comment,sku_properties,varchar(512),是,,,,常量,固定值,同 product_sku.properties,非空,,,JSON 数组,已定稿,,B05 §4；C06 §4,默认属性
+244,product_comment,visible,bit(1),是,,,,常量,固定值,true,非空,,,不可为 NULL,已定稿,,B05 §4；C06 §4,用户端只查可见
+245,product_comment,scores,int,是,mall_goods_comment,score,"decimal(2,0)",直接,,,NULL,,1 ～ 5,,已定稿,,B06 §4,
+246,product_comment,description_scores,int,是,mall_goods_comment,score,"decimal(2,0)",直接,A 没有分项评分,,NULL,,1 ～ 5,,已定稿,,C02,
+247,product_comment,benefit_scores,int,是,mall_goods_comment,score,"decimal(2,0)",直接,A 没有分项评分,,NULL,,1 ～ 5,,已定稿,,C02,
+248,product_comment,content,varchar(1024),是,mall_goods_comment,comment,varchar(255),直接,,,NULL,≤ 1024 字符,,,已定稿,,B02,
+249,product_comment,pic_urls,varchar(4096),是,mall_goods_comment_image,image,varchar(500),合并,相对对象路径 → 绝对 URL（按文件方案改写）；JSON 数组,[],NULL,≤ 4096 字符,,,待确认,Q-011,B02,
+250,product_comment,reply_status,bit(1),是,mall_goods_comment,reply,varchar(255),转换,reply 非空 → true,,非空,,,不可为 NULL,已定稿,,B02,
+251,product_comment,reply_user_id,bigint,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 没有记录回复的管理员 id
+252,product_comment,reply_content,varchar(1024),是,mall_goods_comment,reply,varchar(255),直接,,,NULL,≤ 1024 字符,,,已定稿,,B02,
+253,product_comment,reply_time,datetime,是,mall_goods_comment,replay_time,bigint,转换,毫秒时间戳 → datetime（Asia/Shanghai）,,NULL（0）,秒级,,,已定稿,,C06 §2.2,
+254,product_comment,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+255,product_comment,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+256,product_comment,create_time,datetime,否,mall_goods_comment,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+257,product_comment,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+258,product_comment,update_time,datetime,否,mall_goods_comment,update_time,,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+259,product_comment,deleted,bit(1),否,mall_goods_comment,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+260,trade_order,id,bigint,否,mall_order,id,int,直接,保留来源主键,,非空,,,在目标表中不存在,已定稿,Q-009,C04 §4,已删除订单是否迁移见 Q-009
+261,trade_order,no,varchar(64),是,mall_order,order_sn,varchar(40),直接,,,NULL,≤ 64 字符,,同租户内唯一（18 位数字）,已定稿,,C07 §2,
+262,trade_order,type,int,是,,,,常量,固定值,0,非空,,,∈ TradeOrderTypeEnum,已定稿,,B05 §4；C06 §4,普通订单
+263,trade_order,terminal,int,是,,,,常量,固定值,0,非空,,,∈ TerminalEnum,已定稿,,B05 §4；C06 §4,未知（A 不记录下单端）
+264,trade_order,user_id,bigint,是,mall_order,uid,int,转换,会员 id（保留来源值）,,NULL,,,会员必须存在,已定稿,,B04 §2.3,
+265,trade_order,user_ip,varchar(50),是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 不记录下单 IP
+266,trade_order,user_remark,varchar(255),是,mall_order,remarks,varchar(255),直接,,,NULL,≤ 255 字符,,,已定稿,,B02,A 全部为空
+267,trade_order,status,int,是,mall_order,status + status_cx + status_re + 付款 / 退款记录,tinyint,计算,C05 §2.3 的判定顺序,,NULL,,10 / 20 / 30 / 40（在途未定）,"∈ {10, 20, 30, 40}",待确认,Q-020,C05 §2.4,
+268,trade_order,product_count,int,是,mall_order_goods,quantity（逐行求和）,int,计算,Σ 明细数量；A 的订单级数量写入日志,,NULL,,,,已定稿,,C03 §3.3；A08 E-03,
+269,trade_order,finish_time,datetime,是,mall_order,rec_time,bigint,转换,毫秒时间戳 → datetime（Asia/Shanghai）；无收货时间则 NULL,,NULL（0）,秒级,,,已定稿,,C05 §2.5,不推测
+270,trade_order,cancel_time,datetime,是,mall_order,cancel_time,bigint,转换,毫秒时间戳 → datetime（Asia/Shanghai）,,NULL（0）,秒级,,,已定稿,,C06 §2.2,
+271,trade_order,cancel_type,int,是,mall_order,status_cx + 付款 / 退款记录,tinyint,计算,C05 §2.3 第 4 步,,NULL（未取消）,,10 / 20 / 30 / 40,仅状态 40 时有值,待确认,Q-020,C05 §2.3,
+272,trade_order,remark,varchar(255),是,mall_order,order_sn + identifier + merge_order_no + quantity + paid_stage,varchar(40),生成,'历史迁移：…',,NULL,≤ 255 字符,,,已定稿,,C03 §4.6,商家备注
+273,trade_order,comment_status,bit(1),是,mall_order,status,tinyint,计算,状态 30 的历史订单 → true；10 / 20 → false,,非空,,,不可为 NULL,已定稿,,C05 §2.5,避免被自动好评
+274,trade_order,brokerage_user_id,bigint,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,分销不迁移；在途订单无推广人
+275,trade_order,pay_order_id,bigint,是,pay_record,id（主支付单）,int,计算,C05 §3.2 的主单规则,,NULL（未付款）,,,支付单必须存在,待确认,Q-021,C05 §3.2,
+276,trade_order,pay_status,bit(1),是,pay_record,"status ∈ {2, 4} 的记录是否存在",tinyint(1),计算,存在 → true,,非空,,,不可为 NULL,已定稿,,C05 §2.3,
+277,trade_order,pay_time,datetime,是,mall_order,pay_time,bigint,转换,秒时间戳 → datetime（Asia/Shanghai）,,NULL（0）,秒级,,,已定稿,,C06 §2.2,A 为秒级时间戳
+278,trade_order,pay_channel_code,varchar(32),是,pay_record,payment + channel（主支付单）,tinyint(1),转换,C05 §3.3 对照表,,NULL（未付款）,≤ 32 字符,PayChannelEnum,必须在枚举内,待确认,Q-017、Q-021,C05 §3.3,
+279,trade_order,total_price,int,是,mall_order_goods,price × quantity（逐行求和）,"decimal(15,2)",计算,,,NULL,分,,,待确认,Q-015,C03 §4.1,
+280,trade_order,discount_price,int,是,mall_order_goods,price × quantity − finish（逐行求和）,"decimal(15,2)",计算,差额为负时计入 adjust_price,,NULL,分,,,待确认,Q-015,C03 §4.1,
+281,trade_order,delivery_price,int,是,,,,常量,固定值,0,非空,,,分,已定稿,,B05 §4；C06 §4,A 的运费全部为 0
+282,trade_order,adjust_price,int,是,,,,常量,固定值,0,非空,,,,待确认,Q-015,B05 §4；C06 §4,
+283,trade_order,pay_price,int,是,mall_order,finish,"decimal(20,2) unsigned",转换,元 → 分：ROUND_HALF_UP(值 × 100),,NULL,分,,> 0,已定稿,,C03 §4.1,不重新计算
+284,trade_order,delivery_type,int,是,,,,常量,固定值,1,非空,,,∈ DeliveryTypeEnum,已定稿,,B05 §4；C06 §4,快递发货；纯虚拟订单无需发货时 logistics_id = 0
+285,trade_order,logistics_id,bigint,是,mall_ship,express_name（经 mall_ship_order）,varchar(40),转换,按名称匹配 B 的快递字典；无发货 → 0,0,NULL,,,,已定稿,,C03 §3.8,
+286,trade_order,logistics_no,varchar(255),是,mall_ship,express_number,varchar(50),直接,无发货 → 空串,'',NULL,≤ 255 字符,,,已定稿,,B05 §2,
+287,trade_order,delivery_time,datetime,是,mall_ship,ship_time,bigint,转换,毫秒时间戳 → datetime（Asia/Shanghai）,,NULL（无发货）,秒级,,,已定稿,,C06 §2.2,
+288,trade_order,receive_time,datetime,是,mall_order,rec_time,bigint,转换,毫秒时间戳 → datetime（Asia/Shanghai）；无则 NULL,,NULL（0）,秒级,,,已定稿,,C05 §2.5,
+289,trade_order,receiver_name,varchar(64),是,mall_order,shipping_name,varchar(32),直接,,,NULL,≤ 64 字符,,,已定稿,Q-010,B05 §8,191 单有收货信息；敏感信息
+290,trade_order,receiver_mobile,varchar(20),是,mall_order,shipping_tel,varchar(20),直接,,,NULL,≤ 20 字符,,,已定稿,Q-010,B05 §8,敏感信息
+291,trade_order,receiver_area_id,int,是,mall_order,shipping_area,varchar(10),直接,6 位行政区划码,,NULL,,> 0 才显示地址块,,已定稿,,B05 §8,
+292,trade_order,receiver_detail_address,varchar(250),是,mall_order,shipping_address + shipping_house,varchar(255),合并,以空格连接,,NULL,≤ 250 字符,,,已定稿,Q-010,C06 §3,敏感信息
+293,trade_order,pick_up_store_id,bigint,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 没有自提
+294,trade_order,pick_up_verify_code,varchar(16),是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 没有自提核销
+295,trade_order,refund_status,int,是,pay_refund_record,amount_refund（status = SUCCESS）合计,"decimal(20,6)",计算,C05 §2.3 第 2 步,0,非空,,0 / 10 / 20,不可为 NULL,已定稿,,C05 §2.3,
+296,trade_order,refund_price,int,是,pay_refund_record,amount_refund（status = SUCCESS）,"decimal(20,6)",转换,元 → 分：ROUND_HALF_UP(值 × 100)；求和,0,非空,分,,≤ pay_price,已定稿,,C05 §2.3,
+297,trade_order,coupon_id,bigint,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 没有使用优惠券
+298,trade_order,coupon_price,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,
+299,trade_order,use_point,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,A 的 de_points 全部为 0
+300,trade_order,point_price,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,
+301,trade_order,give_point,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,
+302,trade_order,refund_point,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,
+303,trade_order,vip_price,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,
+304,trade_order,give_coupon_template_counts,json,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,
+305,trade_order,give_coupon_ids,varchar(1000),是,,,,留空,不写入,,NULL,,,,已定稿,,B02,
+306,trade_order,seckill_activity_id,bigint,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,
+307,trade_order,bargain_activity_id,bigint,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,
+308,trade_order,bargain_record_id,bigint,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,
+309,trade_order,combination_activity_id,bigint,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,
+310,trade_order,combination_head_id,bigint,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,
+311,trade_order,combination_record_id,bigint,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,
+312,trade_order,point_activity_id,bigint,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,
+313,trade_order,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+314,trade_order,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+315,trade_order,create_time,datetime,否,mall_order,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+316,trade_order,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+317,trade_order,update_time,datetime,否,mall_order,update_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+318,trade_order,deleted,bit(1),否,mall_order,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+319,trade_order_item,id,bigint,否,mall_order_goods,id,int,直接,保留来源主键,,非空,,,在目标表中不存在,已定稿,,C04 §4,
+320,trade_order_item,user_id,bigint,是,mall_order,uid,int,转换,会员 id,,NULL,,,,已定稿,,B04 §2.3,
+321,trade_order_item,order_id,bigint,是,mall_order_goods,order_id,int,直接,,,NULL,,,订单必须存在,已定稿,,B04 §2.3,
+322,trade_order_item,cart_id,bigint,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 不记录来源购物车行
+323,trade_order_item,spu_id,bigint,是,mall_order_goods,goods_id,int,直接,,,NULL,,,商品必须存在,已定稿,,A08 §2,A 的明细引用全部有效
+324,trade_order_item,spu_name,varchar(255),是,mall_order_goods,goods_name,varchar(255),直接,商品快照,,NULL,≤ 255 字符,,,已定稿,,C03 §4.2,
+325,trade_order_item,sku_id,bigint,是,mall_order_goods,sku_id,int,直接,,,NULL,,,SKU 必须存在,已定稿,,A08 §2,
+326,trade_order_item,properties,json,是,,,,常量,固定值,"[{""propertyId"":0,""propertyName"":""默认"",""valueId"":0,""valueName"":""默认""}]",非空,,,JSON 数组，不能为 NULL,待确认,Q-015,B05 §4；C06 §4,单规格默认属性；礼包子行写 []
+327,trade_order_item,pic_url,varchar(255),是,mall_order_goods,goods_image,varchar(255),转换,相对对象路径 → 绝对 URL（按文件方案改写）,,NULL,≤ 255 字符,,改写后以 http 开头,待确认,Q-011,B08 §6,
+328,trade_order_item,count,int,是,mall_order_goods,quantity,int,直接,,,NULL,,,> 0,已定稿,,C03 §3.3,父行与子行都迁（Q-015）
+329,trade_order_item,comment_status,bit(1),是,mall_order,status,tinyint,计算,与所属订单一致,,非空,,,不可为 NULL,已定稿,,C05 §2.6,
+330,trade_order_item,price,int,是,mall_order_goods,price,"decimal(15,2)",转换,元 → 分：ROUND_HALF_UP(值 × 100),,NULL,分,,,待确认,Q-015,C03 §4.1,子行保留 A 原单价
+331,trade_order_item,discount_price,int,是,mall_order_goods,price × quantity − finish,"decimal(15,2)",计算,差额为负时为 0,,NULL,分,,≥ 0,待确认,Q-015,C03 §4.1,
+332,trade_order_item,delivery_price,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,
+333,trade_order_item,adjust_price,int,是,mall_order_goods,finish − price × quantity + discount_price,"decimal(14,2)",计算,使 B 的金额公式成立,0,NULL,分,,,待确认,Q-015,C03 §4.1,
+334,trade_order_item,pay_price,int,是,mall_order_goods,finish,"decimal(14,2)",转换,元 → 分：ROUND_HALF_UP(值 × 100),,NULL,分,,,待确认,Q-015,C03 §4.1,子行为 0
+335,trade_order_item,coupon_price,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,
+336,trade_order_item,point_price,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,
+337,trade_order_item,use_point,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,
+338,trade_order_item,give_point,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,
+339,trade_order_item,vip_price,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,
+340,trade_order_item,after_sale_id,bigint,是,mall_return_apply,id（经 mall_return_goods.order_goods_id）,int,转换,已完成售后 → 售后单 id,,NULL,,,,已定稿,,C05 §2.6,
+341,trade_order_item,after_sale_status,int,是,mall_return_apply,status,tinyint,计算,有已完成售后 → 20；否则 0,0,非空,,0 / 10 / 20,不可为 NULL,已定稿,,C05 §2.6,
+342,trade_order_item,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+343,trade_order_item,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+344,trade_order_item,create_time,datetime,否,mall_order_goods,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+345,trade_order_item,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+346,trade_order_item,update_time,datetime,否,mall_order_goods,update_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+347,trade_order_item,deleted,bit(1),否,mall_order_goods,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+348,trade_order_log,id,bigint,否,,,,生成,由 B 分配,,非空,,,,已定稿,,C04 §4,
+349,trade_order_log,user_id,bigint,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,系统写入
+350,trade_order_log,user_type,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,系统
+351,trade_order_log,order_id,bigint,是,mall_order,id,int,转换,,,NULL,,,订单必须存在,已定稿,,B04 §2.3,
+352,trade_order_log,before_status,int,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,不伪造
+353,trade_order_log,after_status,int,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,不伪造
+354,trade_order_log,operate_type,int,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,B 的枚举没有「迁移」类型
+355,trade_order_log,content,varchar(8192),是,mall_order_goods / mall_ship_info,结构信息,,生成,礼包父子行、原订单级数量、merge_order_no、发货明细,,NULL,≤ 8192 字符,,,已定稿,,C03 §4.6,每张礼包订单 1 条结构说明；每个发货明细 1 条
+356,trade_order_log,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+357,trade_order_log,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+358,trade_order_log,create_time,datetime,否,mall_order,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+359,trade_order_log,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+360,trade_order_log,update_time,datetime,否,mall_order,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空,秒级,,,已定稿,,C06 §2.2,来源无更新时间，取创建时间
+361,trade_order_log,deleted,bit(1),否,mall_order,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+362,trade_after_sale,id,bigint,否,mall_return_apply,id,int,直接,保留来源主键,,非空,,,在目标表中不存在；写入后抬高游标,待确认,Q-020,C04 §4,
+363,trade_after_sale,no,varchar(64),是,mall_return_apply,id,int,生成,'MIG-AS-' + 来源 id,,NULL,≤ 64 字符,,同租户内唯一,已定稿,,C07 §2,
+364,trade_after_sale,status,int,是,mall_return_apply,status,tinyint,转换,C05 §5：4 → 50；5 → 62；6 → 61；未办结的不迁,,NULL,,50 / 61 / 62 / 63,必须为终态,待确认,Q-020,C05 §5,
+365,trade_after_sale,way,int,是,mall_return_apply,return_type,tinyint,转换,1 → 10，2 → 20,,NULL,,10 仅退款 / 20 退货退款,"∈ {10, 20}",已定稿,,C05 §5,
+366,trade_after_sale,type,int,是,mall_order,status（申请时）,tinyint,计算,申请时订单已完成 → 20，否则 → 10,,NULL,,10 售中退款 / 20 售后退款,"∈ {10, 20}",已定稿,,C05 §5,
+367,trade_after_sale,user_id,bigint,是,mall_return_apply,uid,int,转换,会员 id,,NULL,,,,已定稿,,B04 §2.3,
+368,trade_after_sale,apply_reason,varchar(255),是,mall_return_apply,return_reason,varchar(255),直接,,,NULL,≤ 255 字符,,,已定稿,,B02,A 最长 16 字符
+369,trade_after_sale,apply_description,varchar(255),是,mall_return_apply,return_desc,text,直接,,,NULL,≤ 255 字符,,A 最长 49 字符,已定稿,,C01 §2,
+370,trade_after_sale,apply_pic_urls,json,是,mall_return_apply,return_images,text,转换,相对对象路径 → 绝对 URL（按文件方案改写）；JSON 数组,[],NULL,,,A 全部为空,已定稿,,B02,
+371,trade_after_sale,order_id,bigint,是,mall_return_apply,order_id,int,直接,,,NULL,,,订单必须存在,已定稿,,B04 §2.3,
+372,trade_after_sale,order_no,varchar(64),是,mall_return_apply,order_sn,varchar(50),直接,,,NULL,≤ 64 字符,,,已定稿,,B02,
+373,trade_after_sale,order_item_id,bigint,是,mall_return_goods,order_goods_id,int,合并,当前与售后单 1 : 1,,NULL,,,订单项必须存在,已定稿,,C03 §3.5,
+374,trade_after_sale,spu_id,bigint,是,mall_return_goods,goods_id,int,合并,,,NULL,,,,已定稿,,B02,
+375,trade_after_sale,spu_name,varchar(255),是,mall_return_goods,goods_name,varchar(255),合并,,,NULL,≤ 255 字符,,,已定稿,,B02,
+376,trade_after_sale,sku_id,bigint,是,mall_return_goods,goods_sku_id,int,合并,,,NULL,,,,已定稿,,B02,
+377,trade_after_sale,properties,json,是,,,,常量,固定值,同 product_sku.properties,非空,,,JSON 数组,已定稿,,B05 §4；C06 §4,默认属性
+378,trade_after_sale,pic_url,varchar(255),是,mall_return_goods,goods_image,varchar(255),合并,相对对象路径 → 绝对 URL（按文件方案改写）,,NULL,≤ 255 字符,,,待确认,Q-011,B02,
+379,trade_after_sale,count,int,是,mall_return_goods,return_quantity,int,合并,,,NULL,,,,已定稿,,B02,
+380,trade_after_sale,audit_time,datetime,是,mall_return_apply,audit_time,int,转换,秒时间戳 → datetime（Asia/Shanghai）,,NULL（0）,秒级,,,已定稿,,C06 §2.2,A 为秒级
+381,trade_after_sale,audit_user_id,bigint,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 的管理员不是 B 的后台用户
+382,trade_after_sale,audit_reason,varchar(255),是,,,,留空,不写入,,NULL,,,,已定稿,,B02,仅审批不通过时填写
+383,trade_after_sale,refund_price,int,是,pay_refund_record / mall_return_apply,成功退款金额；无退款记录时取 return_amount,,计算,元 → 分：ROUND_HALF_UP(值 × 100),,NULL,分,,≤ 订单项实付,已定稿,,C05 §5,
+384,trade_after_sale,pay_refund_id,bigint,是,pay_refund_record,id,int unsigned,计算,有成功退款记录时,,NULL,,,退款单必须存在,已定稿,,C03 §3.5,
+385,trade_after_sale,refund_time,datetime,是,mall_return_apply,refund_time,int,转换,秒时间戳 → datetime（Asia/Shanghai）；无则取退款记录创建时间,,NULL（0）,秒级,,,已定稿,,C05 §4,
+386,trade_after_sale,logistics_id,bigint,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 没有退货物流（表 0 行）
+387,trade_after_sale,logistics_no,varchar(255),是,,,,留空,不写入,,NULL,,,,已定稿,,B02,
+388,trade_after_sale,delivery_time,datetime,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,
+389,trade_after_sale,receive_time,datetime,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,
+390,trade_after_sale,receive_reason,varchar(255),是,,,,留空,不写入,,NULL,,,,已定稿,,B02,
+391,trade_after_sale,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+392,trade_after_sale,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+393,trade_after_sale,create_time,datetime,否,mall_return_apply,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+394,trade_after_sale,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+395,trade_after_sale,update_time,datetime,否,mall_return_apply,update_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+396,trade_after_sale,deleted,bit(1),否,mall_return_apply,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+397,trade_after_sale_log,id,bigint,否,,,,生成,由 B 分配,,非空,,,,已定稿,,C04 §4,
+398,trade_after_sale_log,user_id,bigint,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 的管理员不是 B 的后台用户
+399,trade_after_sale_log,user_type,int,是,mall_return_audit / mall_return_log,来源表 + 操作类型,,计算,审核记录 → 2；会员提交 / 填写物流 → 1；其余 → 2,,NULL,,1 会员 / 2 管理员,,已定稿,,C05 §6,
+400,trade_after_sale_log,after_sale_id,bigint,是,mall_return_audit / mall_return_log,return_id,,转换,,,NULL,,,售后单必须存在,已定稿,,B04 §2.3,
+401,trade_after_sale_log,before_status,int,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 没有记录
+402,trade_after_sale_log,after_status,int,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 没有记录
+403,trade_after_sale_log,operate_type,int,是,mall_return_audit.action / mall_return_log.action,操作类型,,转换,C05 §6 对照表,,NULL,,AfterSaleOperateTypeEnum,必须在枚举内,已定稿,,C05 §6,
+404,trade_after_sale_log,content,varchar(8192),是,mall_return_audit.remark / mall_return_log.content + operator,操作内容,,转换,'历史迁移：' + 原文 + 操作人,,NULL,≤ 8192 字符,,,已定稿,,C05 §6,
+405,trade_after_sale_log,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+406,trade_after_sale_log,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+407,trade_after_sale_log,create_time,datetime,否,mall_return_log,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+408,trade_after_sale_log,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+409,trade_after_sale_log,update_time,datetime,否,mall_return_log,update_time,,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+410,trade_after_sale_log,deleted,bit(1),否,mall_return_log,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+411,trade_cart,id,bigint,否,mall_cart,id,int,直接,保留来源主键,,非空,,,在目标表中不存在,待确认,Q-004,C04 §4,
+412,trade_cart,user_id,bigint,是,mall_cart,uid,int unsigned,转换,会员 id,,NULL,,,会员必须存在,待确认,Q-004,B04 §2.3,只迁真实用户的有效行
+413,trade_cart,spu_id,bigint,是,mall_cart,goods_id,int,直接,,,NULL,,,商品必须存在,待确认,Q-004,B05 §4.4,
+414,trade_cart,sku_id,bigint,是,mall_cart,sku_id,int,直接,,,NULL,,,"(tenant_id, user_id, sku_id) 唯一",待确认,Q-004,B04 §3,
+415,trade_cart,count,int,是,mall_cart,num,int,直接,,,NULL,,,> 0,待确认,Q-004,B02,
+416,trade_cart,selected,bit(1),是,,,,常量,固定值,true,非空,,,,待确认,Q-004,B05 §4；C06 §4,
+417,trade_cart,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+418,trade_cart,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+419,trade_cart,create_time,datetime,否,mall_cart,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+420,trade_cart,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+421,trade_cart,update_time,datetime,否,mall_cart,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空,秒级,,,已定稿,,C06 §2.2,来源无更新时间，取创建时间
+422,trade_cart,deleted,bit(1),否,mall_cart,del_time,int,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+423,trade_delivery_express,id,bigint,否,,,,生成,由 B 分配（只补缺失的快递公司）,,非空,,,,已定稿,,C07 §2,
+424,trade_delivery_express,code,varchar(64),是,mall_express,name,varchar(255),生成,由名称生成拼音编码,,NULL,≤ 64 字符,,唯一,已定稿,,C02,
+425,trade_delivery_express,name,varchar(64),是,mall_express,name,varchar(255),直接,按名称匹配 B 字典，缺失才新增,,NULL,≤ 64 字符,,唯一,已定稿,,C07 §2,只缺申通快递
+426,trade_delivery_express,logo,varchar(256),是,,,,留空,不写入,,NULL,,,,已定稿,,B02,
+427,trade_delivery_express,sort,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,
+428,trade_delivery_express,status,int,是,,,,常量,固定值,0,非空,,,∈ CommonStatusEnum,已定稿,,B05 §4；C06 §4,开启
+429,trade_delivery_express,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+430,trade_delivery_express,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+431,trade_delivery_express,create_time,datetime,否,mall_express,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+432,trade_delivery_express,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+433,trade_delivery_express,update_time,datetime,否,mall_express,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空,秒级,,,已定稿,,C06 §2.2,来源无更新时间，取创建时间
+434,trade_delivery_express,deleted,bit(1),否,mall_express,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+435,pay_order,id,bigint,否,pay_record,id,int,直接,保留来源主键,,非空,,,在目标表中不存在,待确认,Q-021,C04 §4,
+436,pay_order,app_id,bigint,否,,,,常量,迁移时读取目标库「商城」支付应用,12（当前）,非空,,,应用必须存在且启用,已定稿,,C07 §2,
+437,pay_order,channel_id,bigint,是,,,,计算,占位渠道 id（按 channel_code 查找）,,NULL,,,渠道必须存在,待确认,Q-017,B05 §4.2,
+438,pay_order,channel_code,varchar(32),是,pay_record,payment + channel,tinyint(1),转换,C05 §3.3 对照表,,NULL,≤ 32 字符,PayChannelEnum,必须在枚举内,待确认,Q-017,C05 §3.3,
+439,pay_order,user_id,bigint,是,mall_order,uid（经 from_id = merge_order_no）,int,转换,会员 id,,NULL,,,,已定稿,,A08 E-02,
+440,pay_order,user_type,int,是,,,,常量,固定值,1,非空,,,,已定稿,,B05 §4；C06 §4,会员
+441,pay_order,merchant_order_id,varchar(64),否,mall_order,id,int,计算,"主单 = 订单 id；其余 = 订单 id + ""-P"" + 记录 id",,非空,≤ 64 字符,,同应用内唯一,待确认,Q-021,C05 §3.2,代码口径是订单 id，不是订单号
+442,pay_order,subject,varchar(32),否,pay_record,order_info.subject（JSON）,json,转换,JSON 取值,订单,非空,≤ 32 字符,,,已定稿,,C01 §2,最长 4 字符
+443,pay_order,body,varchar(128),否,pay_record,order_info.goods_name + 订单号信息,json,转换,JSON 取值 + 拼接,,非空,≤ 128 字符,,,已定稿,,C03 §3.4,
+444,pay_order,notify_url,varchar(1024),否,,,,常量,迁移时读取目标库支付应用的通知地址,,非空,≤ 1024 字符,,,已定稿,,C06 §4,不硬编码
+445,pay_order,price,int,是,pay_record,finish,"decimal(20,6)",转换,元 → 分：ROUND_HALF_UP(值 × 100),,NULL,分,,> 0,已定稿,,C06 §2.1,
+446,pay_order,channel_fee_rate,double,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,
+447,pay_order,channel_fee_price,int,是,,,,常量,固定值,0,非空,,,,已定稿,,B05 §4；C06 §4,
+448,pay_order,status,int,否,pay_record,status,tinyint(1),转换,2 → 10；4 → 20；其余不迁,,非空,,10 支付成功 / 20 已退款,"∈ {10, 20}",已定稿,,C05 §3.1,
+449,pay_order,user_ip,varchar(50),否,,,,常量,固定值,'',非空,,,非空,已定稿,,B05 §4；C06 §4,A 不记录
+450,pay_order,expire_time,datetime,否,pay_record,pay_time,bigint,计算,支付时间 + 2 小时；无支付时间取创建时间,,非空,秒级,,,已定稿,,C06 §4,列默认值是当前时间，必须显式给值
+451,pay_order,success_time,datetime,是,pay_record,pay_time,bigint,转换,毫秒时间戳 → datetime（Asia/Shanghai）；无支付时间取创建时间并记异常,,非空,秒级,,,已定稿,,C06 §3,8 条已退款记录无支付时间
+452,pay_order,extension_id,bigint,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,历史数据没有支付拓展单
+453,pay_order,no,varchar(64),是,pay_record,paycode,varchar(100),转换,为空（余额支付）时生成 MIG-WALLET- + 记录 id,,NULL,≤ 64 字符,,同租户内唯一,已定稿,,C06 §3,
+454,pay_order,refund_price,int,是,pay_refund_record,amount_refund（SUCCESS）,"decimal(20,6)",转换,元 → 分：ROUND_HALF_UP(值 × 100)；求和,0,NULL,分,,≤ price,已定稿,,C05 §4,
+455,pay_order,channel_user_id,varchar(255),是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 没有渠道用户编号
+456,pay_order,channel_order_no,varchar(64),是,pay_record,payment_info.transaction_id（JSON）,json,转换,JSON 取值,,NULL,≤ 64 字符,,,已定稿,,C03 §4.3,第三方交易号
+457,pay_order,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+458,pay_order,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+459,pay_order,create_time,datetime,否,pay_record,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+460,pay_order,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+461,pay_order,update_time,datetime,否,pay_record,update_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+462,pay_order,deleted,bit(1),否,pay_record,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+463,pay_refund,id,bigint,否,pay_refund_record,id,int unsigned,直接,保留来源主键,,非空,,,在目标表中不存在,已定稿,,C04 §4,
+464,pay_refund,no,varchar(64),是,pay_refund_record,out_refund_no,varchar(64),直接,,,NULL,≤ 64 字符,,同租户内唯一,已定稿,,C03 §4.3,
+465,pay_refund,app_id,bigint,否,,,,常量,同所属支付单,12（当前）,非空,,,,已定稿,,C07 §2,
+466,pay_refund,channel_id,bigint,否,,,,计算,同所属支付单,,非空,,,渠道必须存在,待确认,Q-017,B05 §4.2,
+467,pay_refund,channel_code,varchar(32),否,,,,计算,同所属支付单,,非空,≤ 32 字符,PayChannelEnum,必须在枚举内,待确认,Q-017,C05 §3.3,
+468,pay_refund,order_id,bigint,否,pay_refund_record,pay_record_id,int,直接,'= 支付单 id（保留来源值）,,非空,,,支付单必须存在,已定稿,,C03 §3.5,
+469,pay_refund,order_no,varchar(64),是,pay_record,paycode,varchar(100),转换,'= 支付单 no,,NULL,≤ 64 字符,,,已定稿,,B02,
+470,pay_refund,user_id,bigint,是,mall_order,uid,int,转换,会员 id,,NULL,,,,已定稿,,B02,
+471,pay_refund,user_type,int,是,,,,常量,固定值,1,非空,,,,已定稿,,B05 §4；C06 §4,会员
+472,pay_refund,merchant_order_id,varchar(64),否,mall_order,id,int,计算,订单 id 字符串,,非空,≤ 64 字符,,,已定稿,,B05 §4.2,
+473,pay_refund,merchant_refund_id,varchar(64),是,mall_return_apply / mall_order,"售后单 id 或 ""order-"" + 订单 id",,计算,C03 §3.5 的关联规则,,NULL,≤ 64 字符,,同应用内唯一,已定稿,,C03 §3.5,
+474,pay_refund,notify_url,varchar(1024),否,,,,常量,迁移时读取目标库支付应用的退款通知地址,,非空,≤ 1024 字符,,,已定稿,,C06 §4,
+475,pay_refund,status,int,否,pay_refund_record,status,varchar(16),转换,SUCCESS → 10；PROCESSING 不迁,,非空,,10 退款成功,∈ {10},已定稿,,C05 §4,
+476,pay_refund,pay_price,int,是,pay_refund_record,amount_total,"decimal(20,6)",转换,元 → 分：ROUND_HALF_UP(值 × 100),,NULL,分,,,已定稿,,C03 §4.3,
+477,pay_refund,refund_price,int,是,pay_refund_record,amount_refund,"decimal(20,6)",转换,元 → 分：ROUND_HALF_UP(值 × 100),,NULL,分,,≤ pay_price,已定稿,,C03 §4.3,
+478,pay_refund,reason,varchar(256),否,pay_refund_record,remark,varchar(64),转换,为空时写「历史迁移」,历史迁移,非空,≤ 256 字符,,,已定稿,,C06 §4,
+479,pay_refund,user_ip,varchar(50),是,,,,常量,固定值,'',非空,,,,已定稿,,B05 §4；C06 §4,A 不记录
+480,pay_refund,channel_order_no,varchar(64),否,pay_refund_record,transaction_id,varchar(64),转换,为空时写空串,'',非空,≤ 64 字符,,,已定稿,,C06 §4,
+481,pay_refund,channel_refund_no,varchar(64),是,pay_refund_record,refund_id,varchar(64),直接,,,NULL,≤ 64 字符,,,已定稿,,C03 §4.3,渠道退款号
+482,pay_refund,success_time,datetime,是,pay_refund_record,create_time,bigint,转换,毫秒时间戳 → datetime（Asia/Shanghai）（成功时间列从未写入，取创建时间并记异常）,,NULL,秒级,,,已定稿,,C06 §3,
+483,pay_refund,channel_error_code,varchar(128),是,,,,留空,不写入,,NULL,,,,已定稿,,B02,
+484,pay_refund,channel_error_msg,varchar(256),是,,,,留空,不写入,,NULL,,,,已定稿,,B02,abnormal_reason 只出现在处理中的记录（不迁）
+485,pay_refund,channel_notify_data,varchar(1024),是,,,,留空,不写入,,NULL,,,,已定稿,,B02,
+486,pay_refund,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+487,pay_refund,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+488,pay_refund,create_time,datetime,否,pay_refund_record,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+489,pay_refund,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+490,pay_refund,update_time,datetime,否,pay_refund_record,update_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+491,pay_refund,deleted,bit(1),否,pay_refund_record,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+492,pay_channel,id,bigint,否,,,,生成,由 B 分配,,非空,,,,待确认,Q-017,C07 §2,占位渠道，不是来源数据
+493,pay_channel,code,varchar(32),否,,,,常量,按 C05 §3.3 需要的编码,wx_app / wx_lite / alipay_app / wx_native / mock,NULL,≤ 32 字符,PayChannelEnum,同应用内唯一,待确认,Q-017,C05 §3.3,
+494,pay_channel,status,int,否,,,,常量,固定值,1,非空,,,∈ CommonStatusEnum,待确认,Q-017,B05 §4；C06 §4,关闭：占位渠道不得被启用
+495,pay_channel,fee_rate,double,否,,,,常量,固定值,0,非空,,,,待确认,Q-017,B05 §4；C06 §4,
+496,pay_channel,remark,varchar(255),是,,,,常量,固定值,历史迁移占位渠道，请勿启用,非空,,,,待确认,Q-017,B05 §4；C06 §4,
+497,pay_channel,app_id,bigint,否,,,,常量,12（当前「商城」应用）,12,非空,,,,待确认,Q-017,C07 §2,
+498,pay_channel,config,varchar(10240),否,,,,常量,B 可解析的带类型信息的 JSON；不能写 {}（读取渠道行时类型处理器会抛异常）,占位值（无真实凭据）,非空,≤ 10240 字符,,在隔离环境用 B 的保存接口验证可读,待确认,Q-017,PayChannelDO.java:92-117；PayChannelServiceImpl.java:83-96,含凭据的配置列不读取
+499,pay_channel,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+500,pay_channel,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+501,pay_channel,create_time,datetime,否,,create_time,,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+502,pay_channel,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+503,pay_channel,update_time,datetime,否,,create_time,,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空,秒级,,,已定稿,,C06 §2.2,来源无更新时间，取创建时间
+504,pay_channel,deleted,bit(1),否,,del_time,,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+505,promotion_banner,id,bigint,否,picture,id,int,直接,保留来源主键；写入后抬高游标,,非空,,,,可选,Q-011,C04 §4,只迁商城首页 banner（type = 3）且启用的 4 张
+506,promotion_banner,title,varchar(255),是,picture_lng,title,varchar(200),直接,,,NULL,≤ 255 字符,,,可选,,B02,
+507,promotion_banner,url,varchar(512),是,,,,留空,不写入,,NULL,,,,已定稿,,B02,A 的跳转地址全部为空
+508,promotion_banner,pic_url,varchar(255),是,picture_lng,title_img,varchar(255),转换,相对对象路径 → 绝对 URL（按文件方案改写）,,NULL,≤ 255 字符,,,可选,Q-011,C06 §2.5,
+509,promotion_banner,sort,int,是,picture,sort,int,直接,,,NULL,,,,可选,,B02,
+510,promotion_banner,status,int,是,picture_lng,status,tinyint(1),转换,枚举反转：1 → 0，0 → 1,,NULL,,0 开启 / 1 关闭,"∈ {0, 1}",可选,,C05 §7,用户端不按状态过滤，只迁启用的
+511,promotion_banner,position,int,是,,,,常量,固定值,1,非空,,,∈ BannerPositionEnum,可选,,B05 §4；C06 §4,首页
+512,promotion_banner,memo,varchar(255),是,,,,常量,固定值,历史迁移,非空,,,,可选,,B05 §4；C06 §4,
+513,promotion_banner,browse_count,int,是,,,,常量,固定值,0,非空,,,,可选,,B05 §4；C06 §4,不可为 NULL
+514,promotion_banner,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+515,promotion_banner,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+516,promotion_banner,create_time,datetime,否,picture,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+517,promotion_banner,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+518,promotion_banner,update_time,datetime,否,picture,update_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+519,promotion_banner,deleted,bit(1),否,picture,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+520,promotion_article,id,bigint,否,article,id,int,直接,保留来源主键；写入后抬高游标,,非空,,,,可选,Q-011,C04 §4,只迁未删除的 32 篇；2 篇超长不迁
+521,promotion_article,category_id,bigint,是,article,type_id,int,直接,,,NULL,,,分类必须存在,可选,,B04 §2.5,
+522,promotion_article,spu_id,bigint,是,,,,留空,不写入,,NULL,,,,已定稿,,B02,
+523,promotion_article,title,varchar(255),是,article_lng,title,varchar(200),直接,,,NULL,≤ 255 字符,,,可选,,B02,
+524,promotion_article,author,varchar(255),是,,,,留空,不写入,,NULL,,,,已定稿,,B02,
+525,promotion_article,pic_url,varchar(255),是,article_lng,title_img,varchar(255),转换,相对对象路径 → 绝对 URL（按文件方案改写）,,NULL,≤ 255 字符,,,可选,Q-011,C06 §2.5,
+526,promotion_article,introduction,varchar(500),是,article_lng,about,varchar(255),直接,,,NULL,≤ 500 字符,,A 最长 212 字符,可选,,C01 §2,
+527,promotion_article,browse_count,int,是,,,,常量,固定值,0,非空,,,,可选,,B05 §4；C06 §4,不可为 NULL
+528,promotion_article,sort,int,是,article,sort,int,直接,,,NULL,,,,可选,,B02,
+529,promotion_article,status,int,是,,,,常量,固定值,0,非空,,,用户端不按状态过滤,可选,,B05 §4；C06 §4,开启（A 没有文章状态列）
+530,promotion_article,recommend_hot,bit(1),是,article,is_first,tinyint(1),转换,0 / 1 → false / true,,非空,,,,可选,,B02,
+531,promotion_article,recommend_banner,bit(1),是,article,is_tip,tinyint(1),转换,0 / 1 → false / true,,非空,,,,可选,,B02,
+532,promotion_article,content,varchar(8192),是,article_lng,content,longtext,直接,超过 8192 字符的不迁,,NULL,≤ 8192 字符,,,可选,,C06 §3,2 篇超长
+533,promotion_article,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+534,promotion_article,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+535,promotion_article,create_time,datetime,否,article,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+536,promotion_article,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+537,promotion_article,update_time,datetime,否,article,update_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+538,promotion_article,deleted,bit(1),否,article,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+539,promotion_article_category,id,bigint,否,article_type,id,int,直接,保留来源主键,,非空,,,,可选,,C04 §4,
+540,promotion_article_category,name,varchar(64),是,article_type,type_name,varchar(50),直接,,,NULL,≤ 64 字符,,,可选,,B02,
+541,promotion_article_category,pic_url,varchar(255),是,,,,留空,不写入,,NULL,,,,已定稿,,B02,
+542,promotion_article_category,status,int,是,,,,常量,固定值,0,非空,,,∈ CommonStatusEnum,可选,,B05 §4；C06 §4,开启
+543,promotion_article_category,sort,int,是,article_type,sort,int,直接,,,NULL,,,,可选,,B02,
+544,promotion_article_category,tenant_id,bigint,否,,,,框架列,显式写入,1,非空,,CommonStatusEnum 无关；租户 id,写入后校验 = 1,待确认,Q-016,B07 §6,不能依赖列默认值 0
+545,promotion_article_category,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+546,promotion_article_category,create_time,datetime,否,article_type,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+547,promotion_article_category,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+548,promotion_article_category,update_time,datetime,否,article_type,update_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+549,promotion_article_category,deleted,bit(1),否,article_type,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
+550,infra_file,id,bigint,否,file,id,int,直接,保留来源主键（B 游标 2331 已高于 A 最大 id 585）,,非空,,,,可选,Q-011,C04 §2,可选：只在转存方案下登记
+551,infra_file,config_id,bigint,是,,,,常量,迁移时读取 B 的主文件配置,22（当前）,NULL,,,,可选,Q-011,B09 I01,不要读取该配置的 config 列
+552,infra_file,name,varchar(256),是,file,url,varchar(255),转换,取对象路径的文件名,,NULL,≤ 256 字符,,,可选,Q-011,B02,
+553,infra_file,path,varchar(512),否,file,url,varchar(255),直接,对象路径,,非空,≤ 512 字符,,,可选,Q-011,B02,
+554,infra_file,url,varchar(1024),否,file,url,varchar(255),转换,相对对象路径 → 绝对 URL（按文件方案改写）,,非空,≤ 1024 字符,,可访问性验证,可选,Q-011,C03 §4.5,
+555,infra_file,type,varchar(128),是,file,url,varchar(255),转换,按扩展名推断 MIME,,NULL,≤ 128 字符,,,可选,Q-011,B02,
+556,infra_file,size,int,否,,,,生成,转存时取得,,非空,,,> 0,可选,Q-011,B02,
+557,infra_file,creator,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,便于追溯与回滚时定位
+558,infra_file,create_time,datetime,否,file,create_time,bigint,框架列,毫秒时间戳 → datetime（Asia/Shanghai）,,非空；无来源时取迁移时刻并记异常,秒级,,不晚于迁移时刻,已定稿,,C06 §2.2,写 A 的原始创建时间
+559,infra_file,updater,varchar(64),是,,,,常量,固定值,migration,非空,,,,已定稿,,B05 §4；C06 §4,
+560,infra_file,update_time,datetime,否,file,update_time,,框架列,毫秒时间戳 → datetime（Asia/Shanghai）；混用列按值域判断,,非空；无来源时取创建时间,秒级,,,已定稿,,C06 §2.2,写 A 的原始更新时间
+561,infra_file,deleted,bit(1),否,file,del_time,bigint,框架列,NULL 或 0 → 0；≥ 10⁹ → 1,,非空,,0 / 1,BIT(1),待确认,Q-009,C06 §2.3,已删除行是否迁移见 Q-009
